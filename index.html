@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>후쿠오카 여행 보드</title>
-<meta name="claude:search" content="후쿠오카 3박 4일 여행 일정 보드. 날짜별 일정 타임라인, 출발 전 준비물 체크리스트, 숙소·식단 메모를 탭으로 나눠 휴대폰에서 보는 여행 계획 페이지. 여행 플래너, 여행 체크리스트와 비슷하다.">
+<meta name="claude:search" content="후쿠오카 3박 4일 여행 일정 보드. 날짜별 일정 타임라인, 출발 전 준비물 체크리스트, 숙소 정보를 탭으로 나눠 휴대폰에서 보는 여행 계획 페이지. 여행 플래너, 여행 체크리스트와 비슷하다.">
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--sub:#6b7078;--line:#e7e3da;--acc:#c8572a;--accbg:#fbece4;--dark:#1f2329;--ok:#2e7d4f;--okbg:#e5f4ea;--warn:#8a6100;--warnbg:#fff5d6}
 @media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2227;--ink:#eceae4;--sub:#9aa0a8;--line:#31353b;--acc:#ec8a5f;--accbg:#3a2a22;--dark:#0f1114;--ok:#6cc58d;--okbg:#1f3328;--warn:#e6bd5a;--warnbg:#3a3220}}
@@ -71,7 +71,7 @@ section.tab.on{display:block}
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
   <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
-  <button role="tab" aria-selected="false" data-tab="notes">💡 식단·숙소</button>
+  <button role="tab" aria-selected="false" data-tab="notes">💡 숙소</button>
 </nav>
 
 <div class="sync" id="sync"></div>
@@ -119,26 +119,6 @@ section.tab.on{display:block}
       <li>체크인 15:00 · 체크아웃 10:00 (4일차 짐은 프런트 보관)</li>
     </ul>
   </div>
-  <div class="card">
-    <h3>식단·알레르기 메모 (창숙님)</h3>
-    <ul>
-      <li>생계란, 낫토, 미소시루(된장국)는 모두 피하기</li>
-      <li>노르웨이산 연어 구이는 피하기. 연안산은 괜찮고, 구이는 삼치·은대구 선호</li>
-      <li>식사량 조절 필요: 뷔페·대량 코스는 피하고 정식 선호</li>
-    </ul>
-    <div class="phrase"><b>味噌汁なしでお願いします</b>미소시루 빼 주세요</div>
-    <div class="phrase"><b>生卵は食べられません</b>생계란은 못 먹어요</div>
-    <div class="phrase"><b>納豆は食べられません</b>낫토는 못 먹어요</div>
-    <div class="small">정식에는 된장국이 기본으로 나오는 곳이 많고, 라멘 반숙 계란 토핑과 편의점·마트 도시락의 낫토도 확인하세요.</div>
-  </div>
-  <div class="card">
-    <h3>메뉴 고르기 팁</h3>
-    <ul>
-      <li>쿠로마츠(4일차): 레이디스 정식 1,100엔이 식사량에 맞아요</li>
-      <li>가오가오(2일차): 하나카고젠 2,420엔 (12종은 2,640엔)</li>
-      <li>사이고노 잇테키(3일차): 계란 토핑 없이 주문</li>
-    </ul>
-  </div>
 </section>
 
 </div>
@@ -164,11 +144,11 @@ var DAYS=[
  ["18:30","가오가오 오호리점","돈카츠 저녁 · 하나카고젠 2,420엔 / 12종 2,640엔",["예약 완료"]]
 ],tip:"비가 오면 가오가오 갈 때 택시를 타세요."},
 {n:3,date:"12/17 (목)",wx:"오전 비 70%",title:"신텐초 · 라멘 · 레가넷",sub:"한때 비 70% (오전에 몰리고 오후에 그침)",items:[
- ["09:00","우에시마 커피텐 신텐초점","토스트 모닝 · 텐진 2-8-221 · 08:00-20:00, 무휴, 전 좌석 금연 · 베이컨에그&두꺼운 토스트 세트 (계란은 익힌 것인지 확인)"],
+ ["09:00","우에시마 커피텐 신텐초점","토스트 모닝 · 텐진 2-8-221 · 08:00-20:00, 무휴, 전 좌석 금연 · 베이컨에그&두꺼운 토스트 세트"],
  ["10:30","신텐초 상점가","아케이드라 비가 와도 괜찮음 · 우에시마 바로 앞"],
- ["13:00","멘야 사이고노 잇테키","간장 라멘 점심 · 텐진 3초메 · 11:30-21:00, 부정휴 · 가쓰오 간장 900엔 / 새우 간장 950엔 · 계란 토핑은 빼기"],
+ ["13:00","멘야 사이고노 잇테키","간장 라멘 점심 · 텐진 3초메 · 11:30-21:00, 부정휴 · 가쓰오 간장 900엔 / 새우 간장 950엔"],
  ["16:00","텐진 지하상가 카페","휴식"],
- ["17:30","레가넷 텐진 B1F","저녁 초밥·회, 다음 날 아침 도시락 · 평일 08:00-23:00 · 저녁 할인 시간대 · 도시락은 익힌 것만, 낫토 확인"],
+ ["17:30","레가넷 텐진 B1F","저녁 초밥·회, 다음 날 아침 도시락 · 평일 08:00-23:00 · 저녁 할인 시간대 · 도시락은 익힌 것만"],
  ["19:00","숙소에서 초밥 저녁",""]
 ],tip:"마트는 이날 저녁 한 번만 갑니다. 오전에 비가 올 수 있으니 접이식 우산을 챙기세요."},
 {n:4,date:"12/18 (금)",wx:"흐림 · 가장 맑음",title:"다이묘 · 돈카츠 · 귀국",sub:"흐림 · 나흘 중 가장 맑음",items:[
