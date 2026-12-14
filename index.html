@@ -107,6 +107,12 @@ section.tab.on{display:block}
 .sync{margin:6px 16px 0;font-size:12px}.sync.ok{color:var(--ok)}.sync.bad{color:var(--warn)}
 .grp{margin:14px 0 2px;font-weight:700;font-size:14px;color:var(--acc)}.grp span{color:var(--sub);font-weight:600;font-size:12px}
 .small{color:var(--sub);font-size:12.5px;margin-top:8px}
+.vnote{font-size:13px;color:var(--mut,#666);margin:0 0 8px;line-height:1.5}
+.vstate{font-size:13px;font-weight:700;margin:0 0 8px}
+#vault input[type=password],#vault textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;margin:0 0 8px}
+#vault button{border:0;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;margin:0 6px 6px 0}
+.vmsg{font-size:13px;min-height:18px;margin-top:4px}
+.vdet{margin-top:8px;font-size:13px}
 </style>
 <section class="tab" id="prep">
   <div class="card">
@@ -194,6 +200,26 @@ section.tab.on{display:block}
       <li>공항 국제선에서 탈 때는 앞문으로 타고 탈 때 요금을 내요. 하카타역에서 탈 때는 가운데·뒷문으로 타고 내릴 때 내요</li>
       <li>4일차 공항행 버스는 하카타역 치쿠시구치에서 타요</li>
     </ul>
+  </div>
+  <div class="card" id="vault">
+    <h3>🔒 개인 메모 (암호화)</h3>
+    <p class="vnote">예약번호·주차 비번 같은 민감한 내용용이에요. 비밀번호로 이 기기 안에서 암호화되어 저장되고, 비밀번호 없이는 아무도(만든 사람도) 못 읽어요. <b>비밀번호를 잊으면 복구할 수 없어요.</b> 비밀번호는 10자 이상으로, 아내와 따로 정해 두세요.</p>
+    <div id="vstate" class="vstate"></div>
+    <div id="vlock">
+      <input type="password" id="vpw" placeholder="비밀번호" autocomplete="off">
+      <input type="password" id="vpw2" placeholder="비밀번호 한 번 더 (처음 만들 때만)" autocomplete="off" style="display:none">
+      <button type="button" id="vopen">열기</button>
+    </div>
+    <div id="vedit" style="display:none">
+      <textarea id="vtext" maxlength="4000" rows="8" placeholder="여기에 메모를 적으세요" autocomplete="off" spellcheck="false"></textarea>
+      <div class="vbtns"><button type="button" id="vsave">암호화해서 저장</button><button type="button" id="vclose">잠그기</button></div>
+    </div>
+    <div class="vmsg" id="vmsg"></div>
+    <details class="vdet"><summary>다른 기기로 옮기기 (암호문)</summary>
+      <p class="vnote">암호문은 비밀번호 없이는 읽을 수 없어서 카톡으로 보내도 안전해요.</p>
+      <textarea id="vcode" rows="3" placeholder="암호문" spellcheck="false"></textarea>
+      <div class="vbtns"><button type="button" id="vcopy">암호문 복사</button><button type="button" id="vimport">붙여넣은 암호문 적용</button></div>
+    </details>
   </div>
 </section>
 
@@ -445,6 +471,56 @@ function showTab(name){
  bar.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.i)});
  var v="0";try{v=sessionStorage.getItem("fk_sub")||"0"}catch(e){}
  pick(v);
+})();
+
+(function(){
+ var KEY="fk_secret",T=new TextEncoder(),D=new TextDecoder(),busy=false,cur=null,pw="",timer=0;
+ function b64(u){var a=new Uint8Array(u),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t)}
+ function ub(s){var t=atob(s),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a}
+ function msg(t,bad){var m=$("vmsg");m.textContent=t;m.style.color=bad?"#c0392b":"inherit"}
+ function key(p,salt){return crypto.subtle.importKey("raw",T.encode(p),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
+ function enc(p,text){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  return key(p,salt).then(function(k){return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,T.encode(text))}).then(function(ct){return{v:1,t:Date.now(),s:b64(salt),i:b64(iv),c:b64(ct)}})}
+ function dec(p,b){return key(p,ub(b.s)).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:ub(b.i)},k,ub(b.c))}).then(function(x){return D.decode(x)})}
+ function valid(b){return b&&b.v===1&&b.s&&b.i&&b.c}
+ function loadLocal(){try{var v=JSON.parse(localStorage.getItem(KEY)||"null");return valid(v)?v:null}catch(e){return null}}
+ function saveLocal(b){try{localStorage.setItem(KEY,JSON.stringify(b))}catch(e){}}
+ function setState(){
+  var has=!!cur;
+  $("vstate").textContent=has?"🔒 잠겨 있어요 · 비밀번호를 입력하세요":"아직 메모가 없어요 · 비밀번호를 정해서 새로 만드세요";
+  $("vpw2").style.display=has?"none":"";
+  $("vopen").textContent=has?"열기":"새로 만들기";
+  $("vcode").value=has?JSON.stringify(cur):"";
+ }
+ function lock(){pw="";$("vtext").value="";$("vedit").style.display="none";$("vlock").style.display="";$("vpw").value="";$("vpw2").value="";clearTimeout(timer);setState()}
+ function arm(){clearTimeout(timer);timer=setTimeout(function(){lock();msg("자동으로 잠겼어요")},120000)}
+ function remote(){return api("fk_secret?select=data&id=eq.1").then(function(r){if(r&&r[0]&&r[0].data){var b=JSON.parse(r[0].data);return valid(b)?b:null}return null}).catch(function(){return undefined})}
+ function push(b){return api("fk_secret?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:1,data:JSON.stringify(b),updated_at:new Date().toISOString()})}).then(function(){return true}).catch(function(){return false})}
+ function refresh(){return remote().then(function(r){var l=loadLocal();
+  if(r&&(!l||r.t>=l.t)){cur=r;saveLocal(r)}else{cur=l;if(l&&r===null)push(l)}
+  setState()})}
+ $("vopen").addEventListener("click",function(){
+  if(busy)return;var p=$("vpw").value;
+  if(cur){busy=true;msg("확인 중…");dec(p,cur).then(function(t){pw=p;$("vtext").value=t;$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 열려 있어요 (2분 뒤 자동 잠금)";msg("");arm()}).catch(function(){msg("비밀번호가 맞지 않아요",true)}).then(function(){busy=false})}
+  else{
+   if(p.length<10){msg("비밀번호는 10자 이상이어야 해요",true);return}
+   if(/^\d+$/.test(p)){msg("숫자만으로는 안전하지 않아요. 글자를 섞어 주세요",true);return}
+   if(p!==$("vpw2").value){msg("두 비밀번호가 달라요",true);return}
+   pw=p;$("vtext").value="";$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 새 메모 작성 중";msg("");arm();
+  }
+ });
+ $("vsave").addEventListener("click",function(){
+  if(busy||!pw)return;busy=true;msg("암호화 중…");
+  enc(pw,$("vtext").value).then(function(b){cur=b;saveLocal(b);return push(b)}).then(function(ok){
+   msg(ok?"저장했어요 · 같은 비밀번호로 다른 기기에서도 열려요":"이 기기에만 저장했어요 (공유 저장소 연결 안 됨). 아래 '암호문'으로 옮길 수 있어요",!ok);arm()
+  }).catch(function(){msg("저장하지 못했어요",true)}).then(function(){busy=false;$("vcode").value=cur?JSON.stringify(cur):""});
+ });
+ $("vclose").addEventListener("click",function(){lock();msg("")});
+ $("vcopy").addEventListener("click",function(){var el=$("vcode");el.select();try{navigator.clipboard.writeText(el.value).then(function(){msg("복사했어요")},function(){document.execCommand("copy");msg("복사했어요")})}catch(e){document.execCommand("copy");msg("복사했어요")}});
+ $("vimport").addEventListener("click",function(){try{var b=JSON.parse($("vcode").value.trim());if(!valid(b))throw 0;cur=b;saveLocal(b);push(b);lock();msg("적용했어요. 비밀번호로 열어 보세요")}catch(e){msg("암호문 형식이 올바르지 않아요",true)}});
+ document.addEventListener("visibilitychange",function(){if(document.hidden&&pw)lock()});
+ if(!window.crypto||!crypto.subtle){$("vlock").style.display="none";setState();msg("이 브라우저에서는 암호화를 쓸 수 없어요 (https 주소로 접속하세요)",true);return}
+ setState();refresh();
 })();
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)showTab(b.dataset.tab)});
 $("days").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;curDay=+b.dataset.i;lset("fk_day",curDay);renderDays();renderDay()});
