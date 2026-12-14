@@ -153,6 +153,18 @@ section.tab.on{display:block}
     <img class="mapthumb" src="fukuoka-map.jpg?v=1" alt="후쿠오카 3박 4일 여행 지도" loading="lazy" style="width:100%;border-radius:12px;display:block;cursor:pointer">
   </div>
   <div class="card">
+    <h3>☔ 비 오는 날 · 텐진 지하상가 지도</h3>
+    <div class="small" style="margin:-4px 0 6px">호텔에서 서1 출구까지 걸어가 지하로 내려가는 길이에요. 그림을 누르면 크게 열려요</div>
+    <img class="mapthumb" data-src="fukuoka-underground.jpg?v=1" data-alt="호텔 리파렌스 텐진 III와 텐진 지하상가 안내 지도" src="fukuoka-underground.jpg?v=1" alt="호텔 리파렌스 텐진 III와 텐진 지하상가 안내 지도" loading="lazy" style="width:100%;border-radius:12px;display:block;cursor:pointer">
+    <ul>
+      <li>지하상가 길이 약 590m, 매장 약 150개, 1번가(북)~12번가(남)</li>
+      <li>개문 5:30~24:30, 가게는 보통 10:00~20:00(음식점은 21:00까지)</li>
+      <li>호텔에서 서1 출구까지 지상 도보 약 7분이에요. 서1 출구가 계단인지 엘리베이터인지는 확인하지 못했어요</li>
+      <li>캐리어가 있으면 엘리베이터가 있는 서8 출구가 안전하다고 해요(5:30~24:30)</li>
+      <li>호텔 근처 로손·패밀리마트 위치는 지도에서 정확히 확인하지 못했어요</li>
+    </ul>
+  </div>
+  <div class="card">
     <h3>🚗 출발 전 · 인천공항 T2 주차 안내</h3>
     <div class="small" style="margin:-4px 0 4px">12/15 (화) 진에어 LJ447 08:30 출발 기준이에요</div>
     <ul>
@@ -591,9 +603,9 @@ function renderDays(){
  $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpy");if(!b)return;var t=b.getAttribute("data-copy"),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="길게 눌러 복사"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
-function openMap(){var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="fukuoka-map.jpg?v=1" alt="후쿠오카 3박 4일 여행 지도"></div>';
+function openMap(src,alt){src=src||"fukuoka-map.jpg?v=1";alt=alt||"후쿠오카 3박 4일 여행 지도";var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="'+src+'" alt="'+alt+'"></div>';
  o.addEventListener("click",function(e){var t=e.target;if(t.closest(".mc")){document.body.removeChild(o)}else if(t.closest(".mz")){var z=o.classList.toggle("zoom");t.textContent=z?"축소":"확대"}});document.body.appendChild(o)}
-document.addEventListener("click",function(e){var t=e.target;if(t.closest&&(t.closest("button.mapview")||t.closest("img.mapthumb")))openMap()});
+document.addEventListener("click",function(e){var t=e.target;if(t.closest&&t.closest("img.mapthumb")){var im=t.closest("img.mapthumb");openMap(im.getAttribute("data-src"),im.getAttribute("data-alt"))}else if(t.closest&&t.closest("button.mapview"))openMap()});
 function dayText(d){return "[후쿠오카 "+d.n+"일차] "+d.date.replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it[0]+" "+it[1]}).join("\n")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpday");if(!b)return;var t=b.dataset.m==="all"?DAYS.map(dayText).join("\n\n"):dayText(DAYS[curDay]),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="복사 실패"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 function renderDay(){
