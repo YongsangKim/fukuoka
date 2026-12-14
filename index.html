@@ -40,8 +40,8 @@ header .who{color:#c9ccd1;font-size:13px}
 </header>
 
 <style>
-nav{display:flex;gap:8px;padding:14px 14px 4px;position:sticky;top:0;background:var(--bg);z-index:5}
-nav button{flex:1;border:0;background:var(--card);color:var(--ink);padding:11px 4px;border-radius:12px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+nav{display:flex;gap:5px;padding:14px 14px 4px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:1;border:0;background:var(--card);color:var(--ink);padding:11px 2px;border-radius:12px;font-size:13px;white-space:nowrap;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 nav button[aria-selected="true"]{background:var(--dark);color:#fff}
 section.tab{display:none;padding:10px 14px}
 section.tab.on{display:block}
@@ -75,7 +75,8 @@ section.tab.on{display:block}
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
   <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
-  <button role="tab" aria-selected="false" data-tab="phrase">여행일본어</button>
+  <button role="tab" aria-selected="false" data-tab="maps">🗺️ 지도</button>
+  <button role="tab" aria-selected="false" data-tab="phrase">일본어</button>
   <button role="tab" aria-selected="false" data-tab="notes">💡 여행 정보</button>
 </nav>
 
@@ -110,6 +111,7 @@ section.tab.on{display:block}
 .mapov img{display:block;width:100%;height:auto}
 .mapov.zoom img{width:260%;max-width:none}
 .cprow{display:flex;gap:8px;margin-top:8px}.cpday,.mapview{flex:1;border:1px solid var(--acc);background:none;color:var(--acc);border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.cpday.mapa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--acc);color:#fff}
 .mapbtn{display:block;margin-top:10px;background:var(--acc);color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;font-size:15px}
 .route{margin-top:8px;font-size:13px;color:var(--ink)}.route2{font-size:12px;color:var(--sub);margin-top:2px}
 .pin{text-decoration:none;font-size:14px}
@@ -145,8 +147,7 @@ section.tab.on{display:block}
   </div>
 </section>
 
-<section class="tab" id="notes">
-  <div class="subtabs" id="subtabs" role="tablist"></div>
+<section class="tab" id="maps">
   <div class="card">
     <h3>🗺️ 여행 지도</h3>
     <div class="small" style="margin:-4px 0 6px">그림을 누르면 크게 열려요. 손가락으로 밀면서 볼 수 있어요</div>
@@ -174,6 +175,10 @@ section.tab.on{display:block}
       <li>다이묘 매장(슈프림·스투시·휴먼메이드 등)과 패밀리마트, 타카미 스시 위치는 확인하지 못했어요</li>
     </ul>
   </div>
+</section>
+
+<section class="tab" id="notes">
+  <div class="subtabs" id="subtabs" role="tablist"></div>
   <div class="card">
     <h3>🚗 출발 전 · 인천공항 T2 주차 안내</h3>
     <div class="small" style="margin:-4px 0 4px">12/15 (화) 진에어 LJ447 08:30 출발 기준이에요</div>
@@ -621,7 +626,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 function renderDay(){
  var d=DAYS[curDay];
  var rt=ROUTES[curDay];
- var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><a class="mapbtn" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도로 동선 보기</a><div class="cprow"><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button><button type="button" class="mapview">🗺️ 여행 지도</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div><div class="route2">'+(rt.m==="driving"?"지도 선은 차량 기준이라 실제 버스·지하철 이동과 달라요. 순서 확인용으로 보세요.":"도보 기준 선이에요. 이동수단은 지도 앱에서 바꿀 수 있어요.")+'</div></div>';
+ var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><div class="cprow"><a class="cpday mapa" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도 동선</a><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div><div class="route2">'+(rt.m==="driving"?"지도 선은 차량 기준이라 실제 버스·지하철 이동과 달라요. 순서 확인용으로 보세요.":"도보 기준 선이에요. 이동수단은 지도 앱에서 바꿀 수 있어요.")+'</div></div>';
  d.items.forEach(function(it,j){
   var key="d"+d.n+"-"+j,done=!!checks[key],tags=(it[3]||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
   h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(PINS[curDay][j]?' <a class="pin" href="'+pinUrl(PINS[curDay][j])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(FOODK[PINS[curDay][j]]?nvLink(PL[PINS[curDay][j]][2]):'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+altHtml(j)+(FOODK[PINS[curDay][j]]?linkHtml('i'+curDay+'-'+j):'')+((SUBMAP[curDay]||{})[j]?'<div class="sl">'+SUBMAP[curDay][j].map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
@@ -647,7 +652,7 @@ function renderPrep(){
  $("preplist").innerHTML=h;
 }
 function showTab(name){
- ["schedule","prep","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
+ ["schedule","prep","maps","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
  $("sync").style.display=(name==="schedule"||name==="prep")?"":"none";
  try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name)}catch(e){}
@@ -771,10 +776,10 @@ $("addform").addEventListener("submit",function(e){
  api("fk_extra",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({label:v.slice(0,100)})})
   .then(function(r){if(r&&r[0])extra.push(r[0]);online=true;setSync();renderPrep()}).catch(fail).then(function(){pending--});
 });
-window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(["schedule","prep","phrase","notes"].indexOf(h)>=0)showTab(h)});
+window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(["schedule","prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
 renderDays();renderDay();renderPrep();setSync();
-(function(){var h=(location.hash||"").slice(1);if(["prep","phrase","notes"].indexOf(h)>=0)showTab(h)})();
+(function(){var h=(location.hash||"").slice(1);if(["prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h)})();
 pull();setInterval(function(){if(!document.hidden)pull()},5000);
 </script>
 </body>
