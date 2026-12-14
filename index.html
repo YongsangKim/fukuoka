@@ -67,7 +67,7 @@ section.tab.on{display:block}
 .d{color:var(--sub);font-size:13.5px;margin-top:2px}
 .tip{background:var(--warnbg);color:var(--ink);border-radius:14px;padding:11px 14px;font-size:13.5px;margin:10px 0}
 .tip b{color:var(--warn)}
-.subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px;margin:0 0 4px}
 .subtabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .subtabs button[aria-selected="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 </style>
@@ -111,6 +111,7 @@ section.tab.on{display:block}
 .vstate{font-size:13px;font-weight:700;margin:0 0 8px}
 #vault input[type=password],#vault textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;margin:0 0 8px}
 #vault button{border:0;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;margin:0 6px 6px 0}
+.vview{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.7;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;user-select:text}
 .vmsg{font-size:13px;min-height:18px;margin-top:4px}
 .vdet{margin-top:8px;font-size:13px}
 </style>
@@ -211,8 +212,9 @@ section.tab.on{display:block}
       <button type="button" id="vopen">열기</button>
     </div>
     <div id="vedit" style="display:none">
-      <textarea id="vtext" maxlength="4000" rows="8" placeholder="여기에 메모를 적으세요" autocomplete="off" spellcheck="false"></textarea>
-      <div class="vbtns"><button type="button" id="vsave">암호화해서 저장</button><button type="button" id="vclose">잠그기</button></div>
+      <div id="vview" class="vview"></div>
+      <textarea id="vtext" maxlength="4000" rows="12" placeholder="여기에 메모를 적으세요" autocomplete="off" spellcheck="false" style="display:none"></textarea>
+      <div class="vbtns"><button type="button" id="vedt">수정</button><button type="button" id="vsave" style="display:none">암호화해서 저장</button><button type="button" id="vcancel" style="display:none">취소</button><button type="button" id="vclose">잠그기</button></div>
     </div>
     <div class="vmsg" id="vmsg"></div>
     <details class="vdet"><summary>다른 기기로 옮기기 (암호문)</summary>
@@ -474,7 +476,7 @@ function showTab(name){
 })();
 
 (function(){
- var KEY="fk_secret",T=new TextEncoder(),D=new TextDecoder(),busy=false,cur=null,pw="",timer=0;
+ var saved="",KEY="fk_secret",T=new TextEncoder(),D=new TextDecoder(),busy=false,cur=null,pw="",timer=0;
  function b64(u){var a=new Uint8Array(u),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t)}
  function ub(s){var t=atob(s),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a}
  function msg(t,bad){var m=$("vmsg");m.textContent=t;m.style.color=bad?"#c0392b":"inherit"}
@@ -492,7 +494,9 @@ function showTab(name){
   $("vopen").textContent=has?"열기":"새로 만들기";
   $("vcode").value=has?JSON.stringify(cur):"";
  }
- function lock(){pw="";$("vtext").value="";$("vedit").style.display="none";$("vlock").style.display="";$("vpw").value="";$("vpw2").value="";clearTimeout(timer);setState()}
+ function mode(ed){$("vview").style.display=ed?"none":"";$("vtext").style.display=ed?"":"none";$("vedt").style.display=ed?"none":"";$("vsave").style.display=ed?"":"none";$("vcancel").style.display=ed?"":"none"}
+ function show(t){saved=t;$("vview").textContent=t||"(비어 있어요. 수정을 눌러 적어 주세요)";$("vtext").value=t;mode(false)}
+ function lock(){pw="";saved="";$("vview").textContent="";$("vtext").value="";$("vedit").style.display="none";$("vlock").style.display="";$("vpw").value="";$("vpw2").value="";clearTimeout(timer);setState()}
  function arm(){clearTimeout(timer);timer=setTimeout(function(){lock();msg("자동으로 잠겼어요")},120000)}
  function remote(){return api("fk_secret?select=data&id=eq.1").then(function(r){if(r&&r[0]&&r[0].data){var b=JSON.parse(r[0].data);return valid(b)?b:null}return null}).catch(function(){return undefined})}
  function push(b){return api("fk_secret?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:1,data:JSON.stringify(b),updated_at:new Date().toISOString()})}).then(function(){return true}).catch(function(){return false})}
@@ -501,20 +505,22 @@ function showTab(name){
   setState()})}
  $("vopen").addEventListener("click",function(){
   if(busy)return;var p=$("vpw").value;
-  if(cur){busy=true;msg("확인 중…");dec(p,cur).then(function(t){pw=p;$("vtext").value=t;$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 열려 있어요 (2분 뒤 자동 잠금)";msg("");arm()}).catch(function(){msg("비밀번호가 맞지 않아요",true)}).then(function(){busy=false})}
+  if(cur){busy=true;msg("확인 중…");dec(p,cur).then(function(t){pw=p;show(t);$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 열려 있어요 (2분 뒤 자동 잠금)";msg("");arm()}).catch(function(){msg("비밀번호가 맞지 않아요",true)}).then(function(){busy=false})}
   else{
    if(p.length<10){msg("비밀번호는 10자 이상이어야 해요",true);return}
    if(/^\d+$/.test(p)){msg("숫자만으로는 안전하지 않아요. 글자를 섞어 주세요",true);return}
    if(p!==$("vpw2").value){msg("두 비밀번호가 달라요",true);return}
-   pw=p;$("vtext").value="";$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 새 메모 작성 중";msg("");arm();
+   pw=p;saved="";$("vtext").value="";mode(true);$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 새 메모 작성 중";msg("");arm();
   }
  });
  $("vsave").addEventListener("click",function(){
   if(busy||!pw)return;busy=true;msg("암호화 중…");
-  enc(pw,$("vtext").value).then(function(b){cur=b;saveLocal(b);return push(b)}).then(function(ok){
+  var nt=$("vtext").value;enc(pw,nt).then(function(b){cur=b;saveLocal(b);return push(b)}).then(function(ok){show(nt);$("vstate").textContent="🔓 열려 있어요 (2분 뒤 자동 잠금)";
    msg(ok?"저장했어요 · 같은 비밀번호로 다른 기기에서도 열려요":"이 기기에만 저장했어요 (공유 저장소 연결 안 됨). 아래 '암호문'으로 옮길 수 있어요",!ok);arm()
   }).catch(function(){msg("저장하지 못했어요",true)}).then(function(){busy=false;$("vcode").value=cur?JSON.stringify(cur):""});
  });
+ $("vedt").addEventListener("click",function(){mode(true);$("vtext").focus();arm()});
+ $("vcancel").addEventListener("click",function(){$("vtext").value=saved;mode(false);msg("")});
  $("vclose").addEventListener("click",function(){lock();msg("")});
  $("vcopy").addEventListener("click",function(){var el=$("vcode");el.select();try{navigator.clipboard.writeText(el.value).then(function(){msg("복사했어요")},function(){document.execCommand("copy");msg("복사했어요")})}catch(e){document.execCommand("copy");msg("복사했어요")}});
  $("vimport").addEventListener("click",function(){try{var b=JSON.parse($("vcode").value.trim());if(!valid(b))throw 0;cur=b;saveLocal(b);push(b);lock();msg("적용했어요. 비밀번호로 열어 보세요")}catch(e){msg("암호문 형식이 올바르지 않아요",true)}});
