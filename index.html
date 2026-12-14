@@ -75,7 +75,7 @@ section.tab.on{display:block}
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
   <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
-  <button role="tab" aria-selected="false" data-tab="phrase">🍜 주문</button>
+  <button role="tab" aria-selected="false" data-tab="phrase">🗣️ 여행일본어</button>
   <button role="tab" aria-selected="false" data-tab="notes">💡 여행 정보</button>
 </nav>
 
@@ -99,6 +99,7 @@ section.tab.on{display:block}
 .add{display:flex;gap:8px;margin-top:10px}
 .add input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit}
 .add button{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:0 18px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer}
+.phgo{display:flex;flex-wrap:wrap;gap:6px}.phgo button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 11px;font-size:13px;font-family:inherit;cursor:pointer}
 .phrase{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 .phrase b{display:block;font-size:15px}
 .phrase .ko{display:block;color:var(--sub);font-size:12.5px;font-weight:400}.phrase b{font-size:16px;margin:1px 0}.phrase .rd{display:block;color:var(--acc);font-weight:600;font-size:14px}
@@ -277,9 +278,22 @@ section.tab.on{display:block}
 </section>
 
 <section class="tab" id="phrase">
-  <div class="card"><h3>식당 주문 일본어</h3><div class="small" style="margin:-4px 0 4px">읽는 법은 한글로 적었어요. 일본어 부분을 가리키며 보여줘도 돼요.</div></div>
-  <div class="card">
-    <h3>들어갈 때</h3>
+  <div class="card" id="phchips"><h3>여행 일본어</h3><div class="small" style="margin:-4px 0 8px">식당, 쇼핑, 교통, 호텔, 긴급 상황에서 쓰는 말이에요. 읽는 법은 한글로 적었어요. 일본어 부분을 가리키며 보여줘도 돼요.</div><div class="phgo"><button type="button" data-go="ph-basic">👋 기본</button><button type="button" data-go="ph-eat">🍜 식당</button><button type="button" data-go="ph-shop">🛍️ 쇼핑</button><button type="button" data-go="ph-move">🚌 교통</button><button type="button" data-go="ph-hotel">🏨 호텔</button><button type="button" data-go="ph-help">🆘 긴급·길</button><button type="button" data-go="ph-num">🔢 숫자</button></div></div>
+  <div class="card" id="ph-basic">
+    <h3>👋 기본 인사 · 의사소통</h3>
+    <div class="phrase"><span class="ko">안녕하세요 (낮 인사)</span><b>こんにちは</b><span class="rd">콘니치와</span></div>
+    <div class="phrase"><span class="ko">고맙습니다</span><b>ありがとうございます</b><span class="rd">아리가토- 고자이마스</span></div>
+    <div class="phrase"><span class="ko">죄송합니다 · 실례합니다</span><b>すみません</b><span class="rd">스미마셍</span></div>
+    <div class="phrase"><span class="ko">네 / 아니요</span><b>はい / いいえ</b><span class="rd">하이 / 이-에</span></div>
+    <div class="phrase"><span class="ko">괜찮아요 (필요 없어요)</span><b>大丈夫です</b><span class="rd">다이조-부 데스</span></div>
+    <div class="phrase"><span class="ko">일본어는 몰라요</span><b>日本語はわかりません</b><span class="rd">니혼고와 와카리마셍</span></div>
+    <div class="phrase"><span class="ko">영어 돼요?</span><b>英語は話せますか</b><span class="rd">에-고와 하나세마스카</span></div>
+    <div class="phrase"><span class="ko">천천히 말해 주세요</span><b>ゆっくりお願いします</b><span class="rd">윳쿠리 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">한 번 더 말해 주세요</span><b>もう一度お願いします</b><span class="rd">모- 이치도 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">여기에 써 주세요</span><b>ここに書いてください</b><span class="rd">코코니 카이테 쿠다사이</span></div>
+  </div>
+  <div class="card" id="ph-eat">
+    <h3>🍜 식당 · 들어갈 때</h3>
     <div class="phrase"><span class="ko">2명이에요</span><b>二人です</b><span class="rd">후타리 데스</span></div>
     <div class="phrase"><span class="ko">예약했어요</span><b>予約しています</b><span class="rd">요야쿠 시테 이마스</span></div>
     <div class="phrase"><span class="ko">예약 없이도 돼요?</span><b>予約なしで大丈夫ですか</b><span class="rd">요야쿠 나시데 다이조-부 데스카</span></div>
@@ -331,6 +345,72 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">영수증 주세요</span><b>領収書をお願いします</b><span class="rd">료-슈-쇼-오 오네가이시마스</span></div>
     <div class="phrase"><span class="ko">포장돼요?</span><b>持ち帰りできますか</b><span class="rd">모치카에리 데키마스카</span></div>
     <div class="phrase"><span class="ko">여기서 먹고 갈게요</span><b>店内で食べます</b><span class="rd">텐나이데 타베마스</span></div>
+  </div>
+  <div class="card" id="ph-shop">
+    <h3>🛍️ 쇼핑 · 편의점</h3>
+    <div class="small" style="margin:-4px 0 4px">면세 방식은 가게마다 달라서 계산하기 전에 물어보세요. 여권을 챙기세요.</div>
+    <div class="phrase"><span class="ko">이거 얼마예요?</span><b>これはいくらですか</b><span class="rd">코레와 이쿠라 데스카</span></div>
+    <div class="phrase"><span class="ko">그냥 볼게요</span><b>見ているだけです</b><span class="rd">미테이루 다케 데스</span></div>
+    <div class="phrase"><span class="ko">다른 색 있어요?</span><b>他の色はありますか</b><span class="rd">호카노 이로와 아리마스카</span></div>
+    <div class="phrase"><span class="ko">다른 사이즈 있어요?</span><b>他のサイズはありますか</b><span class="rd">호카노 사이즈와 아리마스카</span></div>
+    <div class="phrase"><span class="ko">입어 봐도 돼요?</span><b>試着してもいいですか</b><span class="rd">시챠쿠 시테모 이-데스카</span></div>
+    <div class="phrase"><span class="ko">면세 되나요?</span><b>免税できますか</b><span class="rd">멘제- 데키마스카</span></div>
+    <div class="phrase"><span class="ko">봉투 주세요</span><b>袋をください</b><span class="rd">후쿠로오 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">봉투는 필요 없어요</span><b>袋はいりません</b><span class="rd">후쿠로와 이리마셍</span></div>
+    <div class="phrase"><span class="ko">선물용으로 포장해 주세요</span><b>プレゼント用に包んでください</b><span class="rd">푸레젠토요-니 츠츤데 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">따로따로 포장해 주세요</span><b>別々に包んでください</b><span class="rd">베츠베츠니 츠츤데 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">(편의점) 데워 주세요</span><b>温めてください</b><span class="rd">아타타메테 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">(편의점) 젓가락 주세요</span><b>お箸をください</b><span class="rd">오하시오 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">카드로 할게요</span><b>カードでお願いします</b><span class="rd">카-도데 오네가이시마스</span></div>
+  </div>
+  <div class="card" id="ph-move">
+    <h3>🚌 교통 · 택시</h3>
+    <div class="phrase"><span class="ko">이 버스 하카타역에 가요?</span><b>このバスは博多駅に行きますか</b><span class="rd">코노 바스와 하카타에키니 이키마스카</span></div>
+    <div class="phrase"><span class="ko">~는 어디서 타요?</span><b>〜はどこから乗れますか</b><span class="rd">~와 도코카라 노레마스카</span></div>
+    <div class="phrase"><span class="ko">어디서 갈아타요?</span><b>どこで乗り換えますか</b><span class="rd">도코데 노리카에마스카</span></div>
+    <div class="phrase"><span class="ko">다음 정거장은 어디예요?</span><b>次の停留所はどこですか</b><span class="rd">츠기노 테-류-죠와 도코데스카</span></div>
+    <div class="phrase"><span class="ko">내릴게요</span><b>降ります</b><span class="rd">오리마스</span></div>
+    <div class="phrase"><span class="ko">(택시) ~까지 부탁해요</span><b>〜までお願いします</b><span class="rd">~마데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">(택시) 여기서 세워 주세요</span><b>ここで止めてください</b><span class="rd">코코데 토메테 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">(택시) 트렁크 열어 주세요</span><b>トランクを開けてください</b><span class="rd">토란쿠오 아케테 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">(택시) 카드 돼요?</span><b>カードは使えますか</b><span class="rd">카-도와 츠카에마스카</span></div>
+    <div class="phrase"><span class="ko">코인로커는 어디예요?</span><b>コインロッカーはどこですか</b><span class="rd">코인롯카-와 도코데스카</span></div>
+  </div>
+  <div class="card" id="ph-hotel">
+    <h3>🏨 호텔</h3>
+    <div class="phrase"><span class="ko">체크인 부탁해요</span><b>チェックインお願いします</b><span class="rd">첵쿠인 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">예약했어요</span><b>予約しています</b><span class="rd">요야쿠 시테 이마스</span></div>
+    <div class="phrase"><span class="ko">짐을 맡겨도 돼요?</span><b>荷物を預けてもいいですか</b><span class="rd">니모츠오 아즈케테모 이-데스카</span></div>
+    <div class="phrase"><span class="ko">택배가 도착했어요?</span><b>荷物は届いていますか</b><span class="rd">니모츠와 토도이테 이마스카</span></div>
+    <div class="phrase"><span class="ko">체크아웃 후에도 짐을 맡길 수 있어요?</span><b>チェックアウト後も荷物を預かってもらえますか</b><span class="rd">첵쿠아우토고모 니모츠오 아즈캇테 모라에마스카</span></div>
+    <div class="phrase"><span class="ko">수건 한 장 더 주세요</span><b>タオルをもう一枚お願いします</b><span class="rd">타오루오 모- 이치마이 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">와이파이 비밀번호 알려 주세요</span><b>Wi-Fiのパスワードを教えてください</b><span class="rd">와이파이노 파스와-도오 오시에테 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">청소는 필요 없어요</span><b>掃除はいりません</b><span class="rd">소-지와 이리마셍</span></div>
+    <div class="phrase"><span class="ko">아침 식사는 몇 시부터예요?</span><b>朝食は何時からですか</b><span class="rd">쵸-쇼쿠와 난지카라 데스카</span></div>
+    <div class="phrase"><span class="ko">택시 불러 주세요</span><b>タクシーを呼んでください</b><span class="rd">타쿠시-오 욘데 쿠다사이</span></div>
+  </div>
+  <div class="card" id="ph-help">
+    <h3>🆘 길 · 도움 · 긴급</h3>
+    <div class="small" style="margin:-4px 0 4px">긴급 전화: 경찰 110, 소방·구급 119 (일본)</div>
+    <div class="phrase"><span class="ko">~는 어디예요?</span><b>〜はどこですか</b><span class="rd">~와 도코데스카</span></div>
+    <div class="phrase"><span class="ko">길을 잃었어요</span><b>道に迷いました</b><span class="rd">미치니 마요이마시타</span></div>
+    <div class="phrase"><span class="ko">도와 주세요</span><b>助けてください</b><span class="rd">타스케테 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">몸이 안 좋아요</span><b>具合が悪いです</b><span class="rd">구아이가 와루이데스</span></div>
+    <div class="phrase"><span class="ko">병원에 가고 싶어요</span><b>病院に行きたいです</b><span class="rd">뵤-인니 이키타이데스</span></div>
+    <div class="phrase"><span class="ko">구급차를 불러 주세요</span><b>救急車を呼んでください</b><span class="rd">큐-큐-샤오 욘데 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">경찰을 불러 주세요</span><b>警察を呼んでください</b><span class="rd">케-사츠오 욘데 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">여권을 잃어버렸어요</span><b>パスポートをなくしました</b><span class="rd">파스포-토오 나쿠시마시타</span></div>
+    <div class="phrase"><span class="ko">지갑을 잃어버렸어요</span><b>財布を落としました</b><span class="rd">사이후오 오토시마시타</span></div>
+    <div class="phrase"><span class="ko">도둑맞았어요</span><b>盗まれました</b><span class="rd">누스마레마시타</span></div>
+  </div>
+  <div class="card" id="ph-num">
+    <h3>🔢 숫자 · 시간</h3>
+    <div class="phrase"><span class="ko">1 · 2 · 3 · 4 · 5</span><b>一 二 三 四 五</b><span class="rd">이치 · 니 · 산 · 욘 · 고</span></div>
+    <div class="phrase"><span class="ko">6 · 7 · 8 · 9 · 10</span><b>六 七 八 九 十</b><span class="rd">로쿠 · 나나 · 하치 · 큐- · 쥬-</span></div>
+    <div class="phrase"><span class="ko">100 · 1,000 · 10,000</span><b>百 · 千 · 万</b><span class="rd">햐쿠 · 센 · 만</span></div>
+    <div class="phrase"><span class="ko">500엔</span><b>500円</b><span class="rd">고햐쿠 엔</span></div>
+    <div class="phrase"><span class="ko">1,200엔</span><b>1200円</b><span class="rd">센 니햐쿠 엔</span></div>
+    <div class="phrase"><span class="ko">몇 시예요?</span><b>何時ですか</b><span class="rd">난지 데스카</span></div>
   </div>
   <div class="card"><h3>알아두면 좋은 것</h3><ul>
     <li>식권 자판기(食券機, 쇼켄키)가 입구에 있으면 먼저 사고 자리에 앉아요. 라멘집에 많아요.</li>
@@ -514,6 +594,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 function openMap(){var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="fukuoka-map.jpg?v=1" alt="후쿠오카 3박 4일 여행 지도"></div>';
  o.addEventListener("click",function(e){var t=e.target;if(t.closest(".mc")){document.body.removeChild(o)}else if(t.closest(".mz")){var z=o.classList.toggle("zoom");t.textContent=z?"축소":"확대"}});document.body.appendChild(o)}
 document.addEventListener("click",function(e){var t=e.target;if(t.closest&&(t.closest("button.mapview")||t.closest("img.mapthumb")))openMap()});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".phgo button");if(!b)return;var t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 function dayText(d){return "[후쿠오카 "+d.n+"일차] "+d.date.replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it[0]+" "+it[1]}).join("\n")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpday");if(!b)return;var t=b.dataset.m==="all"?DAYS.map(dayText).join("\n\n"):dayText(DAYS[curDay]),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="복사 실패"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 function renderDay(){
