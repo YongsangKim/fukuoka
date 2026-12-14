@@ -71,6 +71,7 @@ section.tab.on{display:block}
 <nav role="tablist">
   <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
   <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
+  <button role="tab" aria-selected="false" data-tab="phrase">🍜 주문</button>
   <button role="tab" aria-selected="false" data-tab="notes">💡 숙소</button>
 </nav>
 
@@ -96,6 +97,7 @@ section.tab.on{display:block}
 .add button{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:0 18px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer}
 .phrase{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 .phrase b{display:block;font-size:15px}
+.phrase .ko{display:block;color:var(--sub);font-size:12.5px;font-weight:400}.phrase b{font-size:16px;margin:1px 0}.phrase .rd{display:block;color:var(--acc);font-weight:600;font-size:14px}
 .sync{margin:6px 16px 0;font-size:12px}.sync.ok{color:var(--ok)}.sync.bad{color:var(--warn)}
 .grp{margin:14px 0 2px;font-weight:700;font-size:14px;color:var(--acc)}.grp span{color:var(--sub);font-weight:600;font-size:12px}
 .small{color:var(--sub);font-size:12.5px;margin-top:8px}
@@ -119,6 +121,69 @@ section.tab.on{display:block}
       <li>체크인 15:00 · 체크아웃 10:00 (4일차 짐은 프런트 보관)</li>
     </ul>
   </div>
+</section>
+
+<section class="tab" id="phrase">
+  <div class="card"><h3>식당 주문 일본어</h3><div class="small" style="margin:-4px 0 4px">읽는 법은 한글로 적었어요. 일본어 부분을 가리키며 보여줘도 돼요.</div></div>
+  <div class="card">
+    <h3>들어갈 때</h3>
+    <div class="phrase"><span class="ko">2명이에요</span><b>二人です</b><span class="rd">후타리 데스</span></div>
+    <div class="phrase"><span class="ko">예약했어요</span><b>予約しています</b><span class="rd">요야쿠 시테 이마스</span></div>
+    <div class="phrase"><span class="ko">예약 없이도 돼요?</span><b>予約なしで大丈夫ですか</b><span class="rd">요야쿠 나시데 다이조-부 데스카</span></div>
+    <div class="phrase"><span class="ko">지금 들어갈 수 있어요?</span><b>今入れますか</b><span class="rd">이마 하이레마스카</span></div>
+    <div class="phrase"><span class="ko">얼마나 기다려요?</span><b>どのくらい待ちますか</b><span class="rd">도노 쿠라이 마치마스카</span></div>
+    <div class="phrase"><span class="ko">카운터석도 괜찮아요</span><b>カウンターでも大丈夫です</b><span class="rd">카운타-데모 다이조-부 데스</span></div>
+    <div class="phrase"><span class="ko">금연석으로 부탁해요</span><b>禁煙席でお願いします</b><span class="rd">킨엔세키데 오네가이시마스</span></div>
+  </div>
+  <div class="card">
+    <h3>주문할 때</h3>
+    <div class="phrase"><span class="ko">저기요 (부를 때)</span><b>すみません</b><span class="rd">스미마셍</span></div>
+    <div class="phrase"><span class="ko">메뉴판 주세요</span><b>メニューをお願いします</b><span class="rd">메뉴- 오 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">한국어 메뉴 있어요?</span><b>韓国語のメニューはありますか</b><span class="rd">칸코쿠고노 메뉴-와 아리마스카</span></div>
+    <div class="phrase"><span class="ko">추천이 뭐예요?</span><b>おすすめは何ですか</b><span class="rd">오스스메와 난데스카</span></div>
+    <div class="phrase"><span class="ko">이거 주세요</span><b>これをください</b><span class="rd">코레오 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">이거 하나 주세요</span><b>これを一つください</b><span class="rd">코레오 히토츠 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">이거 두 개 주세요</span><b>これを二つください</b><span class="rd">코레오 후타츠 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">같은 걸로 주세요</span><b>同じものをください</b><span class="rd">오나지 모노오 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">이 정식으로 할게요</span><b>この定食でお願いします</b><span class="rd">코노 테-쇼쿠데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">세트로 할게요</span><b>セットでお願いします</b><span class="rd">셋토데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">곱빼기로 주세요</span><b>大盛りでお願いします</b><span class="rd">오-모리데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">작은 사이즈로 주세요</span><b>小盛りでお願いします</b><span class="rd">코모리데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">밥 적게 주세요</span><b>ご飯少なめでお願いします</b><span class="rd">고항 스쿠나메데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">맵지 않게 해 주세요</span><b>辛くしないでください</b><span class="rd">카라쿠 시나이데 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">~ 빼 주세요</span><b>〜抜きでお願いします</b><span class="rd">~누키데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">추가 주문할게요</span><b>追加お願いします</b><span class="rd">츠이카 오네가이시마스</span></div>
+  </div>
+  <div class="card">
+    <h3>마실 것</h3>
+    <div class="phrase"><span class="ko">물 주세요</span><b>お水をください</b><span class="rd">오미즈오 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">따뜻한 차 주세요</span><b>温かいお茶をください</b><span class="rd">아타타카이 오차오 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">생맥주 두 잔 주세요</span><b>生ビールを二つお願いします</b><span class="rd">나마비-루오 후타츠 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">콜라 주세요</span><b>コーラをください</b><span class="rd">코-라오 쿠다사이</span></div>
+  </div>
+  <div class="card">
+    <h3>먹는 동안 · 말할 때</h3>
+    <div class="phrase"><span class="ko">잘 먹겠습니다</span><b>いただきます</b><span class="rd">이타다키마스</span></div>
+    <div class="phrase"><span class="ko">맛있어요</span><b>おいしいです</b><span class="rd">오이시-데스</span></div>
+    <div class="phrase"><span class="ko">잘 먹었습니다</span><b>ごちそうさまでした</b><span class="rd">고치소-사마 데시타</span></div>
+    <div class="phrase"><span class="ko">안에 ~가 들어 있어요?</span><b>〜は入っていますか</b><span class="rd">~와 하잇테 이마스카</span></div>
+    <div class="phrase"><span class="ko">화장실 어디예요?</span><b>お手洗いはどこですか</b><span class="rd">오테아라이와 도코데스카</span></div>
+  </div>
+  <div class="card">
+    <h3>계산할 때</h3>
+    <div class="phrase"><span class="ko">계산해 주세요</span><b>お会計お願いします</b><span class="rd">오카이케- 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">카드 돼요?</span><b>カードは使えますか</b><span class="rd">카-도와 츠카에마스카</span></div>
+    <div class="phrase"><span class="ko">현금만 되나요?</span><b>現金のみですか</b><span class="rd">겐킨 노미 데스카</span></div>
+    <div class="phrase"><span class="ko">따로따로 계산해 주세요</span><b>別々でお願いします</b><span class="rd">베츠베츠데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">영수증 주세요</span><b>領収書をお願いします</b><span class="rd">료-슈-쇼-오 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">포장돼요?</span><b>持ち帰りできますか</b><span class="rd">모치카에리 데키마스카</span></div>
+    <div class="phrase"><span class="ko">여기서 먹고 갈게요</span><b>店内で食べます</b><span class="rd">텐나이데 타베마스</span></div>
+  </div>
+  <div class="card"><h3>알아두면 좋은 것</h3><ul>
+    <li>식권 자판기(食券機, 쇼켄키)가 입구에 있으면 먼저 사고 자리에 앉아요. 라멘집에 많아요.</li>
+    <li>숫자: 하나 一つ 히토츠 · 둘 二つ 후타츠 · 셋 三つ 밋츠 · 넷 四つ 욧츠</li>
+    <li>현금만 받는 가게는 現金のみ(겐킨 노미)라고 적혀 있어요. 쿠로마츠(4일차)가 그래요.</li>
+  </ul></div>
 </section>
 
 </div>
@@ -243,7 +308,7 @@ function renderPrep(){
  $("preplist").innerHTML=h;
 }
 function showTab(name){
- ["schedule","prep","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
+ ["schedule","prep","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
  try{if(location.hash!=="#"+name)location.hash=name}catch(e){}
 }
@@ -270,10 +335,10 @@ $("addform").addEventListener("submit",function(e){
  api("fk_extra",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({label:v.slice(0,100)})})
   .then(function(r){if(r&&r[0])extra.push(r[0]);online=true;setSync();renderPrep()}).catch(fail).then(function(){pending--});
 });
-window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(["schedule","prep","notes"].indexOf(h)>=0)showTab(h)});
+window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(["schedule","prep","phrase","notes"].indexOf(h)>=0)showTab(h)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
 renderDays();renderDay();renderPrep();setSync();
-(function(){var h=(location.hash||"").slice(1);if(["prep","notes"].indexOf(h)>=0)showTab(h)})();
+(function(){var h=(location.hash||"").slice(1);if(["prep","phrase","notes"].indexOf(h)>=0)showTab(h)})();
 pull();setInterval(function(){if(!document.hidden)pull()},5000);
 </script>
 </body>
