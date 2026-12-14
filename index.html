@@ -318,7 +318,7 @@ var DAYS=[
   ["09:00","우에시마 커피점 신텐초점","토스트 모닝 · 텐진 2-8-221 · 08:00~20:00, 연중무휴 · 공식 기준 전 좌석 금연 · 토스트 모닝 세트 · 카드·QR 결제는 현장 확인 · 만석이면 같은 상점가의 산 후카야 신텐초 본점(텐진 2-8-216, 8시 넘으면 붐벼요) 또는 타리즈 커피 신텐초점(텐진 2-7-241, 08:00~21:00, 카드·QR 가능)"],
   ["10:30","신텐초 상점가","지붕 있는 상점가라 비가 와도 괜찮음 · 우에시마 바로 앞"],
   ["13:00","하카타야 케고점","돈코츠 라멘 점심 · 식권을 뽑아 카운터에서 직접 받는 셀프 방식이라 회전이 빨라 줄이 짧아요 · 경고 2-11-10 · 11:00~23:00 연중무휴 · 현금만(카드·전자결제 불가) · 신텐초에서 직선으로 약 1km라 지하철이나 택시로 이동 · 가격은 현장 확인 · 붐비면 대안은 아카노렌 셋짱 천신본점(다이묘 2-6-4, 화요일 휴무, 카드 불가·페이페이만, 점심 피크가 지난 13:30 이후)"],
-  ["16:00","텐진 지하상가 카페","휴식 · 1순위 로쿠메이 커피(동1번가 333호, 08:00~21:00, 카드·교통카드·QR 가능, 2026년 10월에 연 새 가게라 좌석 수는 미확인) · 만석이면 아페티토 카페 메트로(1번가 330호, 07:30~21:00, 약 70석, 카드·교통카드·QR 가능) → 그다음 춘수이탕(서6번가, 10:00~22:00, 약 34석, 대만 밀크티·면 요리) · 모두 지하상가 안이라 비에 안 젖고 옮길 수 있어요"],
+  ["16:00","텐진 지하상가 카페","휴식 · 1순위 로쿠메이 커피(동1번가 333호, 08:00~21:00, 카드·교통카드·QR 가능, 2026년 10월에 연 새 가게, 구글 정보로 약 25석이라 작아요) · 만석이면 아페티토 카페 메트로(1번가 330호, 07:30~21:00, 약 70석, 카드·교통카드·QR 가능) → 그다음 춘수이탕(서6번가, 10:00~22:00, 약 34석, 대만 밀크티·면 요리) · 모두 지하상가 안이라 비에 안 젖고 옮길 수 있어요"],
   ["17:30","레가넷 텐진 (지하 1층 마트)","저녁 초밥·회 + 다음 날 아침 도시락 · 평일 08:00~23:00 · 저녁 할인 시간은 현장 확인 · 도시락은 익힌 것만"],
   ["19:00","숙소에서 초밥 저녁","호텔 냉장고 사용 가능한지 미리 확인"]
  ],tip:"마트는 이날 저녁 한 번만 갑니다. 오전에 비가 올 수 있으니 접이식 우산을 챙기세요."},
@@ -403,19 +403,23 @@ kuromatsu:["Kuromatsu Daimyo","ChIJW_lTOG2RQTUR3P6F9-Q_LD0","쿠로마츠"],
 akari:["Tonkatsu Akari Solaria Plaza","ChIJ-UcQp6KRQTURM38FbvEI-sA","아카리"],
 hakataya:["Hakataya Kego","ChIJrZ8TGQCTQTURUfbNXNKjLZQ","하카타야"],
 tenjinst:["Tenjin Station","ChIJd5DjRI6RQTURMDt50eAUgg4","텐진역"],
-momotose:["MOMOTOSE","ChIJw-kZVXiRQTURujmvRGEQpzc","모모토세"]
+momotose:["MOMOTOSE","ChIJw-kZVXiRQTURujmvRGEQpzc","모모토세"],
+udon:["Daichi no udon","ChIJAQBAd8eRQTURYeZOcgaSIGY","다이치노 우동"],
+rec:["REC COFFEE Hakata Marui Shop","ChIJeZlKbriRQTURAQXYUFRfj4k","알이씨 커피"],
+rokumei:["ROKUMEI COFFEE Tenjinchikagai","ChIJlUSetviRQTURyo1HEQje5o4","로쿠메이 커피"],
+hoshino:["Hoshino Coffee","ChIJo-IIvI-RQTURuHwmmo0ughA","호시노 커피"]
 };
 var ROUTES=[
-{m:"driving",s:["air","hakata","yamato","hotel","sensho"]},
+{m:"driving",s:["air","hakata","udon","rec","yamato","hotel","sensho"]},
 {m:"driving",s:["hotel","uokichi","ohori","locals","takami","kurumi","gaogao","hotel"]},
-{m:"walking",s:["hotel","ueshima","shinten","hakataya","reganet","hotel"]},
-{m:"walking",s:["hotel","akari","momotose","hakata"]}
+{m:"walking",s:["hotel","ueshima","shinten","hakataya","rokumei","reganet","hotel"]},
+{m:"walking",s:["hotel","tenjinst","akari","momotose","hoshino","tenjinst","hakata"]}
 ];
 var PINS=[
-{0:"air",1:"hakata",2:"hakata",3:"hakata",4:"yamato",6:"hotel",7:"sensho"},
+{0:"air",1:"hakata",2:"udon",3:"rec",4:"yamato",6:"hotel",7:"sensho"},
 {0:"uokichi",1:"ohori",2:"locals",4:"takami",6:"kurumi",7:"gaogao"},
-{0:"ueshima",1:"shinten",2:"hakataya",4:"reganet"},
-{2:"tenjinst",3:"akari",4:"momotose",6:"hakata"}
+{0:"ueshima",1:"shinten",2:"hakataya",3:"rokumei",4:"reganet"},
+{2:"tenjinst",3:"akari",4:"momotose",5:"hoshino",6:"hakata"}
 ];
 function enc(x){return encodeURIComponent(x)}
 function routeUrl(r){
