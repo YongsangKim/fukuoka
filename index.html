@@ -106,6 +106,7 @@ section.tab.on{display:block}
 .pin{text-decoration:none;font-size:14px}
 .alt{margin-top:8px;font-size:13px}
 .alt summary{cursor:pointer;font-weight:700}
+.nv{margin-left:4px;padding:1px 6px;border:1px solid #03c75a;border-radius:6px;color:#03a84a;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
 .cpy{margin-left:6px;padding:2px 8px;border:1px solid #999;border-radius:6px;background:#fff;font-size:12px;cursor:pointer}
 .alt ul,.alt ol{margin:6px 0 0;padding-left:20px}
 .alt li{margin:6px 0;line-height:1.5}
@@ -481,7 +482,9 @@ var ALT=[
 {4:{l:"🍰 줄이 길면 (1곳)",i:[["카페 오토 피우","otto","소라리아플라자 2층 · 평일 11:00~21:00 · 예약 가능 · 식사 메뉴 비중이 커서 디저트만 주문되는지는 미확인"]]},5:{l:"☕ 만석이면 (2곳)",i:[["카페 오토 피우","otto","같은 건물 2층 · 평일 11:00~21:00 · 예약 가능 · 좌석 수·카드·흡연석은 자료마다 달라 현장 확인"],["커피점 노다","noda","같은 건물 3층 · 11:00~20:00 · 조용한 사이폰 커피 · 좌석 수는 현장 확인, 카드 가능·교통카드 불가"]]}}
 ];
 var altOpen={};
-function altHtml(j){var a=(ALT[curDay]||{})[j];if(!a)return "";return '<details class="alt" data-k="'+curDay+"-"+j+'"'+(altOpen[curDay+"-"+j]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <a class="pin" href="'+pinUrl(x[1])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
+var FOODK={udon:1,rec:1,sensho:1,uokichi:1,locals:1,takami:1,kurumi:1,gaogao:1,ueshima:1,hakataya:1,rokumei:1,reganet:1,akari:1,maison:1,hoshino:1};
+function nvLink(q){return ' <a class="nv" href="https://search.naver.com/search.naver?ssc=tab.blog.all&query='+encodeURIComponent(q+" 후쿠오카")+'" target="_blank" rel="noopener" aria-label="네이버 블로그 후기 검색">N 후기</a>'}
+function altHtml(j){var a=(ALT[curDay]||{})[j];if(!a)return "";return '<details class="alt" data-k="'+curDay+"-"+j+'"'+(altOpen[curDay+"-"+j]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <a class="pin" href="'+pinUrl(x[1])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+nvLink(x[0].replace(/^카페 /,''))+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
 function renderDays(){
  $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
@@ -492,7 +495,7 @@ function renderDay(){
  var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><a class="mapbtn" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도로 동선 보기</a><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div><div class="route2">'+(rt.m==="driving"?"지도 선은 차량 기준이라 실제 버스·지하철 이동과 달라요. 순서 확인용으로 보세요.":"도보 기준 선이에요. 이동수단은 지도 앱에서 바꿀 수 있어요.")+'</div></div>';
  d.items.forEach(function(it,j){
   var key="d"+d.n+"-"+j,done=!!checks[key],tags=(it[3]||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
-  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(PINS[curDay][j]?' <a class="pin" href="'+pinUrl(PINS[curDay][j])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+altHtml(j)+((SUBMAP[curDay]||{})[j]?'<div class="sl">'+SUBMAP[curDay][j].map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
+  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(PINS[curDay][j]?' <a class="pin" href="'+pinUrl(PINS[curDay][j])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(FOODK[PINS[curDay][j]]?nvLink(PL[PINS[curDay][j]][2]):'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+altHtml(j)+((SUBMAP[curDay]||{})[j]?'<div class="sl">'+SUBMAP[curDay][j].map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
  });
  if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
  $("day").innerHTML=h;
