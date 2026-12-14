@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>후쿠오카 여행 보드</title>
+<meta name="claude:search" content="후쿠오카 3박 4일 여행 일정 보드. 날짜별 일정 타임라인, 출발 전 준비물 체크리스트, 숙소·식단 메모를 탭으로 나눠 휴대폰에서 보는 여행 계획 페이지. 여행 플래너, 여행 체크리스트와 비슷하다.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--sub:#6b7078;--line:#e7e3da;--acc:#c8572a;--accbg:#fbece4;--dark:#1f2329;--ok:#2e7d4f;--okbg:#e5f4ea;--warn:#8a6100;--warnbg:#fff5d6}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2227;--ink:#eceae4;--sub:#9aa0a8;--line:#31353b;--acc:#ec8a5f;--accbg:#3a2a22;--dark:#0f1114;--ok:#6cc58d;--okbg:#1f3328;--warn:#e6bd5a;--warnbg:#3a3220}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 0 40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{background:var(--dark);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+.badge{display:inline-block;background:#c8572a;color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;padding:5px 12px;border-radius:999px}
+header h1{margin:10px 0 2px;font-size:28px;line-height:1.2}
+header .who{color:#c9ccd1;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.grid div{background:#2d3138;border-radius:12px;padding:10px 12px}
+.grid small{display:block;color:#aab0b8;font-size:11px}
+.grid b{font-size:14px}
+</style>
+<header>
+  <span class="badge">FUKUOKA 3박 4일</span>
+  <h1>후쿠오카 여행 보드</h1>
+  <div class="who">2026.12.15(화) ~ 12.18(금) · 두 사람</div>
+  <div class="grid">
+    <div><small>숙소</small><b>호텔 리파렌스 텐진 III</b></div>
+    <div><small>체크인 / 아웃</small><b>15:00 / 10:00</b></div>
+    <div><small>출국 · 진에어</small><b>LJ447 08:30 (인천 T2)</b></div>
+    <div><small>귀국 · 진에어</small><b>LJ462 20:05 (후쿠오카)</b></div>
+  </div>
+</header>
+
+<style>
+nav{display:flex;gap:8px;padding:14px 14px 4px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:1;border:0;background:var(--card);color:var(--ink);padding:11px 4px;border-radius:12px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+nav button[aria-selected="true"]{background:var(--dark);color:#fff}
+section.tab{display:none;padding:10px 14px}
+section.tab.on{display:block}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.days button{border:2px solid transparent;background:var(--card);color:var(--ink);border-radius:14px;padding:10px 6px;font-family:inherit;cursor:pointer;text-align:center}
+.days button small{display:block;color:var(--acc);font-weight:700;font-size:12px}
+.days button b{display:block;font-size:16px}
+.days button span{display:block;color:var(--sub);font-size:12px}
+.days button[aria-selected="true"]{border-color:var(--acc);background:var(--accbg)}
+.dayhead{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.dayhead h2{margin:0;font-size:18px}
+.dayhead p{margin:2px 0 0;color:var(--sub);font-size:13px}
+.item{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px}
+.item input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.item .body{flex:1;min-width:0}
+.item.done .t,.item.done .d{opacity:.5;text-decoration:line-through}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:8px;background:var(--line);color:var(--ink)}
+.tag.time{background:var(--line)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.t{font-weight:700;font-size:16px}
+.d{color:var(--sub);font-size:13.5px;margin-top:2px}
+.tip{background:var(--warnbg);color:var(--ink);border-radius:14px;padding:11px 14px;font-size:13.5px;margin:10px 0}
+.tip b{color:var(--warn)}
+</style>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
+  <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
+  <button role="tab" aria-selected="false" data-tab="notes">💡 식단·숙소</button>
+</nav>
+
+<div class="sync" id="sync"></div>
+<section class="tab on" id="schedule">
+  <div class="days" id="days"></div>
+  <div id="day"></div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:16px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:4px 0;font-size:14.5px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.row span{flex:1;font-size:15px}
+.row.done span{opacity:.5;text-decoration:line-through}
+.row button{border:0;background:none;color:var(--sub);font-size:13px;cursor:pointer;font-family:inherit}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit}
+.add button{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:0 18px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer}
+.phrase{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+.phrase b{display:block;font-size:15px}
+.sync{margin:6px 16px 0;font-size:12px}.sync.ok{color:var(--ok)}.sync.bad{color:var(--warn)}
+.grp{margin:14px 0 2px;font-weight:700;font-size:14px;color:var(--acc)}.grp span{color:var(--sub);font-weight:600;font-size:12px}
+.small{color:var(--sub);font-size:12.5px;margin-top:8px}
+</style>
+<section class="tab" id="prep">
+  <div class="card">
+    <h3>준비물 체크리스트</h3>
+    <div class="small" style="margin:-4px 0 6px">체크하면 두 사람 화면에 함께 반영돼요.</div>
+    <div id="preplist"></div>
+    <form class="add" id="addform"><input id="newprep" placeholder="새 준비물 입력…" autocomplete="off"><button type="submit">추가</button></form>
+  </div>
+</section>
+
+<section class="tab" id="notes">
+  <div class="card">
+    <h3>숙소 정보</h3>
+    <ul>
+      <li>호텔 리파렌스 텐진 III (ホテルリファレンス天神III)</li>
+      <li>주소: 〒810-0001 후쿠오카시 주오구 텐진 3-8-10</li>
+      <li>전화: 092-718-3030</li>
+      <li>체크인 15:00 · 체크아웃 10:00 (4일차 짐은 프런트 보관)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>식단·알레르기 메모 (창숙님)</h3>
+    <ul>
+      <li>생계란, 낫토, 미소시루(된장국)는 모두 피하기</li>
+      <li>노르웨이산 연어 구이는 피하기. 연안산은 괜찮고, 구이는 삼치·은대구 선호</li>
+      <li>식사량 조절 필요: 뷔페·대량 코스는 피하고 정식 선호</li>
+    </ul>
+    <div class="phrase"><b>味噌汁なしでお願いします</b>미소시루 빼 주세요</div>
+    <div class="phrase"><b>生卵は食べられません</b>생계란은 못 먹어요</div>
+    <div class="phrase"><b>納豆は食べられません</b>낫토는 못 먹어요</div>
+    <div class="small">정식에는 된장국이 기본으로 나오는 곳이 많고, 라멘 반숙 계란 토핑과 편의점·마트 도시락의 낫토도 확인하세요.</div>
+  </div>
+  <div class="card">
+    <h3>메뉴 고르기 팁</h3>
+    <ul>
+      <li>쿠로마츠(4일차): 레이디스 정식 1,100엔이 식사량에 맞아요</li>
+      <li>가오가오(2일차): 하나카고젠 2,420엔 (12종은 2,640엔)</li>
+      <li>사이고노 잇테키(3일차): 계란 토핑 없이 주문</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<script>
+var DAYS=[
+{n:1,date:"12/15 (화)",wx:"흐림",title:"출발 · 하카타 · 야키토리",sub:"흐림 · 비 확률 낮음",items:[
+ ["10:20","후쿠오카공항 도착","입국심사 · 수하물",["예약 완료 · LJ447"]],
+ ["11:00","하카타역으로 이동","국제선 6·7번 승강장 버스 400엔(IC 380엔), 약 18분"],
+ ["13:00","다이치노 우동 (하카타역 치카텐)","점심 · 역 지하 B2 고보텐 우동"],
+ ["14:00","알이씨 커피 하카타 마루이점","역 빌딩 6층 · 10:00-21:00. 줄이 길면 역 앞 4초메 미치쿠사 커피 브루어스(08:00-17:00)"],
+ ["15:00","야마토 하카타역앞 1초메 영업소","택배 수령 · 4번 출구 도보 5분 · 평일 08:00-19:00 · 송장번호와 신분증 지참"],
+ ["15:40","지하철 하카타 → 텐진","210엔 · 약 5분"],
+ ["16:30","호텔 체크인","받은 택배는 냉장 보관 요청"],
+ ["18:30","야키토리 센쇼 텐진점","저녁",["예약 완료"]]
+]},
+{n:2,date:"12/16 (수)",wx:"오후 비 80%",title:"오호리 공원 · 스시 · 돈카츠",sub:"오후부터 비 · 강수확률 80%",items:[
+ ["09:20","우오키치 솔라리아스테이지 B2","해산물 아침 · 07:30-10:30 · 사시미 정식 1,390엔 / 참치 뷰트루치 1,190엔 · 메뉴는 가서 고르기"],
+ ["10:30","오호리 공원 산책","비가 오후부터라 오전으로 당김 · 약 1시간"],
+ ["12:00","타카미 스시","스시 점심",["예약 완료"]],
+ ["14:00","앤드 로컬즈 대호리 공원","카페 · 공원 호수 앞 · 09:00-18:00, 월 휴무 · 야메차 모나 세트 990엔"],
+ ["15:30","쿠루미","디저트 · 공원에서 도보 5분 · 10:00-19:00, 일 휴무 · 피스타치오 푸딩 350엔"],
+ ["18:30","가오가오 오호리점","돈카츠 저녁 · 하나카고젠 2,420엔 / 12종 2,640엔",["예약 완료"]]
+],tip:"비가 오면 가오가오 갈 때 택시를 타세요."},
+{n:3,date:"12/17 (목)",wx:"오전 비 70%",title:"신텐초 · 라멘 · 레가넷",sub:"한때 비 70% (오전에 몰리고 오후에 그침)",items:[
+ ["09:00","우에시마 커피텐 신텐초점","토스트 모닝 · 텐진 2-8-221 · 08:00-20:00, 무휴, 전 좌석 금연 · 베이컨에그&두꺼운 토스트 세트 (계란은 익힌 것인지 확인)"],
+ ["10:30","신텐초 상점가","아케이드라 비가 와도 괜찮음 · 우에시마 바로 앞"],
+ ["13:00","멘야 사이고노 잇테키","간장 라멘 점심 · 텐진 3초메 · 11:30-21:00, 부정휴 · 가쓰오 간장 900엔 / 새우 간장 950엔 · 계란 토핑은 빼기"],
+ ["16:00","텐진 지하상가 카페","휴식"],
+ ["17:30","레가넷 텐진 B1F","저녁 초밥·회, 다음 날 아침 도시락 · 평일 08:00-23:00 · 저녁 할인 시간대 · 도시락은 익힌 것만, 낫토 확인"],
+ ["19:00","숙소에서 초밥 저녁",""]
+],tip:"마트는 이날 저녁 한 번만 갑니다. 오전에 비가 올 수 있으니 접이식 우산을 챙기세요."},
+{n:4,date:"12/18 (금)",wx:"흐림 · 가장 맑음",title:"다이묘 · 돈카츠 · 귀국",sub:"흐림 · 나흘 중 가장 맑음",items:[
+ ["09:00","숙소 아침","전날 레가넷에서 사 둔 도시락"],
+ ["10:00","호텔 체크아웃","짐은 프런트에 보관"],
+ ["10:30","다이묘 골목 산책","11시 오픈에 맞춰 쿠로마츠로 이동"],
+ ["11:00","쿠로마츠 다이묘점","돈카츠 점심 · 예약 불가, 현금만 · 다이묘 2-1-38 · 11:00-14:30 (L.O. 14:00) · 흑돼지 로스+히레 정식 2,500엔 / 레이디스 정식 1,100엔",["예약 불가","현금만"]],
+ ["13:00","모모토세","디저트 · 히라오 3-19-20 · 11:00-21:00, 월 휴무 · 나폴레옹 파이 900엔"],
+ ["15:00","텐진 카페에서 여유 시간",""],
+ ["16:30","호텔에서 짐 찾기",""],
+ ["17:00","하카타역으로 이동","공항행 버스 약 17:30 출발, 공항 도착 약 18:00 · 비행기 20:05"]
+],tip:"쿠로마츠는 예약이 안 되니 11시 오픈에 맞춰 가면 기다리지 않고 들어가기 좋아요. 카드가 안 되니 현금을 남겨 두세요."}
+];
+var GROUPS=[
+["출발 전 확인",[
+ ["Visit Japan Web QR 확인 (두 사람 모두 등록 완료)",1],
+ ["여권 및 진에어 항공권(LJ447 / LJ462) 확인",1],
+ ["현금(엔화) 준비 (쿠로마츠 다이묘점 현금 결제 및 잡비)"],
+ ["접이식 우산 챙기기 (2일차 수요일, 3일차 목요일 비 예보 대비)"],
+ ["택배 송장번호와 신분증 챙기기 (1일차 15:00 야마토 수령)"],
+ ["출발 전날 밤 후쿠오카 날씨 한 번 더 확인 (2일차 순서 조정용)"]]],
+["서류·통신",[["일본 입국 신청"],["일본 eSIM"],["여권 (항상 소지)"]]],
+["가방·지갑",[["20인치 캐리어 (2개)"],["접이식 보스턴백 2개"],["보냉팩 가방"],["동전지갑"],["지폐지갑"]]],
+["전자기기",[["호텔용 맥세이프 충전기"],["엔커 조그미"],["보조배터리 (삼성)"],["멀티탭"],["돼지코"],["꿀상 선풍기"],["꿀상 면도기"],["전동칫솔 꿀상"],["전동칫솔 쨈숙"]]],
+["세면·위생",[["시린메드 치약"],["손톱깎이"],["집게머리핀 (욕실용)"],["폼클렌징"],["데오드란트"],["쨈숙 오일"],["쨈숙 메이크업 가방"],["면봉"],["마스크"]]],
+["약·상비품",[["꿀상 개인 상비약"],["쨈숙 개인 상비약"],["대일밴드 아쿠아"],["타이레놀"]]],
+["의류·신발·소품",[["우양산"],["크록스"],["나이키 겨울 슬리퍼"],["안경"],["선글라스"],["양말 4개씩"],["쨈숙 치마 2"],["꿀상 바지 2"],["속옷 하의 꿀상"],["속옷 하의 쨈숙"],["속옷 상의 쨈숙"],["잠옷 티 꿀상"],["잠옷 티 쨈숙"]]]
+];
+var DEFPREP=[];GROUPS.forEach(function(g){g[1].forEach(function(it){DEFPREP.push({g:g[0],t:it[0],d:!!it[1]})})});
+var SB_URL="https://fzbmzennyfttttnfwzuv.supabase.co";
+var SB_KEY="sb_publishable_5HzB2N1DflTxUl2Al5GmvA_w22FnvHu";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lget(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
+function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function api(path,opt){
+ opt=opt||{};opt.headers=Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},opt.headers||{});
+ return fetch(SB_URL+"/rest/v1/"+path,opt).then(function(r){
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  if(r.status===204)return null;
+  return r.text().then(function(t){return t?JSON.parse(t):null});
+ });
+}
+var curDay=lget("fk_day",0);if(curDay<0||curDay>3)curDay=0;
+var checks={},extra=[],pending=0,online=false;
+function setSync(){
+ var el=$("sync");
+ el.className="sync "+(online?"ok":"bad");
+ el.textContent=online?"● 두 사람 체크가 함께 저장돼요 (몇 초마다 새로고침)":"● 연결 안 됨 · 인터넷을 확인하세요. 체크는 저장되지 않을 수 있어요";
+}
+function fail(){online=false;setSync()}
+function pull(){
+ if(pending>0)return Promise.resolve();
+ return Promise.all([api("fk_checks?select=key,done"),api("fk_extra?select=id,label,done&order=id")]).then(function(r){
+  if(pending>0)return;
+  var c={};(r[0]||[]).forEach(function(x){c[x.key]=x.done});
+  checks=c;extra=r[1]||[];online=true;setSync();renderDay();renderPrep();
+ }).catch(fail);
+}
+function setCheck(key,done){
+ checks[key]=done;renderDay();renderPrep();pending++;
+ api("fk_checks?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key:key,done:done,updated_at:new Date().toISOString()})})
+  .then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
+}
+function renderDays(){
+ $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
+}
+function renderDay(){
+ var d=DAYS[curDay];
+ var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p></div>';
+ d.items.forEach(function(it,j){
+  var key="d"+d.n+"-"+j,done=!!checks[key],tags=(it[3]||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
+  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+'</div></div>';
+ });
+ if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
+ $("day").innerHTML=h;
+}
+function prepDone(i){var k="p"+i;return (k in checks)?checks[k]:DEFPREP[i].d}
+function renderPrep(){
+ var order=[],by={};
+ DEFPREP.forEach(function(p,i){if(!by[p.g]){by[p.g]=[];order.push(p.g)}by[p.g].push({k:"p"+i,t:p.t,d:prepDone(i)})});
+ if(extra.length){order.push("추가한 항목");by["추가한 항목"]=extra.map(function(x){return{x:x.id,t:x.label,d:x.done}})}
+ var tot=0,dn=0;order.forEach(function(g){by[g].forEach(function(p){tot++;if(p.d)dn++})});
+ var h='<div class="small" style="margin:0 0 8px"><b>'+dn+' / '+tot+'</b> 완료</div>';
+ order.forEach(function(g){
+  var gd=by[g].filter(function(p){return p.d}).length;
+  h+='<div class="grp">'+esc(g)+' <span>'+gd+'/'+by[g].length+'</span></div>';
+  by[g].forEach(function(p){
+   h+='<div class="row'+(p.d?' done':'')+'"><input type="checkbox" '+(p.k?'data-k="'+p.k+'"':'data-x="'+p.x+'"')+' '+(p.d?'checked':'')+'><span>'+esc(p.t)+'</span>'+(p.x?'<button data-delx="'+p.x+'">삭제</button>':'')+'</div>';
+  });
+ });
+ $("preplist").innerHTML=h;
+}
+function showTab(name){
+ ["schedule","prep","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
+ document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
+ try{if(location.hash!=="#"+name)location.hash=name}catch(e){}
+}
+document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)showTab(b.dataset.tab)});
+$("days").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;curDay=+b.dataset.i;lset("fk_day",curDay);renderDays();renderDay()});
+function onCheck(e){
+ var k=e.target.dataset.k,x=e.target.dataset.x;
+ if(k){setCheck(k,e.target.checked);return}
+ if(x){
+  var id=+x,done=e.target.checked;
+  extra.forEach(function(it){if(it.id===id)it.done=done});renderPrep();pending++;
+  api("fk_extra?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({done:done})}).then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
+ }
+}
+$("day").addEventListener("change",onCheck);
+$("preplist").addEventListener("change",onCheck);
+$("preplist").addEventListener("click",function(e){
+ var x=e.target.dataset.delx;if(!x)return;var id=+x;
+ extra=extra.filter(function(it){return it.id!==id});renderPrep();pending++;
+ api("fk_extra?id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}}).then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
+});
+$("addform").addEventListener("submit",function(e){
+ e.preventDefault();var v=$("newprep").value.trim();if(!v)return;$("newprep").value="";pending++;
+ api("fk_extra",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({label:v.slice(0,100)})})
+  .then(function(r){if(r&&r[0])extra.push(r[0]);online=true;setSync();renderPrep()}).catch(fail).then(function(){pending--});
+});
+window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(["schedule","prep","notes"].indexOf(h)>=0)showTab(h)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
+renderDays();renderDay();renderPrep();setSync();
+(function(){var h=(location.hash||"").slice(1);if(["prep","notes"].indexOf(h)>=0)showTab(h)})();
+pull();setInterval(function(){if(!document.hidden)pull()},5000);
+</script>
+</body>
+</html>
