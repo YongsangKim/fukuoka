@@ -106,6 +106,7 @@ section.tab.on{display:block}
 .pin{text-decoration:none;font-size:14px}
 .alt{margin-top:8px;font-size:13px}
 .alt summary{cursor:pointer;font-weight:700}
+.cpy{margin-left:6px;padding:2px 8px;border:1px solid #999;border-radius:6px;background:#fff;font-size:12px;cursor:pointer}
 .alt ul,.alt ol{margin:6px 0 0;padding-left:20px}
 .alt li{margin:6px 0;line-height:1.5}
 .alt li span{color:var(--mut,#666)}
@@ -314,7 +315,7 @@ section.tab.on{display:block}
 
 <script>
 var DAYS=[
-{n:1,date:"12/15 (화)",wx:"흐림 40%",title:"출발 · 하카타 · 야키토리",pre:["🚗 출발 전 · 인천공항 T2 주차 안내 (08:30 출발)","<b>내비게이션</b>: '인천공항 제2여객터미널 예약주차장' (인천 중구 제2터미널대로 338 / 운서동 3233-51)","<b>주의</b>: 일반 단기·장기주차장과 입구가 달라요. 반드시 <b>'예약주차장' 전용 입구</b>로 진입하세요","<b>입차·주차</b>: 차단기가 차량번호를 자동으로 인식해요. 직접 주차하고 <b>차 키를 챙기세요</b>. 주차 구역 표지판은 사진으로 찍어 두세요","<b>셔틀</b>: 주차장 안 탑승장 1(서편) 또는 2(동편)에서 무료 셔틀 <b>'공항 02번'</b>을 타고 T2 1층 5번 출구에서 내려요. 이동 10~15분, 기다리는 시간 포함 약 20분이에요","<b>귀국 출차</b>: T2 1층 5번 출구에서 '공항 02번' 셔틀로 주차장에 돌아와 사전·출구 정산기로 결제하고 나가세요"],sub:"흐림 · 비 확률 40% (일본 기상청)",items:[
+{n:1,date:"12/15 (화)",wx:"흐림 40%",title:"출발 · 하카타 · 야키토리",pre:["🚗 출발 전 · 인천공항 T2 주차 안내 (08:30 출발)","<b>내비게이션</b>: '인천공항 제2여객터미널 예약주차장' <button type=\"button\" class=\"cpy\" data-copy=\"인천공항 제2여객터미널 예약주차장\">이름 복사</button><br>인천 중구 제2터미널대로 338 / 운서동 3233-51 <button type=\"button\" class=\"cpy\" data-copy=\"인천 중구 제2터미널대로 338\">주소 복사</button>","<b>주의</b>: 일반 단기·장기주차장과 입구가 달라요. 반드시 <b>'예약주차장' 전용 입구</b>로 진입하세요","<b>입차·주차</b>: 차단기가 차량번호를 자동으로 인식해요. 직접 주차하고 <b>차 키를 챙기세요</b>. 주차 구역 표지판은 사진으로 찍어 두세요","<b>셔틀</b>: 주차장 안 탑승장 1(서편) 또는 2(동편)에서 무료 셔틀 <b>'공항 02번'</b>을 타고 T2 1층 5번 출구에서 내려요. 이동 10~15분, 기다리는 시간 포함 약 20분이에요","<b>귀국 출차</b>: T2 1층 5번 출구에서 '공항 02번' 셔틀로 주차장에 돌아와 사전·출구 정산기로 결제하고 나가세요"],sub:"흐림 · 비 확률 40% (일본 기상청)",items:[
   ["10:20","후쿠오카공항 도착","입국심사 · 수하물 찾기",["진에어 예약 완료"]],
   ["11:00","하카타역으로 이동","공항 국제선 6·7번 승강장에서 버스 · 약 18분 · 어른 1인 400엔(2명 800엔). 차 안에서 카드나 교통카드로 내면 1인 380엔(2명 760엔). 현금을 안 받는 시험 운행 중이라 카드를 꼭 챙기세요."],
   ["13:00","다이치노 우동 (하카타역 지하 2층)","점심 · 고보텐 우동 = 바삭하게 튀긴 우엉튀김을 올린 따뜻한 우동 · 10:30~16:00, 17:00~21:00 연중무휴 · 카드가 안 돼서 현금이 필요해요"],
@@ -473,6 +474,7 @@ function altHtml(j){var a=(ALT[curDay]||{})[j];if(!a)return "";return '<details 
 function renderDays(){
  $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpy");if(!b)return;var t=b.getAttribute("data-copy"),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="길게 눌러 복사"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 function renderDay(){
  var d=DAYS[curDay];
  var rt=ROUTES[curDay];
