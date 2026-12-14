@@ -456,6 +456,7 @@ function renderPrep(){
 function showTab(name){
  ["schedule","prep","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
+ $("sync").style.display=(name==="schedule"||name==="prep")?"":"none";
  try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name)}catch(e){}
 }
 
