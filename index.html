@@ -98,6 +98,9 @@ section.tab.on{display:block}
 .phrase{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 .phrase b{display:block;font-size:15px}
 .phrase .ko{display:block;color:var(--sub);font-size:12.5px;font-weight:400}.phrase b{font-size:16px;margin:1px 0}.phrase .rd{display:block;color:var(--acc);font-weight:600;font-size:14px}
+.mapbtn{display:block;margin-top:10px;background:var(--acc);color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;font-size:15px}
+.route{margin-top:8px;font-size:13px;color:var(--ink)}.route2{font-size:12px;color:var(--sub);margin-top:2px}
+.pin{text-decoration:none;font-size:14px}
 .sync{margin:6px 16px 0;font-size:12px}.sync.ok{color:var(--ok)}.sync.bad{color:var(--warn)}
 .grp{margin:14px 0 2px;font-weight:700;font-size:14px;color:var(--acc)}.grp span{color:var(--sub);font-weight:600;font-size:12px}
 .small{color:var(--sub);font-size:12.5px;margin-top:8px}
@@ -278,15 +281,55 @@ function setCheck(key,done){
  api("fk_checks?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({key:key,done:done,updated_at:new Date().toISOString()})})
   .then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
 }
+var PL={
+air:["Fukuoka Airport","ChIJrQFpQhaQQTURtx9OWEZ_5hY","공항"],
+hakata:["Hakata Station","ChIJdbP55seRQTURkIu5RT0r4i4","하카타역"],
+yamato:["Yamato Transport Hakata Ekimae 1-chome","ChIJISXakdqRQTURvuod0esrGZw","야마토 영업소"],
+hotel:["Hotel Reference Tenjin III","ChIJyWW9bpKRQTURlC77CK9pwGg","호텔"],
+sensho:["Yakitori Sensho Tenjin","ChIJObVwlY6RQTURIEVYLc2VmBk","센쇼"],
+uokichi:["Uokichi Solaria Stage","ChIJM7ESsI-RQTURBvDZtmcUCUg","우오키치"],
+ohori:["Ohori Park","ChIJx6TbjMyTQTURmPdN7915780","오호리 공원"],
+takami:["Takami Sushi","ChIJ2bpLV4GRQTURrF26ELqUF_Q","타카미 스시"],
+locals:["&LOCALS Ohori Park Shop","ChIJb5gaI1OTQTUR0uH4QHD9yu4","앤드 로컬즈"],
+kurumi:["Kurumi Arato","ChIJK0eYmzOSQTURZQ0PF3cYojc","쿠루미"],
+gaogao:["Gaogao Ohori","ChIJoSm2hfKTQTURHuL_8Oxc_rw","가오가오"],
+ueshima:["Ueshima Coffee Tenjin","ChIJ1-sgDI-RQTURClTlVXAWhvw","우에시마"],
+shinten:["Shintencho shopping district","ChIJ17SOCI-RQTURJlkruvOsJb0","신텐초"],
+saigo:["Saigonoitteki","ChIJJVFGb1mRQTUR8HfFmJ4FhC4","사이고노 잇테키"],
+reganet:["Reganet Tenjin","ChIJ04qgsI-RQTURbdEz8IEX3NM","레가넷"],
+kuromatsu:["Kuromatsu Daimyo","ChIJW_lTOG2RQTUR3P6F9-Q_LD0","쿠로마츠"],
+momotose:["MOMOTOSE","ChIJw-kZVXiRQTURujmvRGEQpzc","모모토세"]
+};
+var ROUTES=[
+{m:"driving",s:["air","hakata","yamato","hotel","sensho"]},
+{m:"walking",s:["hotel","uokichi","ohori","takami","locals","kurumi","gaogao","hotel"]},
+{m:"walking",s:["hotel","ueshima","shinten","saigo","reganet","hotel"]},
+{m:"walking",s:["hotel","kuromatsu","momotose","hotel","hakata"]}
+];
+var PINS=[
+{0:"air",1:"hakata",2:"hakata",3:"hakata",4:"yamato",6:"hotel",7:"sensho"},
+{0:"uokichi",1:"ohori",2:"takami",3:"locals",4:"kurumi",5:"gaogao"},
+{0:"ueshima",1:"shinten",2:"saigo",4:"reganet"},
+{3:"kuromatsu",4:"momotose",7:"hakata"}
+];
+function enc(x){return encodeURIComponent(x)}
+function routeUrl(r){
+ var f=PL[r.s[0]],l=PL[r.s[r.s.length-1]],mid=r.s.slice(1,-1).map(function(k){return PL[k]});
+ var u="https://www.google.com/maps/dir/?api=1&origin="+enc(f[0])+"&origin_place_id="+f[1]+"&destination="+enc(l[0])+"&destination_place_id="+l[1];
+ if(mid.length)u+="&waypoints="+mid.map(function(m){return enc(m[0])}).join("%7C")+"&waypoint_place_ids="+mid.map(function(m){return m[1]}).join("%7C");
+ return u+"&travelmode="+r.m;
+}
+function pinUrl(k){var p=PL[k];return "https://www.google.com/maps/search/?api=1&query="+enc(p[0])+"&query_place_id="+p[1]}
 function renderDays(){
  $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
 function renderDay(){
  var d=DAYS[curDay];
- var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p></div>';
+ var rt=ROUTES[curDay];
+ var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><a class="mapbtn" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도로 동선 보기</a><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div><div class="route2">'+(rt.m==="driving"?"차량 기준 선이에요. ":"도보 기준 선이에요. ")+'이동수단은 지도 앱에서 바꿀 수 있어요.</div></div>';
  d.items.forEach(function(it,j){
   var key="d"+d.n+"-"+j,done=!!checks[key],tags=(it[3]||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
-  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+'</div></div>';
+  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(PINS[curDay][j]?' <a class="pin" href="'+pinUrl(PINS[curDay][j])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+'</div></div>';
  });
  if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
  $("day").innerHTML=h;
@@ -310,7 +353,7 @@ function renderPrep(){
 function showTab(name){
  ["schedule","prep","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
- try{if(location.hash!=="#"+name)location.hash=name}catch(e){}
+ try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name)}catch(e){}
 }
 document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)showTab(b.dataset.tab)});
 $("days").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;curDay=+b.dataset.i;lset("fk_day",curDay);renderDays();renderDay()});
