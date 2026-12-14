@@ -278,8 +278,9 @@ section.tab.on{display:block}
 </section>
 
 <section class="tab" id="phrase">
-  <div class="card" id="phchips"><h3>여행 일본어</h3><div class="small" style="margin:-4px 0 8px">식당, 쇼핑, 교통, 호텔, 긴급 상황에서 쓰는 말이에요. 읽는 법은 한글로 적었어요. 일본어 부분을 가리키며 보여줘도 돼요.</div><div class="phgo"><button type="button" data-go="ph-basic">👋 기본</button><button type="button" data-go="ph-eat">🍜 식당</button><button type="button" data-go="ph-shop">🛍️ 쇼핑</button><button type="button" data-go="ph-move">🚌 교통</button><button type="button" data-go="ph-hotel">🏨 호텔</button><button type="button" data-go="ph-help">🆘 긴급·길</button><button type="button" data-go="ph-num">🔢 숫자</button></div></div>
-  <div class="card" id="ph-basic">
+  <div class="card" id="phchips"><h3>여행 일본어</h3><div class="small" style="margin:-4px 0 8px">식당, 쇼핑, 교통, 호텔, 긴급 상황에서 쓰는 말이에요. 읽는 법은 한글로 적었어요. 일본어 부분을 가리키며 보여줘도 돼요.</div></div>
+  <div class="subtabs" id="phbar" role="tablist"></div>
+  <div class="card" data-g="basic" id="ph-basic">
     <h3>👋 기본 인사 · 의사소통</h3>
     <div class="phrase"><span class="ko">안녕하세요 (낮 인사)</span><b>こんにちは</b><span class="rd">콘니치와</span></div>
     <div class="phrase"><span class="ko">고맙습니다</span><b>ありがとうございます</b><span class="rd">아리가토- 고자이마스</span></div>
@@ -292,7 +293,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">한 번 더 말해 주세요</span><b>もう一度お願いします</b><span class="rd">모- 이치도 오네가이시마스</span></div>
     <div class="phrase"><span class="ko">여기에 써 주세요</span><b>ここに書いてください</b><span class="rd">코코니 카이테 쿠다사이</span></div>
   </div>
-  <div class="card" id="ph-eat">
+  <div class="card" data-g="eat" id="ph-eat">
     <h3>🍜 식당 · 들어갈 때</h3>
     <div class="phrase"><span class="ko">2명이에요</span><b>二人です</b><span class="rd">후타리 데스</span></div>
     <div class="phrase"><span class="ko">예약했어요</span><b>予約しています</b><span class="rd">요야쿠 시테 이마스</span></div>
@@ -302,7 +303,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">카운터석도 괜찮아요</span><b>カウンターでも大丈夫です</b><span class="rd">카운타-데모 다이조-부 데스</span></div>
     <div class="phrase"><span class="ko">금연석으로 부탁해요</span><b>禁煙席でお願いします</b><span class="rd">킨엔세키데 오네가이시마스</span></div>
   </div>
-  <div class="card">
+  <div class="card" data-g="eat">
     <h3>주문할 때</h3>
     <div class="phrase"><span class="ko">저기요 (부를 때)</span><b>すみません</b><span class="rd">스미마셍</span></div>
     <div class="phrase"><span class="ko">메뉴판 주세요</span><b>メニューをお願いします</b><span class="rd">메뉴- 오 오네가이시마스</span></div>
@@ -321,14 +322,14 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">~ 빼 주세요</span><b>〜抜きでお願いします</b><span class="rd">~누키데 오네가이시마스</span></div>
     <div class="phrase"><span class="ko">추가 주문할게요</span><b>追加お願いします</b><span class="rd">츠이카 오네가이시마스</span></div>
   </div>
-  <div class="card">
+  <div class="card" data-g="eat">
     <h3>마실 것</h3>
     <div class="phrase"><span class="ko">물 주세요</span><b>お水をください</b><span class="rd">오미즈오 쿠다사이</span></div>
     <div class="phrase"><span class="ko">따뜻한 차 주세요</span><b>温かいお茶をください</b><span class="rd">아타타카이 오차오 쿠다사이</span></div>
     <div class="phrase"><span class="ko">생맥주 두 잔 주세요</span><b>生ビールを二つお願いします</b><span class="rd">나마비-루오 후타츠 오네가이시마스</span></div>
     <div class="phrase"><span class="ko">콜라 주세요</span><b>コーラをください</b><span class="rd">코-라오 쿠다사이</span></div>
   </div>
-  <div class="card">
+  <div class="card" data-g="eat">
     <h3>먹는 동안 · 말할 때</h3>
     <div class="phrase"><span class="ko">잘 먹겠습니다</span><b>いただきます</b><span class="rd">이타다키마스</span></div>
     <div class="phrase"><span class="ko">맛있어요</span><b>おいしいです</b><span class="rd">오이시-데스</span></div>
@@ -336,7 +337,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">안에 ~가 들어 있어요?</span><b>〜は入っていますか</b><span class="rd">~와 하잇테 이마스카</span></div>
     <div class="phrase"><span class="ko">화장실 어디예요?</span><b>お手洗いはどこですか</b><span class="rd">오테아라이와 도코데스카</span></div>
   </div>
-  <div class="card">
+  <div class="card" data-g="eat">
     <h3>계산할 때</h3>
     <div class="phrase"><span class="ko">계산해 주세요</span><b>お会計お願いします</b><span class="rd">오카이케- 오네가이시마스</span></div>
     <div class="phrase"><span class="ko">카드 돼요?</span><b>カードは使えますか</b><span class="rd">카-도와 츠카에마스카</span></div>
@@ -346,7 +347,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">포장돼요?</span><b>持ち帰りできますか</b><span class="rd">모치카에리 데키마스카</span></div>
     <div class="phrase"><span class="ko">여기서 먹고 갈게요</span><b>店内で食べます</b><span class="rd">텐나이데 타베마스</span></div>
   </div>
-  <div class="card" id="ph-shop">
+  <div class="card" data-g="shop" id="ph-shop">
     <h3>🛍️ 쇼핑 · 편의점</h3>
     <div class="small" style="margin:-4px 0 4px">면세 방식은 가게마다 달라서 계산하기 전에 물어보세요. 여권을 챙기세요.</div>
     <div class="phrase"><span class="ko">이거 얼마예요?</span><b>これはいくらですか</b><span class="rd">코레와 이쿠라 데스카</span></div>
@@ -363,7 +364,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">(편의점) 젓가락 주세요</span><b>お箸をください</b><span class="rd">오하시오 쿠다사이</span></div>
     <div class="phrase"><span class="ko">카드로 할게요</span><b>カードでお願いします</b><span class="rd">카-도데 오네가이시마스</span></div>
   </div>
-  <div class="card" id="ph-move">
+  <div class="card" data-g="move" id="ph-move">
     <h3>🚌 교통 · 택시</h3>
     <div class="phrase"><span class="ko">이 버스 하카타역에 가요?</span><b>このバスは博多駅に行きますか</b><span class="rd">코노 바스와 하카타에키니 이키마스카</span></div>
     <div class="phrase"><span class="ko">~는 어디서 타요?</span><b>〜はどこから乗れますか</b><span class="rd">~와 도코카라 노레마스카</span></div>
@@ -376,7 +377,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">(택시) 카드 돼요?</span><b>カードは使えますか</b><span class="rd">카-도와 츠카에마스카</span></div>
     <div class="phrase"><span class="ko">코인로커는 어디예요?</span><b>コインロッカーはどこですか</b><span class="rd">코인롯카-와 도코데스카</span></div>
   </div>
-  <div class="card" id="ph-hotel">
+  <div class="card" data-g="hotel" id="ph-hotel">
     <h3>🏨 호텔</h3>
     <div class="phrase"><span class="ko">체크인 부탁해요</span><b>チェックインお願いします</b><span class="rd">첵쿠인 오네가이시마스</span></div>
     <div class="phrase"><span class="ko">예약했어요</span><b>予約しています</b><span class="rd">요야쿠 시테 이마스</span></div>
@@ -389,7 +390,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">아침 식사는 몇 시부터예요?</span><b>朝食は何時からですか</b><span class="rd">쵸-쇼쿠와 난지카라 데스카</span></div>
     <div class="phrase"><span class="ko">택시 불러 주세요</span><b>タクシーを呼んでください</b><span class="rd">타쿠시-오 욘데 쿠다사이</span></div>
   </div>
-  <div class="card" id="ph-help">
+  <div class="card" data-g="help" id="ph-help">
     <h3>🆘 길 · 도움 · 긴급</h3>
     <div class="small" style="margin:-4px 0 4px">긴급 전화: 경찰 110, 소방·구급 119 (일본)</div>
     <div class="phrase"><span class="ko">~는 어디예요?</span><b>〜はどこですか</b><span class="rd">~와 도코데스카</span></div>
@@ -403,7 +404,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">지갑을 잃어버렸어요</span><b>財布を落としました</b><span class="rd">사이후오 오토시마시타</span></div>
     <div class="phrase"><span class="ko">도둑맞았어요</span><b>盗まれました</b><span class="rd">누스마레마시타</span></div>
   </div>
-  <div class="card" id="ph-num">
+  <div class="card" data-g="num" id="ph-num">
     <h3>🔢 숫자 · 시간</h3>
     <div class="phrase"><span class="ko">1 · 2 · 3 · 4 · 5</span><b>一 二 三 四 五</b><span class="rd">이치 · 니 · 산 · 욘 · 고</span></div>
     <div class="phrase"><span class="ko">6 · 7 · 8 · 9 · 10</span><b>六 七 八 九 十</b><span class="rd">로쿠 · 나나 · 하치 · 큐- · 쥬-</span></div>
@@ -412,7 +413,7 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">1,200엔</span><b>1200円</b><span class="rd">센 니햐쿠 엔</span></div>
     <div class="phrase"><span class="ko">몇 시예요?</span><b>何時ですか</b><span class="rd">난지 데스카</span></div>
   </div>
-  <div class="card"><h3>알아두면 좋은 것</h3><ul>
+  <div class="card" data-g="tip"><h3>알아두면 좋은 것</h3><ul>
     <li>식권 자판기(食券機, 쇼켄키)가 입구에 있으면 먼저 사고 자리에 앉아요. 라멘집에 많아요.</li>
     <li>숫자: 하나 一つ 히토츠 · 둘 二つ 후타츠 · 셋 三つ 밋츠 · 넷 四つ 욧츠</li>
     <li>현금만 받는 가게는 現金のみ(겐킨 노미)라고 적혀 있어요. 다이치노 우동(1일차)이 그래요. 하카타야(3일차)는 결제 수단을 확인하지 못했으니 현금을 챙기세요.</li>
@@ -594,7 +595,6 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 function openMap(){var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="fukuoka-map.jpg?v=1" alt="후쿠오카 3박 4일 여행 지도"></div>';
  o.addEventListener("click",function(e){var t=e.target;if(t.closest(".mc")){document.body.removeChild(o)}else if(t.closest(".mz")){var z=o.classList.toggle("zoom");t.textContent=z?"축소":"확대"}});document.body.appendChild(o)}
 document.addEventListener("click",function(e){var t=e.target;if(t.closest&&(t.closest("button.mapview")||t.closest("img.mapthumb")))openMap()});
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".phgo button");if(!b)return;var t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 function dayText(d){return "[후쿠오카 "+d.n+"일차] "+d.date.replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it[0]+" "+it[1]}).join("\n")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpday");if(!b)return;var t=b.dataset.m==="all"?DAYS.map(dayText).join("\n\n"):dayText(DAYS[curDay]),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="복사 실패"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 function renderDay(){
@@ -631,6 +631,15 @@ function showTab(name){
  $("sync").style.display=(name==="schedule"||name==="prep")?"":"none";
  try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name)}catch(e){}
 }
+
+(function(){
+ var sec=document.getElementById("phrase"),bar=document.getElementById("phbar");if(!sec||!bar)return;
+ var G=[["basic","👋 기본"],["eat","🍜 식당"],["shop","🛍️ 쇼핑"],["move","🚌 교통"],["hotel","🏨 호텔"],["help","🆘 긴급·길"],["num","🔢 숫자"],["tip","💡 참고"]];
+ bar.innerHTML=G.map(function(g){return '<button data-g="'+g[0]+'" aria-selected="false">'+g[1]+'</button>'}).join("");
+ function pick(v){[].forEach.call(sec.querySelectorAll(":scope > .card[data-g]"),function(c){c.style.display=c.dataset.g===v?"":"none"});[].forEach.call(bar.children,function(b){b.setAttribute("aria-selected",b.dataset.g===v)});try{sessionStorage.setItem("fk_ph",v)}catch(e){}window.scrollTo({top:0})}
+ bar.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.g)});
+ var v="eat";try{v=sessionStorage.getItem("fk_ph")||"eat"}catch(e){}pick(v);
+})();
 
 (function(){
  var sec=$("notes"),bar=$("subtabs"),cards=[].slice.call(sec.querySelectorAll(":scope > .card"));
