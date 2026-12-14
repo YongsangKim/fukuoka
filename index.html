@@ -102,7 +102,13 @@ section.tab.on{display:block}
 .phrase{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 .phrase b{display:block;font-size:15px}
 .phrase .ko{display:block;color:var(--sub);font-size:12.5px;font-weight:400}.phrase b{font-size:16px;margin:1px 0}.phrase .rd{display:block;color:var(--acc);font-weight:600;font-size:14px}
-.cprow{display:flex;gap:8px;margin-top:8px}.cpday{flex:1;border:1px solid var(--acc);background:none;color:var(--acc);border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.mapov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column}
+.mapov .bar{display:flex;gap:8px;justify-content:flex-end;padding:8px}
+.mapov .bar button{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;background:#fff;color:#222}
+.mapov .scr{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.mapov img{display:block;width:100%;height:auto}
+.mapov.zoom img{width:260%;max-width:none}
+.cprow{display:flex;gap:8px;margin-top:8px}.cpday,.mapview{flex:1;border:1px solid var(--acc);background:none;color:var(--acc);border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
 .mapbtn{display:block;margin-top:10px;background:var(--acc);color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;font-size:15px}
 .route{margin-top:8px;font-size:13px;color:var(--ink)}.route2{font-size:12px;color:var(--sub);margin-top:2px}
 .pin{text-decoration:none;font-size:14px}
@@ -140,6 +146,11 @@ section.tab.on{display:block}
 
 <section class="tab" id="notes">
   <div class="subtabs" id="subtabs" role="tablist"></div>
+  <div class="card">
+    <h3>🗺️ 여행 지도</h3>
+    <div class="small" style="margin:-4px 0 6px">그림을 누르면 크게 열려요. 손가락으로 밀면서 볼 수 있어요</div>
+    <img class="mapthumb" src="fukuoka-map.jpg?v=1" alt="후쿠오카 3박 4일 여행 지도" loading="lazy" style="width:100%;border-radius:12px;display:block;cursor:pointer">
+  </div>
   <div class="card">
     <h3>🚗 출발 전 · 인천공항 T2 주차 안내</h3>
     <div class="small" style="margin:-4px 0 4px">12/15 (화) 진에어 LJ447 08:30 출발 기준이에요</div>
@@ -500,12 +511,15 @@ function renderDays(){
  $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpy");if(!b)return;var t=b.getAttribute("data-copy"),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="길게 눌러 복사"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
+function openMap(){var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="fukuoka-map.jpg?v=1" alt="후쿠오카 3박 4일 여행 지도"></div>';
+ o.addEventListener("click",function(e){var t=e.target;if(t.closest(".mc")){document.body.removeChild(o)}else if(t.closest(".mz")){var z=o.classList.toggle("zoom");t.textContent=z?"축소":"확대"}});document.body.appendChild(o)}
+document.addEventListener("click",function(e){var t=e.target;if(t.closest&&(t.closest("button.mapview")||t.closest("img.mapthumb")))openMap()});
 function dayText(d){return "[후쿠오카 "+d.n+"일차] "+d.date.replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it[0]+" "+it[1]}).join("\n")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpday");if(!b)return;var t=b.dataset.m==="all"?DAYS.map(dayText).join("\n\n"):dayText(DAYS[curDay]),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="복사 실패"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 function renderDay(){
  var d=DAYS[curDay];
  var rt=ROUTES[curDay];
- var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><a class="mapbtn" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도로 동선 보기</a><div class="cprow"><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div><div class="route2">'+(rt.m==="driving"?"지도 선은 차량 기준이라 실제 버스·지하철 이동과 달라요. 순서 확인용으로 보세요.":"도보 기준 선이에요. 이동수단은 지도 앱에서 바꿀 수 있어요.")+'</div></div>';
+ var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><a class="mapbtn" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도로 동선 보기</a><div class="cprow"><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button><button type="button" class="mapview">🗺️ 여행 지도</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div><div class="route2">'+(rt.m==="driving"?"지도 선은 차량 기준이라 실제 버스·지하철 이동과 달라요. 순서 확인용으로 보세요.":"도보 기준 선이에요. 이동수단은 지도 앱에서 바꿀 수 있어요.")+'</div></div>';
  d.items.forEach(function(it,j){
   var key="d"+d.n+"-"+j,done=!!checks[key],tags=(it[3]||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
   h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(PINS[curDay][j]?' <a class="pin" href="'+pinUrl(PINS[curDay][j])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(FOODK[PINS[curDay][j]]?nvLink(PL[PINS[curDay][j]][2]):'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+altHtml(j)+(FOODK[PINS[curDay][j]]?linkHtml('i'+curDay+'-'+j):'')+((SUBMAP[curDay]||{})[j]?'<div class="sl">'+SUBMAP[curDay][j].map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
