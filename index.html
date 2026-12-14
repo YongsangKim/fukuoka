@@ -677,7 +677,7 @@ function showTab(name){
 })();
 
 (function(){
- var sec=$("notes"),bar=$("subtabs"),cards=[].slice.call(sec.querySelectorAll(":scope > .card"));
+ var sec=$("notes"),bar=$("subtabs"),cards=[].slice.call(sec.querySelectorAll(":scope > .card")).filter(function(c){return c.id!=="vault"});
  var names=cards.map(function(c){var h=c.querySelector("h3");return h?h.textContent.replace(/\s*\(.*?\)\s*$/,"").trim():""});
  var h='<button data-i="all" aria-selected="false">전체</button>';
  names.forEach(function(n,i){h+='<button data-i="'+i+'" aria-selected="false">'+n.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</button>'});
