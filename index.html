@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>후쿠오카 여행 보드</title>
-<meta name="claude:search" content="후쿠오카 3박 4일 여행 일정 보드. 날짜별 일정 타임라인, 출발 전 준비물 체크리스트, 숙소 정보를 탭으로 나눠 휴대폰에서 보는 여행 계획 페이지. 여행 플래너, 여행 체크리스트와 비슷하다.">
+<meta name="claude:search" content="후쿠오카 3박 4일 여행 일정 보드. 날짜별 일정 타임라인, 출발 전 준비물 체크리스트, 여행 정보(숙소·교통)를 탭으로 나눠 휴대폰에서 보는 여행 계획 페이지. 여행 플래너, 여행 체크리스트와 비슷하다.">
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--sub:#6b7078;--line:#e7e3da;--acc:#c8572a;--accbg:#fbece4;--dark:#1f2329;--ok:#2e7d4f;--okbg:#e5f4ea;--warn:#8a6100;--warnbg:#fff5d6}
 @media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2227;--ink:#eceae4;--sub:#9aa0a8;--line:#31353b;--acc:#ec8a5f;--accbg:#3a2a22;--dark:#0f1114;--ok:#6cc58d;--okbg:#1f3328;--warn:#e6bd5a;--warnbg:#3a3220}}
@@ -72,7 +72,7 @@ section.tab.on{display:block}
   <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
   <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
   <button role="tab" aria-selected="false" data-tab="phrase">🍜 주문</button>
-  <button role="tab" aria-selected="false" data-tab="notes">💡 숙소</button>
+  <button role="tab" aria-selected="false" data-tab="notes">💡 여행 정보</button>
 </nav>
 
 <div class="sync" id="sync"></div>
@@ -122,6 +122,25 @@ section.tab.on{display:block}
       <li>주소: 〒810-0001 후쿠오카시 주오구 텐진 3-8-10</li>
       <li>전화: 092-718-3030</li>
       <li>체크인 15:00 · 체크아웃 10:00 (4일차 짐은 프런트 보관)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🚇 지하철</h3>
+    <ul>
+      <li>비접촉(와이파이 모양 표시) 신용카드로 개찰구에 바로 대고 탈 수 있어요. 3개 노선 36개 역</li>
+      <li>1회 210엔. 하카타 ↔ 텐진은 약 5분이에요</li>
+      <li>1일권 640엔은 하루 4번 이상 탈 때부터 이득이에요. 이번 일정은 걷는 코스가 많아서 필요 없을 가능성이 커요</li>
+      <li>일본 교통카드(스이카, 하야카켄, 니모카 등)도 지하철·버스에서 써요</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🚌 버스</h3>
+    <ul>
+      <li>니시테쓰 버스는 가운데 문으로 타고 앞문으로 내려요</li>
+      <li>교통카드나 카드는 탈 때 태그해요. 현금이면 정리권(번호표)을 뽑고, 내릴 때 앞 화면에서 요금을 확인해 정확한 금액을 넣어요. 큰 지폐는 차 안에서 안 바꿔줘요</li>
+      <li>공항 ↔ 하카타역 버스는 현금을 안 받아요(시험 운행). 400엔, 카드로 내면 380엔</li>
+      <li>공항 국제선에서 탈 때는 앞문으로 타고 탈 때 요금을 내요. 하카타역에서 탈 때는 가운데·뒷문으로 타고 내릴 때 내요</li>
+      <li>4일차 공항행 버스는 하카타역 치쿠시구치에서 타요</li>
     </ul>
   </div>
 </section>
