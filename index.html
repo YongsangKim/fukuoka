@@ -32,15 +32,16 @@ header .who{color:#c9ccd1;font-size:13px}
 .grid small{display:block;color:#aab0b8;font-size:11px}
 .grid b{font-size:14px}
 </style>
-<header>
-  <span class="badge">FUKUOKA 3박 4일</span>
-  <h1>후쿠오카 여행 보드</h1>
-  <div class="who">2026.12.15(화) ~ 12.18(금) · 두 사람</div>
+<header style="position:relative">
+  <a href="admin.html" aria-label="관리자" style="position:absolute;top:18px;right:16px;color:#9aa0a8;text-decoration:none;font-size:13px;padding:4px 8px;border:1px solid #3c424b;border-radius:999px">⚙️ 관리</a>
+  <span class="badge" id="h-badge">FUKUOKA 3박 4일</span>
+  <h1 id="h-title">후쿠오카 여행 보드</h1>
+  <div class="who" id="h-who">2026.12.15(화) ~ 12.18(금) · 두 사람</div>
   <div class="grid">
-    <div><small>숙소</small><b>호텔 리파렌스 텐진 III</b></div>
-    <div><small>체크인 / 아웃</small><b>15:00 / 10:00</b></div>
-    <div><small>출국 · 진에어</small><b>LJ447 08:30 (인천 T2)</b><small>탑승구 214번 · 정시 예정 (12/15 00:34 확인)</small></div>
-    <div><small>귀국 · 진에어</small><b>LJ462 20:05 (후쿠오카)</b></div>
+    <div><small>숙소</small><b id="h-hotel">호텔 리파렌스 텐진 III</b></div>
+    <div><small>체크인 / 아웃</small><b id="h-checkin">15:00 / 10:00</b></div>
+    <div><small>출국 · 진에어</small><b id="h-out">LJ447 08:30 (인천 T2)</b><small id="h-out-note">탑승구 214번 · 정시 예정 (12/15 00:34 확인)</small></div>
+    <div><small>귀국 · 진에어</small><b id="h-in">LJ462 20:05 (후쿠오카)</b></div>
   </div>
 </header>
 
@@ -624,9 +625,37 @@ function pullPrep(){
   renderPrep();
  });
 }
+var boardVer={header:"",schedule:""};
+function applyHeader(h){
+ if(!h)return;
+ var map={"h-badge":h.badge,"h-title":h.title,"h-who":h.who,"h-hotel":h.hotel,"h-checkin":h.checkin,"h-out":h.out_flight,"h-out-note":h.out_note,"h-in":h.in_flight};
+ Object.keys(map).forEach(function(id){var el=$(id);if(el&&typeof map[id]==="string")el.textContent=map[id]});
+ if(h.title)document.title=h.title;
+}
+function applySchedule(s){
+ if(!s||!Array.isArray(s.DAYS)||!s.DAYS.length)return;
+ DAYS=s.DAYS;
+ if(s.PL)PL=s.PL;
+ if(s.ROUTES)ROUTES=s.ROUTES;
+ if(s.PINS)PINS=s.PINS;
+ if(s.SUBMAP)SUBMAP=s.SUBMAP;
+ if(s.ALT)ALT=s.ALT;
+ if(s.FOODK)FOODK=s.FOODK;
+ if(curDay>=DAYS.length)curDay=0;
+ renderDays();
+ if(addOpen===null)renderDay();
+}
+function pullBoard(){
+ return api("fk_board?select=id,data,updated_at").then(function(rows){
+  (rows||[]).forEach(function(r){
+   if(r.id==="header"&&r.updated_at!==boardVer.header){boardVer.header=r.updated_at;applyHeader(r.data)}
+   if(r.id==="schedule"&&r.updated_at!==boardVer.schedule){boardVer.schedule=r.updated_at;applySchedule(r.data)}
+  });
+ }).catch(function(){});
+}
 function pull(){
  if(pending>0)return Promise.resolve();
- var tasks=[api("fk_checks?select=key,done"),api("fk_extra?select=id,label,done&order=id")];
+ var tasks=[api("fk_checks?select=key,done"),api("fk_extra?select=id,label,done&order=id"),pullBoard()];
  if(!prepLive||!prepReady)tasks.push(pullPrep());
  return Promise.all(tasks).then(function(r){
   if(pending>0)return;
