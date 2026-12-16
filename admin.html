@@ -187,6 +187,7 @@ function checkAdminAndLoad(){
    if(r.id==="schedule")schedData=r.data;
   });
   if(!headerData||!schedData)throw new Error("fk_board 초기 데이터가 비어 있어요");
+  if(!Array.isArray(schedData.MOVES))schedData.MOVES=schedData.DAYS.map(function(){return {}});
   $("loginView").classList.add("hide");
   $("adminView").classList.remove("hide");
   dirty=false;
@@ -244,7 +245,8 @@ function plOptions(sel){
 }
 
 function remapDayMaps(dIdx,mapFn){
- ["PINS","SUBMAP","ALT"].forEach(function(prop){
+ ["PINS","SUBMAP","ALT","MOVES"].forEach(function(prop){
+  if(!schedData[prop])return;
   var old=schedData[prop][dIdx]||{},nw={};
   Object.keys(old).forEach(function(k){
    var ni=mapFn(+k);
@@ -286,7 +288,7 @@ function renderDayTabs(){
 
 function renderDayEditor(){
  renderDayTabs();
- var d=schedData.DAYS[curDay],pins=schedData.PINS[curDay]||{},subs=schedData.SUBMAP[curDay]||{},alts=schedData.ALT[curDay]||{},rt=schedData.ROUTES[curDay]||{m:"walking",s:[]},foodk=schedData.FOODK||{};
+ var d=schedData.DAYS[curDay],pins=schedData.PINS[curDay]||{},subs=schedData.SUBMAP[curDay]||{},alts=schedData.ALT[curDay]||{},mvs=(schedData.MOVES&&schedData.MOVES[curDay])||{},rt=schedData.ROUTES[curDay]||{m:"walking",s:[]},foodk=schedData.FOODK||{};
  var h='<div class="card"><h2>'+d.n+'일차 기본 정보</h2>'
   +'<div class="row2"><label class="f">날짜<input data-df="date" value="'+esc(d.date)+'"></label><label class="f">날씨 요약<input data-df="wx" value="'+esc(d.wx)+'"></label></div>'
   +'<label class="f">제목<input data-df="title" value="'+esc(d.title)+'"></label>'
@@ -311,8 +313,10 @@ function renderDayEditor(){
  h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">일정 항목 ('+d.items.length+'개)</h2><button type="button" class="btn sm pri" data-additem="1">+ 직접 추가</button></div>';
  h+='<div class="note">항목을 위·아래로 옮기거나 삭제하면 📍핀·바로가기·대안 장소 번호도 자동으로 맞춰져요.</div>';
  d.items.forEach(function(it,j){
-  var pk=pins[String(j)]||"",sk=subs[String(j)]||[],al=alts[String(j)]||null;
+  var pk=pins[String(j)]||"",sk=subs[String(j)]||[],al=alts[String(j)]||null,mv=mvs[String(j)]||null;
+  var mvIcons={walking:"🚶 도보",transit:"🚇 대중교통",driving:"🚕 택시"};
   var meta=[];
+  if(mv&&mvIcons[mv.m])meta.push(mvIcons[mv.m]+(mv.t?" "+mv.t:""));
   if(pk&&schedData.PL[pk])meta.push("📍 "+schedData.PL[pk][2]);
   if(it[3]&&it[3].length)meta.push("🏷️ "+it[3].join(", "));
   if(al)meta.push("🔄 대안 "+(al.i?al.i.length:0)+"곳");
@@ -337,6 +341,12 @@ function renderDayEditor(){
      +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it[1]||"")+'" placeholder="예: 이치란 텐진 니시도리점"></label>'
      +'<label class="f">구글 지도 공유 링크 (선택 · 비워도 이름 검색으로 열려요)<input class="qp-link" placeholder="https://maps.app.goo.gl/... (비워도 됨)"></label>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-qpsave="'+j+'">핀 만들고 연결</button><button type="button" class="btn sm" data-qpcancel="1">취소</button></div></div>':'')
+    +'<div class="row2"><label class="f">직전 장소에서 이동<select data-mvm="1">'
+    +'<option value=""'+(!mv?' selected':'')+'>(표시 안 함)</option>'
+    +'<option value="walking"'+(mv&&mv.m==="walking"?' selected':'')+'>🚶 도보</option>'
+    +'<option value="transit"'+(mv&&mv.m==="transit"?' selected':'')+'>🚇 대중교통 (지하철·버스)</option>'
+    +'<option value="driving"'+(mv&&mv.m==="driving"?' selected':'')+'>🚕 택시·차량</option>'
+    +'</select></label><label class="f">이동 소요 시간<input data-mvt="1" value="'+esc(mv&&mv.t||"")+'" placeholder="예: 10분, 15~20분"></label></div>'
     +'<label class="f">제목<input data-if="1" value="'+esc(it[1]||"")+'"></label>'
     +'<label class="f">설명<textarea data-if="2">'+esc(it[2]||"")+'</textarea></label>'
     +'<label class="f">태그 (쉼표로 구분, 예: 예약 완료, 현금만)<input data-tags="1" value="'+esc(tags)+'"></label>'
@@ -547,6 +557,14 @@ $("dayEditor").addEventListener("input",function(e){
  var box=t.closest("[data-ej]");
  if(box){
   var j=+box.dataset.ej,it=d.items[j];
+  if(t.dataset.mvt!==undefined){
+   if(!schedData.MOVES)schedData.MOVES=schedData.DAYS.map(function(){return {}});
+   if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
+   var curMv=schedData.MOVES[curDay][String(j)];
+   var v=t.value.trim();
+   if(curMv){curMv.t=v;markDirty()}else if(v){schedData.MOVES[curDay][String(j)]={m:"walking",t:v};markDirty()}
+   return;
+  }
   if(t.dataset.if!==undefined){it[+t.dataset.if]=t.value;markDirty();return}
   if(t.dataset.tags){
    var arr=t.value.split(",").map(function(x){return x.trim()}).filter(Boolean);
@@ -575,6 +593,15 @@ $("dayEditor").addEventListener("change",function(e){
  if(t.dataset.rtm){schedData.ROUTES[curDay].m=t.value;markDirty();return}
  var box=t.closest("[data-ej]");if(!box)return;
  var j=+box.dataset.ej;
+ if(t.dataset.mvm!==undefined){
+  if(!schedData.MOVES)schedData.MOVES=schedData.DAYS.map(function(){return {}});
+  if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
+  if(t.value){
+   var prevT=(schedData.MOVES[curDay][String(j)]&&schedData.MOVES[curDay][String(j)].t)||box.querySelector("[data-mvt]").value.trim();
+   schedData.MOVES[curDay][String(j)]={m:t.value,t:prevT};
+  }else{delete schedData.MOVES[curDay][String(j)]}
+  markDirty();renderDayEditor();return;
+ }
  if(t.dataset.pin){
   if(!schedData.PINS[curDay])schedData.PINS[curDay]={};
   if(t.value)schedData.PINS[curDay][String(j)]=t.value;else delete schedData.PINS[curDay][String(j)];

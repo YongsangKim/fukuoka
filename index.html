@@ -174,6 +174,11 @@ section.tab.on{display:block}
 .cpday.mapa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--acc);color:#fff}
 .mapbtn{display:block;margin-top:10px;background:var(--acc);color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;font-size:15px}
 .route{margin-top:8px;font-size:13px;color:var(--ink)}.route2{font-size:12px;color:var(--sub);margin-top:2px}
+.mvsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mvchip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.leg{display:flex;align-items:center;gap:8px;margin:-2px 0 6px 14px;padding:6px 10px 6px 12px;border-left:2px dashed var(--line);font-size:12.5px;color:var(--sub)}
+.leg b{color:var(--ink)}
+.leg a{margin-left:auto;font-size:12px;font-weight:700;color:var(--acc);text-decoration:none;border:1px solid var(--acc);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .pin{text-decoration:none;font-size:14px}
 .alt{margin-top:8px;font-size:13px}
 .alt summary{cursor:pointer;font-weight:700}
@@ -658,6 +663,7 @@ function pullPrep(){
  });
 }
 var boardVer={header:"",schedule:""};
+if(typeof MOVES==="undefined")var MOVES=[{},{},{},{}];
 function applyHeader(h){
  if(!h)return;
  var map={"h-badge":h.badge,"h-title":h.title,"h-who":h.who,"h-hotel":h.hotel,"h-checkin":h.checkin,"h-out":h.out_flight,"h-out-note":h.out_note,"h-in":h.in_flight};
@@ -673,6 +679,7 @@ function applySchedule(s){
  if(s.SUBMAP)SUBMAP=s.SUBMAP;
  if(s.ALT)ALT=s.ALT;
  if(s.FOODK)FOODK=s.FOODK;
+ if(s.MOVES)MOVES=s.MOVES;
  if(curDay>=DAYS.length)curDay=0;
  renderDays();
  if(addOpen===null)renderDay();
@@ -716,6 +723,30 @@ function pinUrl(k){
  if(p[1]&&/^https?:\/\//i.test(p[1]))return p[1];
  return "https://www.google.com/maps/search/?api=1&query="+enc(p[0]||p[2])+(isPid(p[1])?"&query_place_id="+p[1]:"");
 }
+function legUrl(fromKey,toKey,mode){
+ var f=PL[fromKey],t=PL[toKey];if(!f||!t)return "";
+ return "https://www.google.com/maps/dir/?api=1&origin="+enc(f[0]||f[2])+(isPid(f[1])?"&origin_place_id="+f[1]:"")
+  +"&destination="+enc(t[0]||t[2])+(isPid(t[1])?"&destination_place_id="+t[1]:"")
+  +"&travelmode="+(mode||"walking");
+}
+var MV_META={walking:["🚶","도보"],transit:["🚇","대중교통"],driving:["🚕","택시·차량"]};
+function moveSummaryHtml(mvs){
+ if(!mvs)return "";
+ var sum={walking:[0,0],transit:[0,0],driving:[0,0]};
+ Object.keys(mvs).forEach(function(k){
+  var mv=mvs[k];if(!mv||!sum[mv.m])return;
+  var nums=String(mv.t||"").match(/\d+/g);
+  if(nums&&nums.length){sum[mv.m][0]+=+nums[0];sum[mv.m][1]+=+nums[nums.length-1]}
+ });
+ var chips=[];
+ ["walking","transit","driving"].forEach(function(m){
+  if(sum[m][1]>0){
+   var txt=sum[m][0]===sum[m][1]?sum[m][0]+"분":sum[m][0]+"~"+sum[m][1]+"분";
+   chips.push('<span class="mvchip">'+MV_META[m][0]+' '+MV_META[m][1]+' 총 '+txt+'</span>');
+  }
+ });
+ return chips.length?'<div class="mvsum">'+chips.join("")+'</div>':"";
+}
 var SUBL={"호텔":["🏨","호텔 이용 팁"],"택배":["📦","택배 수령"],"현금":["💴","현금이 필요한 곳"],"비":["☔","비 오는 날 대안"],"로커":["🧳","캐리어와 코인로커"],"귀국":["✈️","귀국날 타임라인"],"지하철":["🚇","지하철 타는 법"],"버스":["🚌","버스 타는 법"],"산책":["🛍️","텐진·다이묘 산책 지도"]};
 var altOpen={};
 var addOpen=null;
@@ -738,10 +769,19 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 function renderDay(){
  var d=DAYS[curDay];
  var rt=ROUTES[curDay];
- var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><div class="cprow"><a class="cpday mapa" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도 동선</a><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div><div class="route2">'+(rt.m==="driving"?"지도 선은 차량 기준이라 실제 버스·지하철 이동과 달라요. 순서 확인용으로 보세요.":"도보 기준 선이에요. 이동수단은 지도 앱에서 바꿀 수 있어요.")+'</div></div>';
+ var mvs=(MOVES&&MOVES[curDay])||{};
+ var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><div class="cprow"><a class="cpday mapa" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도 동선</a><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div>'+moveSummaryHtml(mvs)+'<div class="route2">'+(rt.m==="driving"?"전체 동선은 순서 확인용이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.":"도보 기준 선이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.")+'</div></div>';
+ var lastPin="";
  d.items.forEach(function(it,j){
+  var curPin=PINS[curDay]&&PINS[curDay][j]||"";
+  var mv=mvs[j]||mvs[String(j)];
+  if(mv&&MV_META[mv.m]){
+   var lu=(lastPin&&curPin&&lastPin!==curPin)?legUrl(lastPin,curPin,mv.m):"";
+   h+='<div class="leg"><span>'+MV_META[mv.m][0]+' <b>'+MV_META[mv.m][1]+(mv.t?' 약 '+esc(mv.t):'')+'</b></span>'+(lu?'<a href="'+lu+'" target="_blank" rel="noopener">길찾기 ↗</a>':'')+'</div>';
+  }
+  if(curPin)lastPin=curPin;
   var key="d"+d.n+"-"+j,done=!!checks[key],tags=(it[3]||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
-  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(PINS[curDay][j]?' <a class="pin" href="'+pinUrl(PINS[curDay][j])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(it[5]?it[5].map(function(k){return ' <a class="pin" href="'+pinUrl(k)+'" target="_blank" rel="noopener" aria-label="'+esc(PL[k][2])+'">☕</a>'}).join(''):'')+(FOODK[PINS[curDay][j]]?nvLink(PL[PINS[curDay][j]][2]):'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+(it[4]?'<div class="lks"><div class="lk"><a href="'+esc(it[4][1])+'" target="_blank" rel="noopener">📝 '+esc(it[4][0])+'</a></div></div>':'')+altHtml(j)+(FOODK[PINS[curDay][j]]?linkHtml('i'+curDay+'-'+j):'')+((SUBMAP[curDay]||{})[j]?'<div class="sl">'+SUBMAP[curDay][j].map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
+  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(curPin?' <a class="pin" href="'+pinUrl(curPin)+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(it[5]?it[5].map(function(k){return ' <a class="pin" href="'+pinUrl(k)+'" target="_blank" rel="noopener" aria-label="'+esc(PL[k][2])+'">☕</a>'}).join(''):'')+(FOODK[curPin]?nvLink(PL[curPin][2]):'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+(it[4]?'<div class="lks"><div class="lk"><a href="'+esc(it[4][1])+'" target="_blank" rel="noopener">📝 '+esc(it[4][0])+'</a></div></div>':'')+altHtml(j)+(FOODK[curPin]?linkHtml('i'+curDay+'-'+j):'')+((SUBMAP[curDay]||{})[j]?'<div class="sl">'+SUBMAP[curDay][j].map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
  });
  if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
  $("day").innerHTML=h;
