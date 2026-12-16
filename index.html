@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f2329">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="후쿠오카">
 <title>후쿠오카 여행 보드</title>
 <meta name="claude:search" content="후쿠오카 3박 4일 여행 일정 보드. 날짜별 일정 타임라인, 출발 전 준비물 체크리스트, 여행 정보(숙소·교통)를 탭으로 나눠 휴대폰에서 보는 여행 계획 페이지. 여행 플래너, 여행 체크리스트와 비슷하다.">
 <style>
@@ -51,6 +56,9 @@ section.tab.on{display:block}
 .days button b{display:block;font-size:15px}
 .days button span{display:block;color:var(--sub);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .days button[aria-selected="true"]{border-color:var(--acc);background:var(--accbg)}
+.days button.today small::after{content:" · 오늘"}
+.item.now{outline:2px solid var(--acc);outline-offset:-2px}
+.nowtag{display:inline-block;background:var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px}
 .dayhead{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .dayhead h2{margin:0;font-size:18px}
 .dayhead p{margin:2px 0 0;color:var(--sub);font-size:13px}
@@ -548,6 +556,9 @@ function api(path,opt){
  });
 }
 var curDay=lget("fk_day",0);if(curDay<0||curDay>3)curDay=0;
+function jpNow(){var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tokyo",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return{md:+p.month+"/"+(+p.day),min:(+p.hour)*60+(+p.minute)}}
+function todayIdx(){var md=jpNow().md;for(var i=0;i<DAYS.length;i++){if(DAYS[i].date.split(" ")[0]===md)return i}return -1}
+(function(){var t=todayIdx();if(t>=0)curDay=t})();
 var checks={},extra=[],pending=0,online=false;
 function setSync(){
  var el=$("sync");
@@ -649,7 +660,7 @@ var FOODK={udon:1,rec:1,sensho:1,uokichi:1,locals:1,takami:1,gather:1,kurumi:1,g
 function nvLink(q){return ' <a class="nv" href="https://search.naver.com/search.naver?ssc=tab.blog.all&query='+encodeURIComponent(q+" 후쿠오카")+'" target="_blank" rel="noopener" aria-label="네이버 블로그 후기 검색">N 후기</a>'}
 function altHtml(j){var a=(ALT[curDay]||{})[j];if(!a)return "";return '<details class="alt" data-k="'+curDay+"-"+j+'"'+(altOpen[curDay+"-"+j]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <a class="pin" href="'+pinUrl(x[1])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+nvLink(x[0].replace(/^카페 /,''))+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
 function renderDays(){
- $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
+ $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'"'+(i===todayIdx()?' class="today"':'')+' aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpy");if(!b)return;var t=b.getAttribute("data-copy"),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="길게 눌러 복사"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 function openMap(src,alt){src=src||"fukuoka-map.jpg?v=1";alt=alt||"후쿠오카 3박 4일 여행 지도";var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="'+src+'" alt="'+alt+'"></div>';
@@ -667,6 +678,17 @@ function renderDay(){
  });
  if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
  $("day").innerHTML=h;
+ markNow();
+}
+function markNow(){
+ var box=$("day");if(!box)return;
+ var olds=box.querySelectorAll(".item.now");for(var a=0;a<olds.length;a++){olds[a].classList.remove("now");var tg=olds[a].querySelector(".nowtag");if(tg)tg.remove()}
+ if(todayIdx()!==curDay)return;
+ var m=jpNow().min,cur=-1,its=DAYS[curDay].items;
+ for(var j=0;j<its.length;j++){var q=/^(\d+):(\d+)$/.exec(its[j][0]);if(q&&(+q[1])*60+(+q[2])<=m)cur=j}
+ if(cur<0)return;
+ var els=box.querySelectorAll(".item");if(!els[cur])return;
+ els[cur].classList.add("now");var t=els[cur].querySelector(".tags");if(t)t.insertAdjacentHTML("beforeend","<span class=\"nowtag\">지금</span>");
 }
 function prepDone(i){var k="p"+i;return (k in checks)?checks[k]:DEFPREP[i].d}
 function renderPrep(){
@@ -815,6 +837,9 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)pull
 renderDays();renderDay();renderPrep();setSync();
 (function(){var h=(location.hash||"").slice(1);if(["prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h)})();
 pull();setInterval(function(){if(!document.hidden)pull()},5000);
+setInterval(function(){if(!document.hidden)markNow()},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)markNow()});
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>
