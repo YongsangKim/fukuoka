@@ -299,6 +299,7 @@ function renderDayEditor(){
   +(gsList.length?gsList.map(function(p,pi){
    return '<div class="gsres" data-gspick="'+pi+'"><div class="gi"><b>📍 '+esc(p.name)+'</b><small>'+esc(p.address)+'</small></div><span class="btn sm">선택</span></div>';
   }).join(""):'')
+  +(gsQuery&&!gsLoading&&!gsPicked?'<div style="margin-top:6px"><button type="button" class="btn sm" data-gsdirect="1">+ "'+esc(gsQuery)+'" 이름으로 바로 추가하기</button></div>':'')
   +(gsPicked?'<div class="gspick">'
    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13.5px">📍 '+esc(gsPicked.name)+'</b><button type="button" class="btn sm" data-gsclr="1">취소</button></div>'
    +'<div class="row2"><label class="f">시간<input id="gsTime" value="12:00" placeholder="21:30"></label><label class="f">태그 (선택)<input id="gsTag" placeholder="예: 예약 완료"></label></div>'
@@ -422,15 +423,46 @@ $("dayTabs").addEventListener("click",function(e){
  curDay=+b.dataset.d;openIdx=-1;renderDayEditor();
 });
 
+function searchOsmJsonp(q){
+ return new Promise(function(resolve){
+  var cb="__fkNom_"+Date.now()+"_"+Math.floor(Math.random()*9999);
+  var s=document.createElement("script");
+  var timer=setTimeout(function(){cleanup();resolve([])},6000);
+  function cleanup(){clearTimeout(timer);try{delete window[cb]}catch(e){window[cb]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
+  window[cb]=function(rows){
+   cleanup();
+   if(!Array.isArray(rows))return resolve([]);
+   resolve(rows.map(function(x){
+    var nm=String(x.name||String(x.display_name||"").split(",")[0]||"").trim();
+    return {id:"",name:nm,address:String(x.display_name||"").trim(),uri:""};
+   }).filter(function(p){return p.name}));
+  };
+  s.onerror=function(){cleanup();resolve([])};
+  s.src="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&viewbox=130.25,33.70,130.55,33.48&bounded=1&accept-language=ko,ja&json_callback="+cb+"&q="+encodeURIComponent(q);
+  document.head.appendChild(s);
+ });
+}
 function runGoogleSearch(){
  var el=$("gsInput"),q=(el?el.value:gsQuery).trim();
  gsQuery=q;if(!q)return;
  gsLoading=true;gsErr="";gsList=[];gsPicked=null;renderDayEditor();
+ var isUrl=/^https?:\/\//i.test(q);
  ensureToken().then(function(){
   return authFetch(SB_URL+"/functions/v1/places-search",{method:"POST",body:JSON.stringify({query:q})});
  }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"검색 실패 ("+r.status+")");return d})})
-  .then(function(d){gsList=d.places||[];if(!gsList.length)gsErr="검색 결과가 없어요. 다른 이름으로 검색해 보세요."})
-  .catch(function(err){gsErr=err.message||"검색 오류"})
+  .then(function(d){
+   var list=d.places||[];
+   if(!list.length&&!isUrl)return searchOsmJsonp(q);
+   return list;
+  })
+  .catch(function(err){
+   if(!isUrl)return searchOsmJsonp(q);
+   gsErr=err.message||"검색 오류";return [];
+  })
+  .then(function(list){
+   gsList=list||[];
+   if(!gsList.length&&!gsErr)gsErr="검색 결과가 없어요. 아래 버튼으로 바로 추가하거나 다른 이름으로 검색해 보세요.";
+  })
   .then(function(){gsLoading=false;renderDayEditor()});
 }
 
@@ -443,6 +475,7 @@ $("dayEditor").addEventListener("click",function(e){
  if(t.closest("[data-gsrun]")){runGoogleSearch();return}
  var gp=t.closest("[data-gspick]");
  if(gp){gsPicked=gsList[+gp.dataset.gspick]||null;renderDayEditor();return}
+ if(t.closest("[data-gsdirect]")){gsPicked={id:"",name:gsQuery,address:"",uri:""};gsErr="";renderDayEditor();return}
  if(t.closest("[data-gsclr]")){gsPicked=null;renderDayEditor();return}
  if(t.closest("[data-gsadd]")){
   if(!gsPicked)return;
