@@ -539,6 +539,27 @@ section.tab.on{display:block}
     <div class="phrase"><span class="ko">아침 식사는 몇 시부터예요?</span><b>朝食は何時からですか</b><span class="rd">쵸-쇼쿠와 난지카라 데스카</span></div>
     <div class="phrase"><span class="ko">택시 불러 주세요</span><b>タクシーを呼んでください</b><span class="rd">타쿠시-오 욘데 쿠다사이</span></div>
   </div>
+  <div class="card" data-g="massage" id="ph-massage">
+    <h3>마사지 · 접수 &amp; 코스 선택</h3>
+    <div class="phrase"><span class="ko">2명 같이 받을 수 있어요?</span><b>二人一緒に受けられますか</b><span class="rd">후타리 잇쇼니 우케라레마스카</span></div>
+    <div class="phrase"><span class="ko">지금 바로 받을 수 있어요?</span><b>今すぐ受けられますか</b><span class="rd">이마스구 우케라레마스카</span></div>
+    <div class="phrase"><span class="ko">60분 코스로 부탁해요</span><b>60分コースでお願いします</b><span class="rd">로쿠쥽푼 코-스데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">발 마사지 / 전신 마사지</span><b>足つぼマッサージ / 全身マッサージ</b><span class="rd">아시츠보 맛사-지 / 젠신 맛사-지</span></div>
+    <div class="phrase"><span class="ko">오일 마사지 / 건식 마사지</span><b>オイルマッサージ / もみほぐし</b><span class="rd">오이루 맛사-지 / 모미호구시</span></div>
+    <div class="phrase"><span class="ko">갈아입을 옷이 있어요?</span><b>着替えはありますか</b><span class="rd">키가에와 아리마스카</span></div>
+  </div>
+  <div class="card" data-g="massage">
+    <h3>마사지 · 강도 &amp; 부위 요청</h3>
+    <div class="phrase"><span class="ko">조금만 세게 해 주세요</span><b>もう少し強めでお願いします</b><span class="rd">모- 스코시 츠요메데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">조금만 약하게 해 주세요</span><b>もう少し弱めでお願いします</b><span class="rd">모- 스코시 요와메데 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">딱 좋아요</span><b>ちょうどいいです</b><span class="rd">쵸-도 이-데스</span></div>
+    <div class="phrase"><span class="ko">아파요!</span><b>痛いです</b><span class="rd">이타이데스</span></div>
+    <div class="phrase"><span class="ko">여기를 집중적으로 해 주세요</span><b>ここを重点的にお願いします</b><span class="rd">코코오 쥬-텐테키니 오네가이시마스</span></div>
+    <div class="phrase"><span class="ko">여기는 피해서 해 주세요</span><b>ここは避けてください</b><span class="rd">코코와 사케테 쿠다사이</span></div>
+    <div class="phrase"><span class="ko">어깨 / 목 / 허리 / 종아리 / 발바닥</span><b>肩 / 首 / 腰 / ふくらはぎ / 足裏</b><span class="rd">카타 / 쿠비 / 코시 / 후쿠라하기 / 아시우라</span></div>
+    <div class="phrase"><span class="ko">추워요 / 더워요</span><b>寒いです / 暑いです</b><span class="rd">사무이데스 / 아츠이데스</span></div>
+    <div class="phrase"><span class="ko">정말 시원했어요, 감사합니다</span><b>とても気持ちよかったです、ありがとうございます</b><span class="rd">토테모 키모치요캇타데스, 아리가토- 고자이마스</span></div>
+  </div>
   <div class="card" data-g="help" id="ph-help">
     <h3>길 · 도움 · 긴급</h3>
     <div class="small" style="margin:-4px 0 4px">긴급 전화: 경찰 110, 소방·구급 119 (일본)</div>
@@ -877,7 +898,7 @@ function showTab(name){
 
 (function(){
  var sec=document.getElementById("phrase"),bar=document.getElementById("phbar");if(!sec||!bar)return;
- var G=[["basic","기본"],["eat","식당"],["shop","쇼핑"],["move","교통"],["hotel","호텔"],["help","긴급·길"],["num","숫자"],["tip","참고"]];
+ var G=[["basic","기본"],["eat","식당"],["shop","쇼핑"],["move","교통"],["hotel","호텔"],["massage","마사지"],["help","긴급·길"],["num","숫자"],["tip","참고"]];
  bar.innerHTML=G.map(function(g){return '<button data-g="'+g[0]+'" aria-selected="false">'+g[1]+'</button>'}).join("");
  var hint=document.createElement("div");hint.className="small";hint.style.margin="-4px 0 8px";hint.textContent="문장을 누르면 크게 열려요 · 🔊를 누르면 일본어 발음을 들려줘요";
  bar.parentNode.insertBefore(hint,bar.nextSibling);
