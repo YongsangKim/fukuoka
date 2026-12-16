@@ -150,9 +150,20 @@ section.tab.on{display:block}
 .addopts select{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font-size:13px;font-family:inherit}
 .addgrid .add{margin-top:0}
 .phgo{display:flex;flex-wrap:wrap;gap:6px}.phgo button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 11px;font-size:13px;font-family:inherit;cursor:pointer}
-.phrase{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+.phrase{position:relative;background:var(--bg);border-radius:10px;padding:8px 46px 8px 10px;margin:6px 0;font-size:14px;cursor:pointer}
+.phrase:active{opacity:.8}
 .phrase b{display:block;font-size:15px}
 .phrase .ko{display:block;color:var(--sub);font-size:12.5px;font-weight:400}.phrase b{font-size:16px;margin:1px 0}.phrase .rd{display:block;color:var(--acc);font-weight:600;font-size:14px}
+.phspk{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:34px;height:34px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.phov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:18px}
+.phcard{width:100%;max-width:480px;background:#fff;color:#1f2328;border-radius:22px;padding:28px 22px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.phcard .pjp{font-size:clamp(28px,8vw,44px);font-weight:800;line-height:1.3;word-break:keep-all;margin:0 0 14px;color:#111}
+.phcard .pko{font-size:17px;font-weight:700;color:#444;margin:0 0 6px}
+.phcard .prd{font-size:15px;font-weight:600;color:#c8572a;margin:0 0 22px}
+.phcard .pbtns{display:flex;gap:8px;justify-content:center}
+.phcard .pbtns button{flex:1;border:1px solid #ddd;background:#f6f4ef;color:#1f2328;border-radius:12px;padding:12px 8px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer}
+.phcard .pbtns button.pri{background:#c8572a;color:#fff;border-color:#c8572a}
+.phcard .pbtns button.cls{background:#1f2329;color:#fff;border-color:#1f2329}
 .mapov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column}
 .mapov .bar{display:flex;gap:8px;justify-content:flex-end;padding:8px}
 .mapov .bar button{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;background:#fff;color:#222}
@@ -868,6 +879,49 @@ function showTab(name){
  var sec=document.getElementById("phrase"),bar=document.getElementById("phbar");if(!sec||!bar)return;
  var G=[["basic","기본"],["eat","식당"],["shop","쇼핑"],["move","교통"],["hotel","호텔"],["help","긴급·길"],["num","숫자"],["tip","참고"]];
  bar.innerHTML=G.map(function(g){return '<button data-g="'+g[0]+'" aria-selected="false">'+g[1]+'</button>'}).join("");
+ var hint=document.createElement("div");hint.className="small";hint.style.margin="-4px 0 8px";hint.textContent="문장을 누르면 크게 열려요 · 🔊를 누르면 일본어 발음을 들려줘요";
+ bar.parentNode.insertBefore(hint,bar.nextSibling);
+ function pickJaVoice(){
+  if(!window.speechSynthesis)return null;
+  var vs=speechSynthesis.getVoices()||[];
+  return vs.find(function(x){return /^ja/i.test(x.lang)&&/google|kyoko|otoya|haruka|nanami/i.test(x.name)})||vs.find(function(x){return /^ja/i.test(x.lang)})||null;
+ }
+ function speakJa(text,rate){
+  if(!window.speechSynthesis){alert("이 브라우저에서는 음성 재생을 지원하지 않아요");return}
+  var clean=String(text||"").replace(/[〜~]/g,"").replace(/\s*\/\s*/g,"、").trim();
+  if(!clean)return;
+  try{speechSynthesis.cancel()}catch(e){}
+  var u=new SpeechSynthesisUtterance(clean);
+  u.lang="ja-JP";u.rate=rate||0.95;
+  var v=pickJaVoice();if(v)u.voice=v;
+  speechSynthesis.speak(u);
+ }
+ if(window.speechSynthesis&&speechSynthesis.getVoices)speechSynthesis.getVoices();
+ [].forEach.call(sec.querySelectorAll(".phrase"),function(p){
+  var b=document.createElement("button");b.type="button";b.className="phspk";b.textContent="🔊";b.setAttribute("aria-label","일본어 발음 듣기");
+  p.appendChild(b);
+ });
+ function openPhrase(p){
+  var jp=(p.querySelector("b")&&p.querySelector("b").textContent||"").trim();
+  var ko=(p.querySelector(".ko")&&p.querySelector(".ko").textContent||"").trim();
+  var rd=(p.querySelector(".rd")&&p.querySelector(".rd").textContent||"").trim();
+  var ov=document.createElement("div");ov.className="phov";
+  ov.innerHTML='<div class="phcard"><div class="pjp">'+esc(jp)+'</div><div class="pko">'+esc(ko)+'</div><div class="prd">'+esc(rd)+'</div><div class="pbtns"><button type="button" class="pri pplay">🔊 듣기</button><button type="button" class="pslow">🐢 천천히</button><button type="button" class="cls pcls">닫기</button></div></div>';
+  function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);document.removeEventListener("keydown",onKey);try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+  function onKey(ev){if(ev.key==="Escape")close()}
+  ov.addEventListener("click",function(ev){
+   if(ev.target===ov||ev.target.closest(".pcls")){close();return}
+   if(ev.target.closest(".pplay")){speakJa(jp,0.95);return}
+   if(ev.target.closest(".pslow")){speakJa(jp,0.65);return}
+  });
+  document.addEventListener("keydown",onKey);
+  document.body.appendChild(ov);
+ }
+ sec.addEventListener("click",function(e){
+  var spk=e.target.closest("button.phspk");
+  if(spk){e.stopPropagation();var p=spk.closest(".phrase"),jp=p&&p.querySelector("b")&&p.querySelector("b").textContent;if(jp)speakJa(jp,0.95);return}
+  var p=e.target.closest(".phrase");if(p)openPhrase(p);
+ });
  function pick(v){[].forEach.call(sec.querySelectorAll(":scope > .card[data-g]"),function(c){c.style.display=c.dataset.g===v?"":"none"});[].forEach.call(bar.children,function(b){b.setAttribute("aria-selected",b.dataset.g===v)});try{sessionStorage.setItem("fk_ph",v)}catch(e){}window.scrollTo({top:0})}
  bar.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.g)});
  var v="eat";try{v=sessionStorage.getItem("fk_ph")||"eat"}catch(e){}pick(v);
