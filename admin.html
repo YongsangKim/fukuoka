@@ -98,7 +98,7 @@ label.f textarea{resize:vertical;min-height:68px}
     <div class="topbar">
       <span id="saveStatus" class="st">불러오는 중…</span>
       <button type="button" class="btn pri" id="btnSave" disabled>저장 (보드 반영)</button>
-      <a href="index.html" class="btn" target="_blank" rel="noopener">보드 ↗</a>
+      <a href="index.html" class="btn">← 보드</a>
       <button type="button" class="btn" id="btnLogout">로그아웃</button>
     </div>
 
@@ -365,7 +365,8 @@ function renderDayEditor(){
  });
  h+='</div>';
 
- h+='<div class="card"><h2>'+d.n+'일차 구글지도 동선</h2>'
+ h+='<div class="card"><h2>'+d.n+'일차 구글지도 동선 ('+(rt.s||[]).length+'곳)</h2>'
+  +((rt.s||[]).length>10?'<div class="note" style="color:var(--err)">⚠️ 구글 지도는 출발·도착 포함 최대 10곳까지만 동선에 표시돼요. 현재 '+(rt.s||[]).length+'곳이니 '+(rt.s.length-10)+'곳을 빼 주세요.</div>':'')
   +'<label class="f">이동 수단<select data-rtm="1"><option value="walking"'+(rt.m==="walking"?' selected':'')+'>도보 (walking)</option><option value="driving"'+(rt.m==="driving"?' selected':'')+'>차량 (driving)</option></select></label>'
   +(rt.s||[]).map(function(k,si){
    var nm=schedData.PL[k]?schedData.PL[k][2]+" ("+k+")":k;
