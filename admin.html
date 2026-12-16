@@ -44,9 +44,10 @@ label.f textarea{resize:vertical;min-height:68px}
 .itemhead .tt{flex:1;font-weight:700;font-size:14px;min-width:0;word-break:keep-all}
 .itemmeta{font-size:12px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px}
 .itemedit{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.chkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.chkrow label{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer}
+.chkrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chkrow label{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
 .chkrow input{accent-color:var(--acc)}
+.qpin{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:10px;margin:6px 0 8px}
 .altbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
 .altitem{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .altitem:first-of-type{border-top:0;padding-top:0;margin-top:4px}
@@ -122,7 +123,7 @@ var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","�
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
 
 var sess=null,headerData=null,schedData=null;
-var curTab="sched",curDay=0,openIdx=-1,dirty=false,saving=false,plSearch="",editPlKey=null;
+var curTab="sched",curDay=0,openIdx=-1,quickPinIdx=-1,dirty=false,saving=false,plSearch="",editPlKey=null;
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -305,7 +306,13 @@ function renderDayEditor(){
    var tags=(it[3]||[]).join(", "),lkName=it[4]&&it[4][0]||"",lkUrl=it[4]&&it[4][1]||"";
    h+='<div class="itemedit" data-ej="'+j+'">'
     +'<div class="row2"><label class="f">시간<input data-if="0" value="'+esc(it[0]||"")+'" placeholder="12:00"></label>'
-    +'<label class="f">장소 핀 (📍)<select data-pin="1">'+plOptions(pk)+'</select></label></div>'
+    +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>장소 핀 (📍)</span><button type="button" class="btn sm" data-qpin="'+j+'" style="padding:2px 7px;font-size:11px">+ 새 장소</button></span><select data-pin="1">'+plOptions(pk)+'</select></label></div>'
+    +(quickPinIdx===j?'<div class="qpin" data-qpbox="'+j+'">'
+     +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px">📍 새 장소 핀 바로 추가</b>'
+     +'<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((it[1]||"후쿠오카")+" 후쿠오카")+'" target="_blank" rel="noopener">🔍 구글 지도 찾기</a></div>'
+     +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it[1]||"")+'" placeholder="예: 이치란 텐진 니시도리점"></label>'
+     +'<label class="f">구글 지도 공유 링크 (선택 · 비워도 이름 검색으로 열려요)<input class="qp-link" placeholder="https://maps.app.goo.gl/... (비워도 됨)"></label>'
+     +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-qpsave="'+j+'">핀 만들고 연결</button><button type="button" class="btn sm" data-qpcancel="1">취소</button></div></div>':'')
     +'<label class="f">제목<input data-if="1" value="'+esc(it[1]||"")+'"></label>'
     +'<label class="f">설명<textarea data-if="2">'+esc(it[2]||"")+'</textarea></label>'
     +'<label class="f">태그 (쉼표로 구분, 예: 예약 완료, 현금만)<input data-tags="1" value="'+esc(tags)+'"></label>'
@@ -365,14 +372,14 @@ function renderPlaceEditor(){
  var q=plSearch.trim().toLowerCase();
  var shown=keys.filter(function(k){return !q||k.toLowerCase().indexOf(q)>=0||String(pl[k][2]).toLowerCase().indexOf(q)>=0||String(pl[k][0]).toLowerCase().indexOf(q)>=0});
  var h='<h2>장소 핀 목록 ('+keys.length+'곳)</h2>'
-  +'<div class="note">구글 place_id(ChIJ…)가 정확해야 지도 핀이 열려요. 모를 때는 빈 칸으로 두지 말고 핀을 연결하지 마세요.</div>'
+  +'<div class="note">표시 이름만 넣어도 구글 지도 검색으로 바로 열려요. 구글 지도 공유 링크(maps.app.goo.gl/…)를 붙여 넣으면 더 정확해요.</div>'
   +'<label class="f">검색<input id="plSearchIn" value="'+esc(plSearch)+'" placeholder="장소 이름 또는 키 검색…"></label>'
   +'<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px">'
   +'<b style="font-size:13.5px">'+(editPlKey?'장소 수정 ('+esc(editPlKey)+')':'+ 새 장소 추가')+'</b>'
-  +'<div class="row2" style="margin-top:6px"><label class="f">고유 키 (영문 소문자)<input id="plKey" value="'+esc(editPlKey||"")+'"'+(editPlKey?' readonly':'')+' placeholder="예: ichiran"></label>'
-  +'<label class="f">표시 이름 (한국어)<input id="plDisp" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][2]:"")+'" placeholder="예: 이치란 본점"></label></div>'
-  +'<label class="f">구글 검색 이름 (영문)<input id="plQuery" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][0]:"")+'" placeholder="예: Ichiran Main Shop"></label>'
-  +'<label class="f">구글 place_id (ChIJ…)<input id="plPid" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][1]:"")+'" placeholder="ChIJ..."></label>'
+  +'<div class="row2" style="margin-top:6px"><label class="f">표시 이름 (필수)<input id="plDisp" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][2]:"")+'" placeholder="예: 이치란 본점"></label>'
+  +'<label class="f">고유 키 (비우면 자동 생성)<input id="plKey" value="'+esc(editPlKey||"")+'"'+(editPlKey?' readonly':'')+' placeholder="자동 생성"></label></div>'
+  +'<label class="f">구글 검색 이름 (비우면 표시 이름 + 후쿠오카)<input id="plQuery" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][0]:"")+'" placeholder="예: Ichiran Main Shop Fukuoka"></label>'
+  +'<label class="f">구글 지도 공유 링크 또는 place_id (선택)<input id="plPid" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][1]:"")+'" placeholder="https://maps.app.goo.gl/... 또는 ChIJ... (비워도 됨)"></label>'
   +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-plsave="1">'+(editPlKey?'수정 반영':'장소 추가')+'</button>'
   +(editPlKey?'<button type="button" class="btn sm" data-plcancel="1">취소</button>':'')+'</div></div>';
 
@@ -397,7 +404,20 @@ $("dayEditor").addEventListener("click",function(e){
  if(t.closest("[data-additem]")){addItem(curDay);return}
  var mv=t.closest("[data-mv]");if(mv){moveItem(curDay,+mv.dataset.j,+mv.dataset.mv);return}
  var dl=t.closest("[data-del]");if(dl){delItem(curDay,+dl.dataset.del);return}
- var op=t.closest("[data-open]");if(op){var j=+op.dataset.open;openIdx=(openIdx===j)?-1:j;renderDayEditor();return}
+ var op=t.closest("[data-open]");if(op){var j=+op.dataset.open;openIdx=(openIdx===j)?-1:j;quickPinIdx=-1;renderDayEditor();return}
+ var qp=t.closest("[data-qpin]");if(qp){var qj=+qp.dataset.qpin;quickPinIdx=(quickPinIdx===qj)?-1:qj;renderDayEditor();return}
+ if(t.closest("[data-qpcancel]")){quickPinIdx=-1;renderDayEditor();return}
+ var qps=t.closest("[data-qpsave]");
+ if(qps){
+  var sj=+qps.dataset.qpsave,qbox=document.querySelector('[data-qpbox="'+sj+'"]');if(!qbox)return;
+  var disp=qbox.querySelector(".qp-disp").value.trim(),link=qbox.querySelector(".qp-link").value.trim();
+  if(!disp){alert("장소 이름을 입력해 주세요");return}
+  var key="p_"+Date.now().toString(36);
+  schedData.PL[key]=[disp+" 후쿠오카",link,disp];
+  if(!schedData.PINS[curDay])schedData.PINS[curDay]={};
+  schedData.PINS[curDay][String(sj)]=key;
+  quickPinIdx=-1;markDirty();renderDayEditor();renderPlaceEditor();return;
+ }
  var aa=t.closest("[data-addalt]");
  if(aa){
   var j=+aa.dataset.addalt;
@@ -507,8 +527,10 @@ $("placeEditor").addEventListener("click",function(e){
  }
  if(t.closest("[data-plsave]")){
   var k=$("plKey").value.trim().toLowerCase(),disp=$("plDisp").value.trim(),q=$("plQuery").value.trim(),pid=$("plPid").value.trim();
-  if(!/^[a-z0-9_]+$/.test(k)){alert("고유 키는 영문 소문자·숫자만 써 주세요");return}
-  if(!disp||!q||!pid){alert("표시 이름, 구글 검색 이름, place_id를 모두 입력해 주세요");return}
+  if(!disp){alert("표시 이름을 입력해 주세요");return}
+  if(!k)k="p_"+Date.now().toString(36);
+  if(!/^[a-z0-9_]+$/.test(k)){alert("고유 키는 영문 소문자·숫자·밑줄만 써 주세요 (비우면 자동 생성)");return}
+  if(!q)q=disp+" 후쿠오카";
   schedData.PL[k]=[q,pid,disp];
   editPlKey=null;markDirty();renderPlaceEditor();renderDayEditor();
  }

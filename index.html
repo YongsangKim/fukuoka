@@ -701,13 +701,21 @@ function setCheck(key,done){
   .then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
 }
 function enc(x){return encodeURIComponent(x)}
+function isPid(x){return typeof x==="string"&&/^ChIJ/.test(x)}
 function routeUrl(r){
  var f=PL[r.s[0]],l=PL[r.s[r.s.length-1]],mid=r.s.slice(1,-1).map(function(k){return PL[k]});
- var u="https://www.google.com/maps/dir/?api=1&origin="+enc(f[0])+"&origin_place_id="+f[1]+"&destination="+enc(l[0])+"&destination_place_id="+l[1];
- if(mid.length)u+="&waypoints="+mid.map(function(m){return enc(m[0])}).join("%7C")+"&waypoint_place_ids="+mid.map(function(m){return m[1]}).join("%7C");
+ var u="https://www.google.com/maps/dir/?api=1&origin="+enc(f[0]||f[2])+(isPid(f[1])?"&origin_place_id="+f[1]:"")+"&destination="+enc(l[0]||l[2])+(isPid(l[1])?"&destination_place_id="+l[1]:"");
+ if(mid.length){
+  u+="&waypoints="+mid.map(function(m){return enc(m[0]||m[2])}).join("%7C");
+  if(mid.every(function(m){return isPid(m[1])}))u+="&waypoint_place_ids="+mid.map(function(m){return m[1]}).join("%7C");
+ }
  return u+"&travelmode="+r.m;
 }
-function pinUrl(k){var p=PL[k];return "https://www.google.com/maps/search/?api=1&query="+enc(p[0])+"&query_place_id="+p[1]}
+function pinUrl(k){
+ var p=PL[k];if(!p)return "#";
+ if(p[1]&&/^https?:\/\//i.test(p[1]))return p[1];
+ return "https://www.google.com/maps/search/?api=1&query="+enc(p[0]||p[2])+(isPid(p[1])?"&query_place_id="+p[1]:"");
+}
 var SUBL={"호텔":["🏨","호텔 이용 팁"],"택배":["📦","택배 수령"],"현금":["💴","현금이 필요한 곳"],"비":["☔","비 오는 날 대안"],"로커":["🧳","캐리어와 코인로커"],"귀국":["✈️","귀국날 타임라인"],"지하철":["🚇","지하철 타는 법"],"버스":["🚌","버스 타는 법"],"산책":["🛍️","텐진·다이묘 산책 지도"]};
 var altOpen={};
 var addOpen=null;
