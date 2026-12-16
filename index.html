@@ -108,6 +108,46 @@ section.tab.on{display:block}
 .add{display:flex;gap:8px;margin-top:10px}
 .add input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit}
 .add button{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:0 18px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer}
+.prtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.prtop h3{margin:0}
+.prlive{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--sub);white-space:nowrap}
+.prlive.on{background:var(--okbg);color:var(--ok)}
+.prme{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:13px;color:var(--sub)}
+.prme button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.prme button[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.prbar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:4px 0 10px}
+.prbar i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .2s}
+.prflt{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.prflt button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
+.prflt button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.prflt button.rst{margin-left:auto;color:var(--sub);font-weight:600}
+.phead{display:grid;grid-template-columns:1fr 44px 44px;gap:4px;align-items:center;padding:6px 4px;border-bottom:2px solid var(--line);font-size:12px;font-weight:700;color:var(--sub)}
+.phead span:not(:first-child){text-align:center}
+.prow{display:grid;grid-template-columns:1fr 44px 44px;gap:4px;align-items:center;padding:9px 4px;border-top:1px solid var(--line)}
+.prow.done .ptit{opacity:.5;text-decoration:line-through}
+.pinfo{min-width:0}
+.ptitrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ptit{font-size:14.5px;word-break:keep-all}
+.pown{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pown.a{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.pown.b{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.pedt{border:0;background:none;color:var(--sub);font-size:13px;padding:2px 5px;cursor:pointer;opacity:.7}
+.pmemo{font-size:12px;color:var(--sub);margin-top:2px;word-break:break-word}
+.pchk{display:flex;justify-content:center;align-items:center}
+.pchk.span2{grid-column:2 / span 2}
+.pchk input{width:22px;height:22px;margin:0;accent-color:var(--acc);cursor:pointer}
+.peditbox{grid-column:1 / -1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.peditbox input,.peditbox select{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
+.peditrow{display:flex;gap:6px}
+.peditrow>*{flex:1;min-width:0}
+.peditbtns{display:flex;gap:6px;margin-top:2px}
+.peditbtns button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.peditbtns button.sv{background:var(--acc);color:#fff;border-color:var(--acc)}
+.peditbtns button.dl{margin-left:auto;color:#c0392b;border-color:#e6b0aa}
+.addgrid{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.addopts{display:flex;gap:6px}
+.addopts select{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font-size:13px;font-family:inherit}
+.addgrid .add{margin-top:0}
 .phgo{display:flex;flex-wrap:wrap;gap:6px}.phgo button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 11px;font-size:13px;font-family:inherit;cursor:pointer}
 .phrase{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
 .phrase b{display:block;font-size:15px}
@@ -148,10 +188,45 @@ section.tab.on{display:block}
 </style>
 <section class="tab" id="prep">
   <div class="card">
-    <h3>준비물 체크리스트</h3>
-    <div class="small" style="margin:-4px 0 6px">체크하면 두 사람 화면에 함께 반영돼요.</div>
+    <div class="prtop">
+      <h3>준비물 시트</h3>
+      <span id="prlive" class="prlive">연결 중…</span>
+    </div>
+    <div class="prme" id="prme">
+      <span>나:</span>
+      <button type="button" data-me="꿀상" aria-pressed="false">꿀상</button>
+      <button type="button" data-me="쨈숙" aria-pressed="false">쨈숙</button>
+      <span style="margin-left:auto;font-size:11.5px">체크하면 실시간 반영</span>
+    </div>
     <div id="preplist"></div>
-    <form class="add" id="addform"><input id="newprep" placeholder="새 준비물 입력…" autocomplete="off"><button type="submit">추가</button></form>
+    <form class="addgrid" id="addform">
+      <div class="addopts">
+        <select id="newcat" aria-label="카테고리">
+          <option value="출발 전 확인">출발 전 확인</option>
+          <option value="서류·통신">서류·통신</option>
+          <option value="가방·지갑">가방·지갑</option>
+          <option value="전자기기">전자기기</option>
+          <option value="세면·위생">세면·위생</option>
+          <option value="약·상비품">약·상비품</option>
+          <option value="의류·신발·소품">의류·신발·소품</option>
+          <option value="출발 날 아침 (인천공항)">출발 날 아침 (인천공항)</option>
+          <option value="기타">기타</option>
+        </select>
+        <select id="newmode" aria-label="체크 방식">
+          <option value="shared">공통 (1칸)</option>
+          <option value="both">각자 (2칸)</option>
+        </select>
+        <select id="newowner" aria-label="담당자">
+          <option value="">담당: 공통</option>
+          <option value="꿀상">담당: 꿀상</option>
+          <option value="쨈숙">담당: 쨈숙</option>
+        </select>
+      </div>
+      <div class="add">
+        <input id="newprep" placeholder="새 준비물 입력…" autocomplete="off">
+        <button type="submit">추가</button>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -521,19 +596,42 @@ var curDay=lget("fk_day",0);if(curDay<0||curDay>3)curDay=0;
 function jpNow(){var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tokyo",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return{md:+p.month+"/"+(+p.day),min:(+p.hour)*60+(+p.minute)}}
 function todayIdx(){var md=jpNow().md;for(var i=0;i<DAYS.length;i++){if(DAYS[i].date.split(" ")[0]===md)return i}return -1}
 (function(){var t=todayIdx();if(t>=0)curDay=t})();
-var checks={},extra=[],pending=0,online=false;
+var checks={},extra=[],prepItems=[],prepReady=false,prepErr="",prepLive=false,pending=0,online=false;
+var prepMe=lget("fk_me","꿀상");if(prepMe!=="꿀상"&&prepMe!=="쨈숙")prepMe="꿀상";
+var prepFilter="all",prepHideDone=false,prepEditId=null;
+var PREP_CATS=["출발 전 확인","서류·통신","가방·지갑","전자기기","세면·위생","약·상비품","의류·신발·소품","출발 날 아침 (인천공항)","기타"];
 function setSync(){
  var el=$("sync");
  el.className="sync "+(online?"ok":"bad");
- el.textContent=online?"● 두 사람 체크가 함께 저장돼요 (몇 초마다 새로고침)":"● 연결 안 됨 · 인터넷을 확인하세요. 체크는 저장되지 않을 수 있어요";
+ el.textContent=online?(prepLive?"● 실시간 동기화 중 · 체크하면 상대방 화면에 바로 반영돼요":"● 두 사람 체크가 함께 저장돼요 (자동 새로고침)"):"● 연결 안 됨 · 인터넷을 확인하세요. 체크는 저장되지 않을 수 있어요";
+}
+function setPrepLive(){
+ var el=$("prlive");if(!el)return;
+ el.className="prlive"+(prepLive?" on":"");
+ el.textContent=prepLive?"● 실시간":"자동 동기화";
+ setSync();
 }
 function fail(){online=false;setSync()}
+function sortPrep(){
+ prepItems.sort(function(a,b){return (a.sort_order-b.sort_order)||(a.id-b.id)});
+}
+function pullPrep(){
+ return api("fk_prep?select=*&order=sort_order.asc,id.asc").then(function(r){
+  prepItems=r||[];prepReady=true;prepErr="";sortPrep();
+  if(prepEditId===null)renderPrep();
+ }).catch(function(e){
+  prepReady=false;prepErr=String(e&&e.message||e);
+  renderPrep();
+ });
+}
 function pull(){
  if(pending>0)return Promise.resolve();
- return Promise.all([api("fk_checks?select=key,done"),api("fk_extra?select=id,label,done&order=id")]).then(function(r){
+ var tasks=[api("fk_checks?select=key,done"),api("fk_extra?select=id,label,done&order=id")];
+ if(!prepLive||!prepReady)tasks.push(pullPrep());
+ return Promise.all(tasks).then(function(r){
   if(pending>0)return;
   var c={};(r[0]||[]).forEach(function(x){c[x.key]=x.done});
-  checks=c;extra=r[1]||[];online=true;setSync();if(addOpen===null)renderDay();renderPrep();
+  checks=c;extra=r[1]||[];online=true;setSync();if(addOpen===null)renderDay();
  }).catch(fail);
 }
 function setCheck(key,done){
@@ -590,22 +688,145 @@ function markNow(){
  var els=box.querySelectorAll(".item");if(!els[cur])return;
  els[cur].classList.add("now");var t=els[cur].querySelector(".tags");if(t)t.insertAdjacentHTML("beforeend","<span class=\"tag nowtag\">지금</span>");
 }
-function prepDone(i){var k="p"+i;return (k in checks)?checks[k]:DEFPREP[i].d}
+function isPrepDone(p){return p.mode==="both"?(!!p.done_a&&!!p.done_b):!!p.done_a}
+function renderPrepMe(){
+ var box=$("prme");if(!box)return;
+ [].forEach.call(box.querySelectorAll("button[data-me]"),function(b){b.setAttribute("aria-pressed",b.dataset.me===prepMe)});
+}
 function renderPrep(){
+ renderPrepMe();
+ var box=$("preplist");if(!box)return;
+ if(!prepReady){
+  box.innerHTML='<div class="small" style="padding:12px 0">'+(prepErr?'준비물 시트 테이블(fk_prep)을 불러오지 못했어요 ('+esc(prepErr)+'). Supabase SQL 실행 후 새로고침해 주세요.':'준비물 시트를 불러오는 중…')+'</div>';
+  return;
+ }
+ var tot=prepItems.length,dn=prepItems.filter(isPrepDone).length,pct=tot?Math.round(dn*100/tot):0;
+ var flts=[["all","전체"],["todo","안 챙긴 것"],["꿀상","꿀상"],["쨈숙","쨈숙"],["shared","공통"]];
+ var h='<div class="small" style="margin:0"><b>'+dn+' / '+tot+'</b> 완료 ('+pct+'%)</div>';
+ h+='<div class="prbar"><i style="width:'+pct+'%"></i></div>';
+ h+='<div class="prflt">'+flts.map(function(f){return '<button type="button" data-flt="'+f[0]+'" aria-pressed="'+(prepFilter===f[0])+'">'+f[1]+'</button>'}).join("")
+  +'<button type="button" data-hide="1" aria-pressed="'+prepHideDone+'">완료 숨김</button>'
+  +'<button type="button" class="rst" data-reset="1">초기화</button></div>';
+ var shown=prepItems.filter(function(p){
+  var d=isPrepDone(p);
+  if(prepHideDone&&d)return false;
+  if(prepFilter==="todo")return !d;
+  if(prepFilter==="꿀상")return p.mode==="both"||p.owner==="꿀상";
+  if(prepFilter==="쨈숙")return p.mode==="both"||p.owner==="쨈숙";
+  if(prepFilter==="shared")return p.mode==="shared"&&!p.owner;
+  return true;
+ });
+ if(!shown.length){
+  h+='<div class="small" style="padding:14px 4px;text-align:center">표시할 준비물이 없어요.</div>';
+  box.innerHTML=h;return;
+ }
+ h+='<div class="phead"><span>준비물</span><span>꿀상</span><span>쨈숙</span></div>';
  var order=[],by={};
- DEFPREP.forEach(function(p,i){if(!by[p.g]){by[p.g]=[];order.push(p.g)}by[p.g].push({k:"p"+i,t:p.t,d:prepDone(i)})});
- var pex=extra.filter(function(x){return String(x.label).indexOf("§L|")!==0});
- if(pex.length){order.push("추가한 항목");by["추가한 항목"]=pex.map(function(x){return{x:x.id,t:x.label,d:x.done}})}
- var tot=0,dn=0;order.forEach(function(g){by[g].forEach(function(p){tot++;if(p.d)dn++})});
- var h='<div class="small" style="margin:0 0 8px"><b>'+dn+' / '+tot+'</b> 완료</div>';
+ PREP_CATS.forEach(function(c){by[c]=[]});
+ shown.forEach(function(p){
+  var c=p.category||"기타";
+  if(!by[c])by[c]=[];
+  if(order.indexOf(c)<0)order.push(c);
+  by[c].push(p);
+ });
+ order.sort(function(a,b){
+  var ia=PREP_CATS.indexOf(a),ib=PREP_CATS.indexOf(b);
+  return (ia<0?99:ia)-(ib<0?99:ib);
+ });
  order.forEach(function(g){
-  var gd=by[g].filter(function(p){return p.d}).length;
-  h+='<div class="grp">'+esc(g)+' <span>'+gd+'/'+by[g].length+'</span></div>';
-  by[g].forEach(function(p){
-   h+='<div class="row'+(p.d?' done':'')+'"><input type="checkbox" '+(p.k?'data-k="'+p.k+'"':'data-x="'+p.x+'"')+' '+(p.d?'checked':'')+'><span>'+esc(p.t)+'</span>'+(p.x?'<button data-delx="'+p.x+'">삭제</button>':'')+'</div>';
+  var list=by[g];if(!list||!list.length)return;
+  var gd=list.filter(isPrepDone).length;
+  h+='<div class="grp">'+esc(g)+' <span>'+gd+'/'+list.length+'</span></div>';
+  list.forEach(function(p){
+   var d=isPrepDone(p);
+   var ownCls=p.owner==="꿀상"?" a":(p.owner==="쨈숙"?" b":"");
+   var ownBtn=p.mode==="shared"?'<button type="button" class="pown'+ownCls+'" data-own="'+p.id+'" title="담당자 변경">'+(p.owner?esc(p.owner):"공통")+'</button>':"";
+   var chkHtml=p.mode==="both"
+    ?'<div class="pchk"><input type="checkbox" data-pid="'+p.id+'" data-col="done_a" '+(p.done_a?'checked':'')+' aria-label="꿀상 완료"></div>'
+     +'<div class="pchk"><input type="checkbox" data-pid="'+p.id+'" data-col="done_b" '+(p.done_b?'checked':'')+' aria-label="쨈숙 완료"></div>'
+    :'<div class="pchk span2"><input type="checkbox" data-pid="'+p.id+'" data-col="done_a" '+(p.done_a?'checked':'')+' aria-label="완료"></div>';
+   h+='<div class="prow'+(d?' done':'')+'">'
+    +'<div class="pinfo"><div class="ptitrow"><span class="ptit">'+esc(p.title)+'</span>'+ownBtn+'<button type="button" class="pedt" data-edt="'+p.id+'" aria-label="수정">✎</button></div>'
+    +(p.memo?'<div class="pmemo">'+esc(p.memo)+'</div>':'')
+    +'</div>'+chkHtml;
+   if(prepEditId===p.id){
+    var catOpts=PREP_CATS.map(function(c){return '<option value="'+esc(c)+'"'+(p.category===c?' selected':'')+'>'+esc(c)+'</option>'}).join("");
+    h+='<div class="peditbox" data-ebox="'+p.id+'">'
+     +'<input type="text" class="pe-title" value="'+esc(p.title)+'" maxlength="100" placeholder="준비물 이름">'
+     +'<input type="text" class="pe-memo" value="'+esc(p.memo||"")+'" maxlength="120" placeholder="메모 (예: 4켤레, 기내 반입)">'
+     +'<div class="peditrow">'
+     +'<select class="pe-cat">'+catOpts+'</select>'
+     +'<select class="pe-mode"><option value="shared"'+(p.mode==="shared"?' selected':'')+'>공통 (1칸)</option><option value="both"'+(p.mode==="both"?' selected':'')+'>각자 (2칸)</option></select>'
+     +'<select class="pe-own"><option value=""'+(!p.owner?' selected':'')+'>담당: 공통</option><option value="꿀상"'+(p.owner==="꿀상"?' selected':'')+'>담당: 꿀상</option><option value="쨈숙"'+(p.owner==="쨈숙"?' selected':'')+'>담당: 쨈숙</option></select>'
+     +'</div>'
+     +'<div class="peditbtns">'
+     +'<button type="button" class="sv" data-psave="'+p.id+'">저장</button>'
+     +'<button type="button" data-pcancel="1">취소</button>'
+     +'<button type="button" class="dl" data-pdel="'+p.id+'">삭제</button>'
+     +'</div></div>';
+   }
+   h+='</div>';
   });
  });
- $("preplist").innerHTML=h;
+ box.innerHTML=h;
+}
+function patchPrep(id,patch){
+ patch.updated_by=prepMe;patch.updated_at=new Date().toISOString();
+ prepItems.forEach(function(it){if(it.id===id)Object.assign(it,patch)});
+ renderPrep();pending++;
+ return api("fk_prep?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(patch)})
+  .then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
+}
+function connectPrepRealtime(){
+ var ws=null,hb=0,ref=0,retry=0;
+ function applyChange(msg){
+  if(!msg||msg.event!=="postgres_changes"||!msg.payload)return;
+  var ch=msg.payload.data||msg.payload;
+  var ev=ch.type||ch.eventType;
+  var rec=ch.record||ch.new;
+  var old=ch.old_record||ch.old;
+  if(ev==="INSERT"&&rec){
+   var i=prepItems.findIndex(function(x){return x.id===rec.id});
+   if(i>=0)prepItems[i]=rec;else prepItems.push(rec);
+   sortPrep();
+  }else if(ev==="UPDATE"&&rec){
+   var u=prepItems.findIndex(function(x){return x.id===rec.id});
+   if(u>=0)prepItems[u]=rec;else{prepItems.push(rec);sortPrep()}
+  }else if(ev==="DELETE"&&old){
+   prepItems=prepItems.filter(function(x){return x.id!==old.id});
+   if(prepEditId===old.id)prepEditId=null;
+  }else return;
+  prepReady=true;online=true;
+  if(prepEditId===null)renderPrep();
+  setSync();
+ }
+ function start(){
+  if(ws&&(ws.readyState===0||ws.readyState===1))return;
+  try{
+   var url=SB_URL.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+encodeURIComponent(SB_KEY)+"&vsn=1.0.0";
+   ws=new WebSocket(url);
+  }catch(e){return}
+  ws.onopen=function(){
+   retry=0;
+   ws.send(JSON.stringify({topic:"realtime:public:fk_prep",event:"phx_join",payload:{config:{broadcast:{self:false},presence:{key:""},postgres_changes:[{event:"*",schema:"public",table:"fk_prep"}]},access_token:SB_KEY},ref:String(++ref)}));
+   clearInterval(hb);
+   hb=setInterval(function(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)}))},25000);
+  };
+  ws.onmessage=function(ev){
+   try{
+    var m=JSON.parse(ev.data);
+    if(m.event==="system"&&m.topic==="realtime:public:fk_prep"&&m.payload&&m.payload.status==="ok"){prepLive=true;setPrepLive()}
+    else if(m.event==="postgres_changes")applyChange(m);
+   }catch(e){}
+  };
+  ws.onclose=function(){
+   clearInterval(hb);prepLive=false;setPrepLive();ws=null;
+   if(!document.hidden)setTimeout(start,Math.min(10000,2000*(++retry)));
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+ }
+ document.addEventListener("visibilitychange",function(){if(!document.hidden){if(!ws)start();pullPrep()}});
+ start();
 }
 function showTab(name){
  ["schedule","prep","maps","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
@@ -721,22 +942,72 @@ $("day").addEventListener("click",function(e){
   api("fk_extra?id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}}).then(function(){online=true;setSync()}).catch(fail).then(function(){pending--})}
 });
 $("day").addEventListener("change",onCheck);
-$("preplist").addEventListener("change",onCheck);
-$("preplist").addEventListener("click",function(e){
- var x=e.target.dataset.delx;if(!x)return;var id=+x;
- extra=extra.filter(function(it){return it.id!==id});renderPrep();pending++;
- api("fk_extra?id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}}).then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
+$("prme").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-me]");if(!b)return;
+ prepMe=b.dataset.me;lset("fk_me",prepMe);renderPrepMe();
 });
+$("preplist").addEventListener("change",function(e){
+ var pid=e.target.dataset.pid,col=e.target.dataset.col;
+ if(!pid||!col)return;
+ var patch={};patch[col]=e.target.checked;
+ patchPrep(+pid,patch);
+});
+$("preplist").addEventListener("click",function(e){
+ var t=e.target;
+ var flt=t.closest("button[data-flt]");if(flt){prepFilter=flt.dataset.flt;renderPrep();return}
+ if(t.closest("button[data-hide]")){prepHideDone=!prepHideDone;renderPrep();return}
+ if(t.closest("button[data-reset]")){
+  if(!confirm("모든 준비물 체크를 해제할까요? (항목은 유지돼요)"))return;
+  prepItems.forEach(function(it){it.done_a=false;it.done_b=false});renderPrep();pending++;
+  api("fk_prep?id=gt.0",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({done_a:false,done_b:false,updated_by:prepMe,updated_at:new Date().toISOString()})})
+   .then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
+  return;
+ }
+ var own=t.closest("button[data-own]");
+ if(own){
+  var oid=+own.dataset.own,cur=prepItems.find(function(x){return x.id===oid});if(!cur)return;
+  var next=cur.owner===""?"꿀상":(cur.owner==="꿀상"?"쨈숙":"");
+  patchPrep(oid,{owner:next});return;
+ }
+ var edt=t.closest("button[data-edt]");
+ if(edt){var eid=+edt.dataset.edt;prepEditId=(prepEditId===eid)?null:eid;renderPrep();return}
+ if(t.closest("button[data-pcancel]")){prepEditId=null;renderPrep();return}
+ var sv=t.closest("button[data-psave]");
+ if(sv){
+  var sid=+sv.dataset.psave,box=document.querySelector('[data-ebox="'+sid+'"]');if(!box)return;
+  var title=box.querySelector(".pe-title").value.trim();if(!title)return;
+  var memo=box.querySelector(".pe-memo").value.trim();
+  var category=box.querySelector(".pe-cat").value;
+  var mode=box.querySelector(".pe-mode").value;
+  var owner=mode==="both"?"":box.querySelector(".pe-own").value;
+  prepEditId=null;
+  patchPrep(sid,{title:title.slice(0,100),memo:memo.slice(0,120),category:category,mode:mode,owner:owner});
+  return;
+ }
+ var dl=t.closest("button[data-pdel]");
+ if(dl){
+  if(!confirm("이 준비물을 삭제할까요?"))return;
+  var did=+dl.dataset.pdel;prepEditId=null;
+  prepItems=prepItems.filter(function(x){return x.id!==did});renderPrep();pending++;
+  api("fk_prep?id=eq."+did,{method:"DELETE",headers:{Prefer:"return=minimal"}})
+   .then(function(){online=true;setSync()}).catch(fail).then(function(){pending--});
+ }
+});
+$("newmode").addEventListener("change",function(){$("newowner").style.display=$("newmode").value==="both"?"none":""});
 $("addform").addEventListener("submit",function(e){
- e.preventDefault();var v=$("newprep").value.trim();if(!v)return;$("newprep").value="";pending++;
- api("fk_extra",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({label:v.slice(0,100)})})
-  .then(function(r){if(r&&r[0])extra.push(r[0]);online=true;setSync();renderPrep()}).catch(fail).then(function(){pending--});
+ e.preventDefault();var v=$("newprep").value.trim();if(!v)return;$("newprep").value="";
+ var cat=$("newcat").value,mode=$("newmode").value,owner=mode==="both"?"":$("newowner").value;
+ var maxOrd=prepItems.reduce(function(m,x){return Math.max(m,x.sort_order||0)},0);
+ pending++;
+ api("fk_prep",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({category:cat,title:v.slice(0,100),mode:mode,owner:owner,done_a:false,done_b:false,memo:"",sort_order:maxOrd+10,updated_by:prepMe})})
+  .then(function(r){if(r&&r[0]&&!prepItems.some(function(x){return x.id===r[0].id})){prepItems.push(r[0]);sortPrep()}online=true;setSync();renderPrep()})
+  .catch(fail).then(function(){pending--});
 });
 window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(["schedule","prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
 renderDays();renderDay();renderPrep();setSync();
 (function(){var h=(location.hash||"").slice(1);if(["prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h)})();
-pull();setInterval(function(){if(!document.hidden)pull()},5000);
+pull();connectPrepRealtime();setInterval(function(){if(!document.hidden)pull()},5000);
 setInterval(function(){if(!document.hidden)markNow()},60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)markNow()});
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
