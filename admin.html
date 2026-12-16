@@ -48,6 +48,14 @@ label.f textarea{resize:vertical;min-height:68px}
 .chkrow label{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
 .chkrow input{accent-color:var(--acc)}
 .qpin{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:10px;margin:6px 0 8px}
+.gsbar{display:flex;gap:6px;margin-bottom:8px}
+.gsbar input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:14px;font-family:inherit}
+.gsres{border-top:1px solid var(--line);padding:8px 4px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.gsres:hover{background:var(--accbg);border-radius:8px}
+.gsres .gi{flex:1;min-width:0}
+.gsres b{display:block;font-size:14px}
+.gsres small{display:block;font-size:12px;color:var(--sub)}
+.gspick{background:var(--bg);border:1px solid var(--acc);border-radius:12px;padding:10px;margin-top:8px}
 .altbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
 .altitem{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .altitem:first-of-type{border-top:0;padding-top:0;margin-top:4px}
@@ -124,6 +132,7 @@ var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"�
 
 var sess=null,headerData=null,schedData=null;
 var curTab="sched",curDay=0,openIdx=-1,quickPinIdx=-1,dirty=false,saving=false,plSearch="",editPlKey=null;
+var gsQuery="",gsLoading=false,gsErr="",gsList=[],gsPicked=null;
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -284,7 +293,21 @@ function renderDayEditor(){
   +'<label class="f">부제<input data-df="sub" value="'+esc(d.sub)+'"></label>'
   +'<label class="f">참고 (tip)<textarea data-df="tip">'+esc(d.tip||"")+'</textarea></label></div>';
 
- h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">일정 항목 ('+d.items.length+'개)</h2><button type="button" class="btn sm pri" data-additem="1">+ 일정 추가</button></div>';
+ h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">🔍 구글 지도로 일정 바로 추가</h2></div>'
+  +'<div class="gsbar"><input id="gsInput" value="'+esc(gsQuery)+'" placeholder="가게·장소 이름 검색 (예: 이치란, 블루보틀)"><button type="button" class="btn pri" data-gsrun="1"'+(gsLoading?' disabled':'')+'>'+(gsLoading?'검색 중…':'검색')+'</button></div>'
+  +(gsErr?'<div class="msg err" style="margin:0 0 6px">'+esc(gsErr)+'</div>':'')
+  +(gsList.length?gsList.map(function(p,pi){
+   return '<div class="gsres" data-gspick="'+pi+'"><div class="gi"><b>📍 '+esc(p.name)+'</b><small>'+esc(p.address)+'</small></div><span class="btn sm">선택</span></div>';
+  }).join(""):'')
+  +(gsPicked?'<div class="gspick">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13.5px">📍 '+esc(gsPicked.name)+'</b><button type="button" class="btn sm" data-gsclr="1">취소</button></div>'
+   +'<div class="row2"><label class="f">시간<input id="gsTime" value="12:00" placeholder="21:30"></label><label class="f">태그 (선택)<input id="gsTag" placeholder="예: 예약 완료"></label></div>'
+   +'<label class="f">일정 제목 (수정 가능)<input id="gsTitle" value="'+esc(gsPicked.name)+'"></label>'
+   +'<label class="f">설명 (주소 자동 입력 · 수정 가능)<textarea id="gsDesc">'+esc(gsPicked.address)+'</textarea></label>'
+   +'<button type="button" class="btn pri" data-gsadd="1">+ '+d.n+'일차 일정 + 핀 한 번에 추가</button></div>':'')
+  +'</div>';
+
+ h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">일정 항목 ('+d.items.length+'개)</h2><button type="button" class="btn sm pri" data-additem="1">+ 직접 추가</button></div>';
  h+='<div class="note">항목을 위·아래로 옮기거나 삭제하면 📍핀·바로가기·대안 장소 번호도 자동으로 맞춰져요.</div>';
  d.items.forEach(function(it,j){
   var pk=pins[String(j)]||"",sk=subs[String(j)]||[],al=alts[String(j)]||null;
@@ -399,8 +422,46 @@ $("dayTabs").addEventListener("click",function(e){
  curDay=+b.dataset.d;openIdx=-1;renderDayEditor();
 });
 
+function runGoogleSearch(){
+ var el=$("gsInput"),q=(el?el.value:gsQuery).trim();
+ gsQuery=q;if(!q)return;
+ gsLoading=true;gsErr="";gsList=[];gsPicked=null;renderDayEditor();
+ ensureToken().then(function(){
+  return authFetch(SB_URL+"/functions/v1/places-search",{method:"POST",body:JSON.stringify({query:q})});
+ }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"검색 실패 ("+r.status+")");return d})})
+  .then(function(d){gsList=d.places||[];if(!gsList.length)gsErr="검색 결과가 없어요. 다른 이름으로 검색해 보세요."})
+  .catch(function(err){gsErr=err.message||"검색 오류"})
+  .then(function(){gsLoading=false;renderDayEditor()});
+}
+
+$("dayEditor").addEventListener("keydown",function(e){
+ if(e.target&&e.target.id==="gsInput"&&e.key==="Enter"){e.preventDefault();runGoogleSearch()}
+});
+
 $("dayEditor").addEventListener("click",function(e){
  var t=e.target;
+ if(t.closest("[data-gsrun]")){runGoogleSearch();return}
+ var gp=t.closest("[data-gspick]");
+ if(gp){gsPicked=gsList[+gp.dataset.gspick]||null;renderDayEditor();return}
+ if(t.closest("[data-gsclr]")){gsPicked=null;renderDayEditor();return}
+ if(t.closest("[data-gsadd]")){
+  if(!gsPicked)return;
+  var tm=($("gsTime").value||"").trim()||"12:00";
+  var tt=($("gsTitle").value||"").trim()||gsPicked.name;
+  var desc=($("gsDesc").value||"").trim();
+  var tags=($("gsTag").value||"").split(",").map(function(x){return x.trim()}).filter(Boolean);
+  var key=Object.keys(schedData.PL).find(function(k){return schedData.PL[k][1]===gsPicked.id});
+  if(!key){
+   key="p_"+Date.now().toString(36);
+   schedData.PL[key]=[gsPicked.name+" Fukuoka",gsPicked.id,tt];
+  }
+  var item=tags.length?[tm,tt,desc,tags]:[tm,tt,desc];
+  var ni=schedData.DAYS[curDay].items.push(item)-1;
+  if(!schedData.PINS[curDay])schedData.PINS[curDay]={};
+  schedData.PINS[curDay][String(ni)]=key;
+  gsPicked=null;gsList=[];gsQuery="";gsErr="";openIdx=ni;
+  markDirty();renderDayEditor();renderPlaceEditor();return;
+ }
  if(t.closest("[data-additem]")){addItem(curDay);return}
  var mv=t.closest("[data-mv]");if(mv){moveItem(curDay,+mv.dataset.j,+mv.dataset.mv);return}
  var dl=t.closest("[data-del]");if(dl){delItem(curDay,+dl.dataset.del);return}
