@@ -294,7 +294,7 @@ function renderDayEditor(){
   +'<label class="f">참고 (tip)<textarea data-df="tip">'+esc(d.tip||"")+'</textarea></label></div>';
 
  h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">🔍 구글 지도로 일정 바로 추가</h2></div>'
-  +'<div class="gsbar"><input id="gsInput" value="'+esc(gsQuery)+'" placeholder="가게·장소 이름 검색 (예: 이치란, 블루보틀)"><button type="button" class="btn pri" data-gsrun="1"'+(gsLoading?' disabled':'')+'>'+(gsLoading?'검색 중…':'검색')+'</button></div>'
+  +'<div class="gsbar"><input id="gsInput" value="'+esc(gsQuery)+'" placeholder="장소 이름 검색 또는 구글 지도 링크 붙여넣기"><button type="button" class="btn pri" data-gsrun="1"'+(gsLoading?' disabled':'')+'>'+(gsLoading?'검색 중…':'검색')+'</button></div>'
   +(gsErr?'<div class="msg err" style="margin:0 0 6px">'+esc(gsErr)+'</div>':'')
   +(gsList.length?gsList.map(function(p,pi){
    return '<div class="gsres" data-gspick="'+pi+'"><div class="gi"><b>📍 '+esc(p.name)+'</b><small>'+esc(p.address)+'</small></div><span class="btn sm">선택</span></div>';
@@ -450,10 +450,10 @@ $("dayEditor").addEventListener("click",function(e){
   var tt=($("gsTitle").value||"").trim()||gsPicked.name;
   var desc=($("gsDesc").value||"").trim();
   var tags=($("gsTag").value||"").split(",").map(function(x){return x.trim()}).filter(Boolean);
-  var key=Object.keys(schedData.PL).find(function(k){return schedData.PL[k][1]===gsPicked.id});
+  var key=gsPicked.id?Object.keys(schedData.PL).find(function(k){return schedData.PL[k][1]===gsPicked.id}):null;
   if(!key){
    key="p_"+Date.now().toString(36);
-   schedData.PL[key]=[gsPicked.name+" Fukuoka",gsPicked.id,tt];
+   schedData.PL[key]=[gsPicked.name+" 후쿠오카",gsPicked.id||"",tt];
   }
   var item=tags.length?[tm,tt,desc,tags]:[tm,tt,desc];
   var ni=schedData.DAYS[curDay].items.push(item)-1;
