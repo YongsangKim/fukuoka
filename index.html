@@ -58,7 +58,7 @@ section.tab.on{display:block}
 .days button[aria-selected="true"]{border-color:var(--acc);background:var(--accbg)}
 .days button.today small::after{content:" · 오늘"}
 .item.now{outline:2px solid var(--acc);outline-offset:-2px}
-.nowtag{display:inline-block;background:var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px}
+.tag.nowtag{background:var(--acc);color:#fff}
 .dayhead{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .dayhead h2{margin:0;font-size:18px}
 .dayhead p{margin:2px 0 0;color:var(--sub);font-size:13px}
@@ -693,7 +693,7 @@ function markNow(){
  for(var j=0;j<its.length;j++){var q=/^(\d+):(\d+)$/.exec(its[j][0]);if(q&&(+q[1])*60+(+q[2])<=m)cur=j}
  if(cur<0)return;
  var els=box.querySelectorAll(".item");if(!els[cur])return;
- els[cur].classList.add("now");var t=els[cur].querySelector(".tags");if(t)t.insertAdjacentHTML("beforeend","<span class=\"nowtag\">지금</span>");
+ els[cur].classList.add("now");var t=els[cur].querySelector(".tags");if(t)t.insertAdjacentHTML("beforeend","<span class=\"tag nowtag\">지금</span>");
 }
 function prepDone(i){var k="p"+i;return (k in checks)?checks[k]:DEFPREP[i].d}
 function renderPrep(){
