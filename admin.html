@@ -306,7 +306,7 @@ function renderDayEditor(){
    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13.5px">📍 '+esc(gsPicked.name)+'</b><button type="button" class="btn sm" data-gsclr="1">취소</button></div>'
    +'<div class="row2"><label class="f">시간<input id="gsTime" value="12:00" placeholder="21:30"></label><label class="f">태그 (선택)<input id="gsTag" placeholder="예: 예약 완료"></label></div>'
    +'<label class="f">일정 제목 (수정 가능)<input id="gsTitle" value="'+esc(gsPicked.name)+'"></label>'
-   +'<label class="f">설명 (주소 자동 입력 · 수정 가능)<textarea id="gsDesc">'+esc(gsPicked.address)+'</textarea></label>'
+   +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>설명 (수정 가능)</span><button type="button" class="btn sm" data-aitip="gs" style="padding:2px 8px;font-size:11.5px">✨ AI 팁 자동 작성</button></span><textarea id="gsDesc">'+esc(gsPicked.address)+'</textarea></label>'
    +'<button type="button" class="btn pri" data-gsadd="1">+ '+d.n+'일차 일정 + 핀 한 번에 추가</button></div>':'')
   +'</div>';
 
@@ -348,7 +348,7 @@ function renderDayEditor(){
     +'<option value="driving"'+(mv&&mv.m==="driving"?' selected':'')+'>🚕 택시·차량</option>'
     +'</select></label><label class="f">이동 소요 시간<input data-mvt="1" value="'+esc(mv&&mv.t||"")+'" placeholder="예: 10분, 15~20분"></label></div>'
     +'<label class="f">제목<input data-if="1" value="'+esc(it[1]||"")+'"></label>'
-    +'<label class="f">설명<textarea data-if="2">'+esc(it[2]||"")+'</textarea></label>'
+    +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>설명</span><button type="button" class="btn sm" data-aitip="'+j+'" style="padding:2px 8px;font-size:11.5px">✨ AI 팁 자동 작성</button></span><textarea data-if="2">'+esc(it[2]||"")+'</textarea></label>'
     +'<label class="f">태그 (쉼표로 구분, 예: 예약 완료, 현금만)<input data-tags="1" value="'+esc(tags)+'"></label>'
     +'<div class="row2"><label class="f">고정 후기 링크 이름<input data-lkn="1" value="'+esc(lkName)+'"></label>'
     +'<label class="f">고정 후기 링크 URL<input data-lku="1" value="'+esc(lkUrl)+'" placeholder="https://..."></label></div>'
@@ -481,8 +481,37 @@ $("dayEditor").addEventListener("keydown",function(e){
  if(e.target&&e.target.id==="gsInput"&&e.key==="Enter"){e.preventDefault();runGoogleSearch()}
 });
 
+function runAiTip(btn,target){
+ var title="",address="",ta=null,itemIdx=-1;
+ if(target==="gs"){
+  title=($("gsTitle")&&$("gsTitle").value||"").trim();
+  address=gsPicked&&gsPicked.address||"";
+  ta=$("gsDesc");
+ }else{
+  itemIdx=+target;
+  var box=document.querySelector('[data-ej="'+itemIdx+'"]');
+  if(!box)return;
+  title=(box.querySelector('[data-if="1"]').value||"").trim();
+  ta=box.querySelector('[data-if="2"]');
+ }
+ if(!title){alert("장소 이름을 먼저 입력해 주세요");return}
+ var orig=btn.textContent;btn.disabled=true;btn.textContent="✨ 작성 중…";
+ ensureToken().then(function(){
+  return authFetch(SB_URL+"/functions/v1/ai-tip",{method:"POST",body:JSON.stringify({title:title,address:address})});
+ }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"AI 작성 실패 ("+r.status+")");return d})})
+  .then(function(d){
+   if(d.tip&&ta){
+    ta.value=d.tip;
+    if(itemIdx>=0){schedData.DAYS[curDay].items[itemIdx][2]=d.tip;markDirty()}
+   }
+  })
+  .catch(function(err){alert(err.message||"AI 작성 실패")})
+  .then(function(){btn.disabled=false;btn.textContent=orig});
+}
+
 $("dayEditor").addEventListener("click",function(e){
  var t=e.target;
+ var ai=t.closest("[data-aitip]");if(ai){runAiTip(ai,ai.dataset.aitip);return}
  if(t.closest("[data-gsrun]")){runGoogleSearch();return}
  var gp=t.closest("[data-gspick]");
  if(gp){gsPicked=gsList[+gp.dataset.gspick]||null;renderDayEditor();return}
