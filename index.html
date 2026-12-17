@@ -190,7 +190,7 @@ section.tab.on{display:block}
 .imap{height:310px;width:100%;background:#e9e6de}
 .numpin{width:28px;height:28px;border-radius:50%;background:#fff;color:#1f2329;border:2.5px solid #1f2329;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.28)}
 .numpin.start{border-color:#c8572a;color:#c8572a}
-.imaplbl{background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.12);border-radius:6px;padding:1px 5px;font-size:11px;font-weight:700;color:#1f2329;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.imaplbl{background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.14);border-radius:6px;padding:0 4px;font-size:10.5px;font-weight:700;color:#1f2329;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pin{text-decoration:none;font-size:14px}
 .alt{margin-top:8px;font-size:13px}
 .alt summary{cursor:pointer;font-weight:700}
@@ -811,7 +811,7 @@ function initDayMap(){
   if(imapInst){try{imapInst.remove()}catch(e){}imapInst=null}
   el.innerHTML="";
   imapInst=L.map(el,{zoomControl:true,attributionControl:false});
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19}).addTo(imapInst);
+  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18}).addTo(imapInst);
   var latlngs=stops.map(function(s){return [s.lat,s.lng]});
   L.polyline(latlngs,{color:"#1f2329",weight:3.5,dashArray:"6,7",opacity:0.85}).addTo(imapInst);
   var grouped={};
