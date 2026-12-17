@@ -339,6 +339,11 @@ var PL={
   "ChIJcYBEz2SRQTURqWBCuxqnBKg",
   "파티세리 살뤼"
  ],
+ "uptou": [
+  "Up to U Coffee Kego Fukuoka",
+  "",
+  "Up to U Coffee"
+ ],
  "gaogao": [
   "Gaogao Ohori",
   "ChIJoSm2hfKTQTURHuL_8Oxc_rw",
@@ -373,6 +378,11 @@ var PL={
   "maison cake Solaria Stage",
   "ChIJ30X5966RQTURV_Y9cF4PCiY",
   "메종 케이크"
+ ],
+ "nooice": [
+  "NOOICE tenjin Fukuoka",
+  "",
+  "NOOICE tenjin"
  ],
  "sensho": [
   "Yakitori Sensho Tenjin",
@@ -449,6 +459,11 @@ var PL={
   "ChIJM7ESsI-RQTURBvDZtmcUCUg",
   "우오키치"
  ],
+ "flatnote": [
+  "FLAT NOTE COFFEE Imaizumi Fukuoka",
+  "",
+  "FLAT NOTE COFFEE"
+ ],
  "hakataya": [
   "Hakataya Kego",
   "ChIJrZ8TGQCTQTURUfbNXNKjLZQ",
@@ -468,6 +483,11 @@ var PL={
   "Oohori Park Shop",
   "ChIJVZUKaTOSQTURibohaNB342Q",
   "파크 숍"
+ ],
+ "suzukake": [
+  "Suzukake Iwataya Fukuoka",
+  "",
+  "스즈카케 (이와타야 B2F)"
  ],
  "tenjinst": [
   "Tenjin Station",
@@ -548,7 +568,7 @@ var PL={
 var ROUTES=[{"m":"driving","s":["air","hakata","udon","rec","yamato","hotel","sensho"]},{"m":"driving","s":["hotel","bluebottle","takami","daimyowalk","donki","abcmart","manu","hotel","teppan10","p_mxq00e57"]},{"m":"walking","s":["hotel","hoshino","imoya","ringo","rokumei","parco","reganet","hotel","marutama"]},{"m":"walking","s":["hotel","daimaru","sunfukaya","katsushin","tenjinst","air"]}];
 var PINS=[{"0":"air","1":"hakata","2":"udon","3":"rec","4":"yamato","6":"hotel","7":"sensho"},{"1":"shinten","2":"bluebottle","3":"takami","4":"daimyowalk","5":"donki","6":"abcmart","7":"manu","9":"teppan10","11":"p_mxq00e57"},{"0":"hotel","1":"hoshino","2":"imoya","3":"ringo","4":"rokumei","5":"parco","6":"hyotan","7":"reganet","8":"hotel","9":"marutama"},{"0":"hotel","1":"daimaru","2":"sunfukaya","3":"katsushin","5":"tenjinst","6":"air"}];
 var SUBMAP=[{"1":["버스"],"4":["택배"],"5":["지하철"],"6":["호텔"]},{"1":["산책"],"2":["산책"],"4":["산책","비"]},{"8":["호텔"]},{"0":["호텔"],"5":["귀국","지하철"],"6":["귀국"]}];
-var ALT=[{"3":{"i":[["카페 오스피타레","ospitale","마이잉 하카타 안, 하카타역에서 약 76m · 10:00~22:00 연중무휴 · 32석, 전 좌석 금연 · 카드·전자머니·QR 가능"],["후지칸 하카타역점","","마이잉 요코초 안, 하카타역에서 약 44m · 07:00~22:00 연중무휴 · 48석, 전 좌석 금연 · 1960년 창업 노포 찻집 · QR 가능, 카드는 미확인"]],"l":"☕ 붐비면 (2곳)"}},{},{"4":{"i":[["아페티토 카페 메트로","apetito","1번가 330호 · 07:30~21:00 · 약 70석 · 카드·교통카드·QR 가능"],["춘수이탕 텐진 지하상가점","chunsui","서6번가 · 10:00~22:00 · 약 34석 · 대만 밀크티·면 요리 · 카드·교통카드·QR 가능"],["산마르크 카페 텐진 지하상가점","sanmarc","서11번가 · 07:00~22:00 · 38석, 전 좌석 금연(공식) · 카드·전자결제·QR 가능"]],"l":"☕ 만석이면 (3곳)"}},{"2":{"i":[["우에시마 커피점 신텐초점","ueshima","텐진 2-8-221 (바로 옆 블록) · 08:00~20:00 · 76석 전 좌석 금연 · 토스트 모닝 세트"]],"l":"☕ 만석이면 (바로 옆)"},"4":{"i":[["카페 오토 피우 (솔라리아플라자 2층)","otto","평일 11:00~21:00 · 예약 가능 · 실내 이동"],["커피점 노다 (솔라리아플라자 3층)","noda","11:00~20:00 · 조용한 사이폰 커피 · 카드 가능·교통카드 불가"]],"l":"☕ 근처 실내 카페 후보 (2곳)"}}];
+var ALT=[{"3":{"i":[["카페 오스피타레","ospitale","마이잉 하카타 안, 하카타역에서 약 76m · 10:00~22:00 연중무휴 · 32석, 전 좌석 금연 · 카드·전자머니·QR 가능"],["후지칸 하카타역점","","마이잉 요코초 안, 하카타역에서 약 44m · 07:00~22:00 연중무휴 · 48석, 전 좌석 금연 · 1960년 창업 노포 찻집 · QR 가능, 카드는 미확인"]],"l":"☕ 붐비면 (2곳)"}},{},{"4":{"i":[["아페티토 카페 메트로","apetito","1번가 330호 · 07:30~21:00 · 약 70석 · 카드·교통카드·QR 가능"],["춘수이탕 텐진 지하상가점","chunsui","서6번가 · 10:00~22:00 · 약 34석 · 대만 밀크티·면 요리 · 카드·교통카드·QR 가능"],["산마르크 카페 텐진 지하상가점","sanmarc","서11번가 · 07:00~22:00 · 38석, 전 좌석 금연(공식) · 카드·전자결제·QR 가능"]],"l":"☕ 만석이면 (3곳)"}},{"2":{"i":[["우에시마 커피점 신텐초점","ueshima","텐진 2-8-221 (바로 옆 블록) · 08:00~20:00 · 76석 전 좌석 금연 · 토스트 모닝 세트"]],"l":"☕ 만석이면 (바로 옆)"},"4":{"i":[["다이마루 본관 B2F (FRUITS PLANET · 죠스이안)","daimaru","카고패스(B1F) 바로 아래층 · 생과일 모찌 & 제철 딸기 다이후쿠 (이동 0분)"],["스즈카케 (이와타야 본관 B2F)","suzukake","솔라리아에서 도보 2~3분 · 후쿠오카 1티어 겨울 한정 아마오우 딸기 모찌 (오후 품절 주의)"],["NOOICE tenjin (노이스 텐진)","nooice","이마이즈미 1초메 (도보 3~5분) · 멜버른 스타일 커피 & 4종 치즈 수제 푸딩·팬케이크"],["FLAT NOTE COFFEE (플랫노트 커피)","flatnote","이마이즈미 골목 2층 (도보 5분) · 2026년 1월 오픈 신상 숨은 카페 · 수제 디저트"],["Up to U Coffee (업 투 유 커피)","uptou","케고 1초메 (도보 약 5분) · 앤티크 분위기 · 바스크 치즈케이크 & 말차 바스크 치즈케이크"]],"l":"🍓 과일모찌 & ☕ 근처 카페 후보 (5곳)"}}];
 var FOODK={"rec":1,"udon":1,"akari":1,"gaogao":1,"gather":1,"hyotan":1,"kurumi":1,"locals":1,"maison":1,"sensho":1,"takami":1,"hoshino":1,"reganet":1,"rokumei":1,"ueshima":1,"uokichi":1,"hakataya":1,"marutama":1,"teppan10":1,"katsushin":1,"sunfukaya":1,"p_mxq00e57":1,"p_mxqsi3ex":1,"p_mxqt6fp2":1,"quilfaitbon":1};
 var MOVES=[{"1":{"m":"transit","t":"18분"},"4":{"m":"walking","t":"5분"},"5":{"m":"driving","t":"10~15분"}},{"3":{"m":"walking","t":"9분"},"5":{"m":"walking","t":"8분"},"10":{"m":"walking","t":"4~5분"},"11":{"m":"walking","t":"5~6분"}},{"1":{"m":"walking","t":"11분"},"2":{"m":"walking","t":"5분"},"4":{"m":"walking","t":"10분"},"5":{"m":"walking","t":"2분"},"6":{"m":"walking","t":"2분"},"8":{"m":"walking","t":"10분"},"9":{"m":"walking","t":"3분"}},{"1":{"m":"driving","t":"7분"},"2":{"m":"walking","t":"5분"},"3":{"m":"walking","t":""},"5":{"m":"walking","t":""},"6":{"m":"transit","t":"21~26분"}}];
 var COORDS={"air":[33.597618,130.444122],"rec":[33.58884,130.419357],"manu":[33.586426,130.39711],"udon":[33.59063,130.418579],"akari":[33.589344,130.398727],"donki":[33.587486,130.396988],"hotel":[33.593861,130.394989],"imoya":[33.587925,130.400894],"parco":[33.59042,130.398895],"ringo":[33.590149,130.398483],"hakata":[33.589912,130.420395],"hyotan":[33.59042,130.398895],"maison":[33.59042,130.398895],"sensho":[33.592785,130.396957],"takami":[33.584358,130.395294],"yamato":[33.592258,130.41893],"abcmart":[33.588497,130.395981],"daimaru":[33.588455,130.401932],"hoshino":[33.589344,130.398727],"reganet":[33.59042,130.398895],"rokumei":[33.591782,130.398407],"ueshima":[33.590611,130.396896],"marutama":[33.59235,130.394211],"tenjinst":[33.59042,130.398895],"teppan10":[33.589909,130.39473],"katsushin":[33.59042,130.398895],"sunfukaya":[33.590611,130.396896],"tenjinbus":[33.58891,130.39902],"bluebottle":[33.587593,130.399002],"daimyowalk":[33.588497,130.395981],"p_mxq00e57":[33.58889,130.396271]};
