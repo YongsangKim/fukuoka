@@ -797,6 +797,13 @@ function fmtDist(m){
  if(!m||m<=0)return "";
  return m>=1000?(m/1000).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"km":m+"m";
 }
+function parseDistM(s){
+ if(!s)return 0;
+ var m=String(s).match(/(\d+(?:\.\d+)?)\s*(km|m)?/i);
+ if(!m)return 0;
+ var v=parseFloat(m[1]);
+ return (m[2]&&m[2].toLowerCase()==="km")?Math.round(v*1000):Math.round(v);
+}
 function moveSummaryHtml(dIdx,mvs){
  if(!mvs)return "";
  var sum={walking:[0,0],transit:[0,0],driving:[0,0]},walkM=0,lastP="",items=(DAYS[dIdx]&&DAYS[dIdx].items)||[],pins=(PINS[dIdx])||{};
@@ -805,7 +812,11 @@ function moveSummaryHtml(dIdx,mvs){
   var mv=mvs[j]||mvs[String(j)];
   if(mv&&sum[mv.m]){
    var est=(mv.m==="walking"&&lastP&&curP&&lastP!==curP)?walkEst(lastP,curP):null;
-   if(est)walkM+=est.m;
+   if(mv.m==="walking"){
+    var dm=parseDistM(mv.d);
+    if(dm>0)walkM+=dm;
+    else if(est)walkM+=est.m;
+   }
    var nums=String(mv.t||"").match(/\d+/g);
    if(nums&&nums.length){sum[mv.m][0]+=+nums[0];sum[mv.m][1]+=+nums[nums.length-1]}
    else if(est){sum[mv.m][0]+=est.min;sum[mv.m][1]+=est.min}
@@ -909,7 +920,7 @@ function renderDay(){
    var lu=(lastPin&&curPin&&lastPin!==curPin)?legUrl(lastPin,curPin,mv.m):"";
    var est=(mv.m==="walking"&&lastPin&&curPin&&lastPin!==curPin)?walkEst(lastPin,curPin):null;
    var timeTxt=mv.t?(' 약 '+esc(mv.t)):(est?(' 약 '+est.min+'분'):'');
-   var distTxt=(mv.m==="walking"&&est)?(' ('+fmtDist(est.m)+')'):'';
+   var distTxt=mv.d?(' ('+esc(mv.d)+')'):((mv.m==="walking"&&est)?(' ('+fmtDist(est.m)+')'):'');
    h+='<div class="leg"><span>'+MV_META[mv.m][0]+' <b>'+MV_META[mv.m][1]+timeTxt+'</b>'+distTxt+'</span>'+(lu?'<a href="'+lu+'" target="_blank" rel="noopener">길찾기 ↗</a>':'')+'</div>';
   }
   if(curPin)lastPin=curPin;

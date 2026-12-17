@@ -316,7 +316,7 @@ function renderDayEditor(){
   var pk=pins[String(j)]||"",sk=subs[String(j)]||[],al=alts[String(j)]||null,mv=mvs[String(j)]||null;
   var mvIcons={walking:"🚶 도보",transit:"🚇 대중교통",driving:"🚕 택시"};
   var meta=[];
-  if(mv&&mvIcons[mv.m])meta.push(mvIcons[mv.m]+(mv.t?" "+mv.t:""));
+  if(mv&&mvIcons[mv.m])meta.push(mvIcons[mv.m]+(mv.t?" "+mv.t:"")+(mv.d?" ("+mv.d+")":""));
   if(pk&&schedData.PL[pk])meta.push("📍 "+schedData.PL[pk][2]);
   if(it[3]&&it[3].length)meta.push("🏷️ "+it[3].join(", "));
   if(al)meta.push("🔄 대안 "+(al.i?al.i.length:0)+"곳");
@@ -341,12 +341,14 @@ function renderDayEditor(){
      +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it[1]||"")+'" placeholder="예: 이치란 텐진 니시도리점"></label>'
      +'<label class="f">구글 지도 공유 링크 (선택 · 비워도 이름 검색으로 열려요)<input class="qp-link" placeholder="https://maps.app.goo.gl/... (비워도 됨)"></label>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-qpsave="'+j+'">핀 만들고 연결</button><button type="button" class="btn sm" data-qpcancel="1">취소</button></div></div>':'')
-    +'<div class="row2"><label class="f">직전 장소에서 이동<select data-mvm="1">'
+    +'<label class="f">직전 장소에서 이동<select data-mvm="1">'
     +'<option value=""'+(!mv?' selected':'')+'>(표시 안 함)</option>'
     +'<option value="walking"'+(mv&&mv.m==="walking"?' selected':'')+'>🚶 도보</option>'
     +'<option value="transit"'+(mv&&mv.m==="transit"?' selected':'')+'>🚇 대중교통 (지하철·버스)</option>'
     +'<option value="driving"'+(mv&&mv.m==="driving"?' selected':'')+'>🚕 택시·차량</option>'
-    +'</select></label><label class="f">이동 소요 시간<input data-mvt="1" value="'+esc(mv&&mv.t||"")+'" placeholder="예: 10분, 15~20분"></label></div>'
+    +'</select></label>'
+    +'<div class="row2"><label class="f">이동 소요 시간<input data-mvt="1" value="'+esc(mv&&mv.t||"")+'" placeholder="예: 10분 (비우면 자동)"></label>'
+    +'<label class="f">이동 거리 (선택)<input data-mvd="1" value="'+esc(mv&&mv.d||"")+'" placeholder="예: 350m, 1.2km (비우면 자동)"></label></div>'
     +'<label class="f">제목<input data-if="1" value="'+esc(it[1]||"")+'"></label>'
     +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>설명</span><button type="button" class="btn sm" data-aitip="'+j+'" style="padding:2px 8px;font-size:11.5px">✨ AI 팁 자동 작성</button></span><textarea data-if="2">'+esc(it[2]||"")+'</textarea></label>'
     +'<label class="f">태그 (쉼표로 구분, 예: 예약 완료, 현금만)<input data-tags="1" value="'+esc(tags)+'"></label>'
@@ -591,7 +593,15 @@ $("dayEditor").addEventListener("input",function(e){
    if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
    var curMv=schedData.MOVES[curDay][String(j)];
    var v=t.value.trim();
-   if(curMv){curMv.t=v;markDirty()}else if(v){schedData.MOVES[curDay][String(j)]={m:"walking",t:v};markDirty()}
+   if(curMv){curMv.t=v;markDirty()}else if(v){schedData.MOVES[curDay][String(j)]={m:"walking",t:v,d:""};markDirty()}
+   return;
+  }
+  if(t.dataset.mvd!==undefined){
+   if(!schedData.MOVES)schedData.MOVES=schedData.DAYS.map(function(){return {}});
+   if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
+   var curMd=schedData.MOVES[curDay][String(j)];
+   var vd=t.value.trim();
+   if(curMd){curMd.d=vd;markDirty()}else if(vd){schedData.MOVES[curDay][String(j)]={m:"walking",t:"",d:vd};markDirty()}
    return;
   }
   if(t.dataset.if!==undefined){it[+t.dataset.if]=t.value;markDirty();return}
@@ -627,7 +637,8 @@ $("dayEditor").addEventListener("change",function(e){
   if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
   if(t.value){
    var prevT=(schedData.MOVES[curDay][String(j)]&&schedData.MOVES[curDay][String(j)].t)||box.querySelector("[data-mvt]").value.trim();
-   schedData.MOVES[curDay][String(j)]={m:t.value,t:prevT};
+   var prevD=(schedData.MOVES[curDay][String(j)]&&schedData.MOVES[curDay][String(j)].d)||box.querySelector("[data-mvd]").value.trim();
+   schedData.MOVES[curDay][String(j)]={m:t.value,t:prevT,d:prevD};
   }else{delete schedData.MOVES[curDay][String(j)]}
   markDirty();renderDayEditor();return;
  }
