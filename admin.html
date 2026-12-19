@@ -109,6 +109,7 @@ label.f textarea{resize:vertical;min-height:68px}
         <div class="row2"><label class="f">시작일<input type="date" id="ntStart"></label><label class="f">종료일<input type="date" id="ntEnd"></label></div>
         <div class="row2"><label class="f">멤버 1 이름<input id="ntM1"></label><label class="f">멤버 2 이름<input id="ntM2"></label></div>
         <label class="f">도시 이름 (후기·장소 검색에 붙어요, 비워도 돼요)<input id="ntCity"></label>
+        <div class="row2"><label class="f">배지 도시 이름 (영문, 예: OSAKA)<input id="ntBadge"></label><label class="f">인원<select id="ntPeople"><option value="">미정</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
         <label class="f">만드는 방식<select id="ntMode"></select></label>
         <div style="display:flex;gap:6px"><button type="button" class="btn pri" id="ntCreate">만들기</button><button type="button" class="btn" id="ntCancel">취소</button></div>
         <div class="msg" id="ntMsg"></div>
@@ -199,7 +200,7 @@ function openTrip(id){
  tripRow=trips.filter(function(t){return t.id===id})[0];if(!tripRow)return;
  meta={title:tripRow.title||"",start_date:tripRow.start_date||"",end_date:tripRow.end_date||"",members:(tripRow.members||[]).slice(0,2)};
  while(meta.members.length<2)meta.members.push("");
- headerData=clone(tripRow.header||{});
+ headerData=TC.migrateHeader(clone(tripRow.header||{}));lastDates={s:meta.start_date,e:meta.end_date};
  schedData=normalizeSchedule(clone(tripRow.schedule||{}));
  while(schedData.ROUTES.length<schedData.DAYS.length)schedData.ROUTES.push({m:"walking",s:[]});
  infoData=Object.assign({html:"",maps:""},clone(tripRow.info||{}));
@@ -228,7 +229,7 @@ function createTrip(){
   }
   info=clone(src.info||{html:"",maps:""});
  }else{sched=TC.emptySchedule(start,n);info={html:"",maps:""}}
- var header={badge:"",title:title,who:TC.fmtRange(start,end),hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city};
+ var header={badge_city:$("ntBadge").value.trim(),people:+$("ntPeople").value||0,title:title,hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city};
  var by=(TC.getSess()||{}).email||"admin";
  $("ntCreate").disabled=true;msg.textContent="만드는 중…";
  api("fk_trips",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:id,title:title,start_date:start,end_date:end,members:mem,header:header,schedule:sched,info:info,updated_by:by})})
@@ -343,7 +344,7 @@ function renderDayEditor(){
  if(!d){$("dayEditor").innerHTML='<div class="note">일정이 없어요. 위의 ＋ 추가로 일차를 만들어 주세요.</div>';return}
  var rt=schedData.ROUTES[curDay]||{m:"walking",s:[]},foodk=schedData.FOODK||{};
  var h='<div class="card"><h2>'+d.n+'일차 기본 정보</h2>'
-  +'<div class="row2"><label class="f">날짜<input data-df="date" value="'+esc(d.date)+'"></label><label class="f">날씨 요약<input data-df="wx" value="'+esc(d.wx)+'"></label></div>'
+  +'<div class="row2"><label class="f">날짜 (시작일에서 자동)<input value="'+esc(meta.start_date?TC.dayLabel(meta.start_date,curDay):d.date)+'" readonly></label><label class="f">날씨 요약<input data-df="wx" value="'+esc(d.wx)+'"></label></div>'
   +'<label class="f">제목<input data-df="title" value="'+esc(d.title)+'"></label>'
   +'<label class="f">부제<input data-df="sub" value="'+esc(d.sub)+'"></label>'
   +'<label class="f">참고 (tip)<textarea data-df="tip">'+esc(d.tip||"")+'</textarea></label></div>';
@@ -451,12 +452,13 @@ function renderHeadEditor(){
  $("headEditor").innerHTML='<h2>여행 기본 정보</h2>'
   +'<label class="f">여행 제목<input data-mf="title" value="'+esc(meta.title)+'"></label>'
   +'<div class="row2"><label class="f">시작일<input type="date" data-mf="start_date" value="'+esc(meta.start_date)+'"></label><label class="f">종료일<input type="date" data-mf="end_date" value="'+esc(meta.end_date)+'"></label></div>'
-  +((span>0&&span!==nd)?'<div class="note">여행 기간은 '+span+'일인데 일정은 '+nd+'일차예요. 일정 탭에서 일차를 더하거나 빼 주세요.</div>':'')
+  +((span>0&&span!==nd)?'<div class="note">여행 기간은 '+span+'일인데 일정은 '+nd+'일차예요. 날짜를 다시 골라 주세요.</div>':'')
   +'<div class="row2"><label class="f">멤버 1 이름 (준비물 왼쪽 칸)<input data-mm="0" value="'+esc(meta.members[0])+'"></label><label class="f">멤버 2 이름 (준비물 오른쪽 칸)<input data-mm="1" value="'+esc(meta.members[1])+'"></label></div>'
   +'<div class="row2"><label class="f">도시 이름 (후기 검색·장소 검색에 붙어요)<input data-hf="city" value="'+esc(hd.city||"")+'"></label><label class="f">시간대 (비우면 Asia/Tokyo)<input data-hf="tz" value="'+esc(hd.tz||"")+'" placeholder="Asia/Tokyo"></label></div>'
   +'<h2 style="margin-top:16px">상단 헤더 정보 (숙소 · 항공편)</h2>'
-  +'<div class="row2"><label class="f">배지<input data-hf="badge" value="'+esc(hd.badge||"")+'"></label><label class="f">페이지 제목<input data-hf="title" value="'+esc(hd.title||"")+'"></label></div>'
-  +'<label class="f">날짜 · 인원<input data-hf="who" value="'+esc(hd.who||"")+'"></label>'
+  +'<div class="row2"><label class="f">배지 도시 이름 (영문, 박·일은 날짜로 자동)<input data-hf="badge_city" value="'+esc(hd.badge_city||"")+'" placeholder="FUKUOKA"></label><label class="f">페이지 제목<input data-hf="title" value="'+esc(hd.title||"")+'"></label></div>'
+  +'<label class="f">인원<select data-hf="people"><option value="">미정</option>'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<option'+(+hd.people===n?' selected':'')+'>'+n+'</option>'}).join("")+'</select></label>'
+  +'<div class="note" id="hdPrev">헤더 미리보기: '+esc(TC.headerView(hd,meta).badge||"(배지 없음)")+' / '+esc(TC.headerView(hd,meta).who||"(날짜 없음)")+'</div>'
   +'<div class="row2"><label class="f">숙소<input data-hf="hotel" value="'+esc(hd.hotel||"")+'"></label><label class="f">체크인 / 아웃<input data-hf="checkin" value="'+esc(hd.checkin||"")+'"></label></div>'
   +'<label class="f">출국 항공편<input data-hf="out_flight" value="'+esc(hd.out_flight||"")+'"></label>'
   +'<label class="f">출국 메모 (탑승구 · 정시 여부 등)<input data-hf="out_note" value="'+esc(hd.out_note||"")+'"></label>'
@@ -498,8 +500,8 @@ function renderInfoEditor(){
 function renderAll(){renderDayEditor();renderHeadEditor();renderPlaceEditor();renderInfoEditor()}
 
 $("dayTabs").addEventListener("click",function(e){
- if(e.target.closest("[data-adddays]")){var n=schedData.DAYS.length;schedData.DAYS.push(TC.emptyDay(n,meta.start_date));schedData.ROUTES.push({m:"walking",s:[]});curDay=n;openIdx=-1;markDirty();renderDayEditor();return}
- if(e.target.closest("[data-deldays]")){var L=schedData.DAYS.length;if(!L)return;if(schedData.DAYS[L-1].items.length&&!confirm("마지막 일차의 일정 "+schedData.DAYS[L-1].items.length+"개도 같이 지워져요. 삭제할까요?"))return;schedData.DAYS.pop();schedData.ROUTES.length=schedData.DAYS.length;if(curDay>=schedData.DAYS.length)curDay=Math.max(0,schedData.DAYS.length-1);openIdx=-1;markDirty();renderDayEditor();return}
+ if(e.target.closest("[data-adddays]")){var n=schedData.DAYS.length;schedData.DAYS.push(TC.emptyDay(n,meta.start_date));schedData.ROUTES.push({m:"walking",s:[]});curDay=n;openIdx=-1;fitEndToDays();markDirty();renderAll();return}
+ if(e.target.closest("[data-deldays]")){var L=schedData.DAYS.length;if(!L)return;if(schedData.DAYS[L-1].items.length&&!confirm("마지막 일차의 일정 "+schedData.DAYS[L-1].items.length+"개도 같이 지워져요. 삭제할까요?"))return;schedData.DAYS.pop();schedData.ROUTES.length=schedData.DAYS.length;if(curDay>=schedData.DAYS.length)curDay=Math.max(0,schedData.DAYS.length-1);openIdx=-1;fitEndToDays();markDirty();renderAll();return}
  var b=e.target.closest("button[data-d]");if(!b)return;
  curDay=+b.dataset.d;openIdx=-1;renderDayEditor();
 });
@@ -723,9 +725,27 @@ $("headEditor").addEventListener("input",function(e){
  if(t.dataset.mf){meta[t.dataset.mf]=t.value;markDirty();return}
  if(t.dataset.mm!==undefined){meta.members[+t.dataset.mm]=t.value;markDirty();return}
  var k=t.dataset.hf;if(!k)return;
- headerData[k]=t.value;markDirty();
+ headerData[k]=k==="people"?(+t.value||0):t.value;markDirty();
+ if(k==="people"||k==="badge_city")renderHeadPreview();
 });
-$("headEditor").addEventListener("change",function(e){if(e.target.dataset.mf==="start_date"||e.target.dataset.mf==="end_date")renderHeadEditor()});
+$("headEditor").addEventListener("change",function(e){var f=e.target.dataset.mf;if(f==="start_date"||f==="end_date")syncDays(f)});
+var lastDates={s:"",e:""};
+function renderHeadPreview(){var n=$("hdPrev");var hv=TC.headerView(headerData,meta);if(n)n.textContent="헤더 미리보기: "+(hv.badge||"(배지 없음)")+" / "+(hv.who||"(날짜 없음)")}
+function relabelDays(){var s=meta.start_date;schedData.DAYS.forEach(function(d,i){d.n=i+1;if(s)d.date=TC.dayLabel(s,i)})}
+function syncDays(f){
+ if(f==="start_date"&&lastDates.s&&lastDates.e&&meta.start_date){meta.end_date=TC.addDays(lastDates.e,TC.dayDiff(lastDates.s,meta.start_date))}
+ var n=TC.dayDiff(meta.start_date,meta.end_date)+1,D=schedData.DAYS,nd=D.length;
+ if(!(n>=1&&n<=60)){renderHeadEditor();return}
+ if(n<nd){
+  var cnt=0;for(var i=n;i<nd;i++)cnt+=D[i].items.length;
+  if(cnt&&!confirm((n+1)+"~"+nd+"일차의 일정 "+cnt+"개도 지워져요. 기간을 줄일까요?")){meta.start_date=lastDates.s;meta.end_date=lastDates.e;renderHeadEditor();return}
+  D.length=n;schedData.ROUTES.length=n;
+ }
+ while(D.length<n){D.push(TC.emptyDay(D.length,meta.start_date));schedData.ROUTES.push({m:"walking",s:[]})}
+ relabelDays();lastDates={s:meta.start_date,e:meta.end_date};
+ if(curDay>=D.length)curDay=D.length-1;openIdx=-1;markDirty();renderAll();
+}
+function fitEndToDays(){if(meta.start_date&&schedData.DAYS.length){meta.end_date=TC.addDays(meta.start_date,schedData.DAYS.length-1);lastDates={s:meta.start_date,e:meta.end_date}}relabelDays()}
 $("infoEditor").addEventListener("input",function(e){var k=e.target.dataset.inf;if(!k)return;infoData[k]=e.target.value;markDirty()});
 
 $("placeEditor").addEventListener("input",function(e){

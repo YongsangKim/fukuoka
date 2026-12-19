@@ -537,8 +537,8 @@ function fillCats(){
 }
 function applyHeader(){
  var h=(trip&&trip.header)||{};
- var who=typeof h.who==="string"&&h.who?h.who:(trip?TC.fmtRange(trip.start_date,trip.end_date):"");
- var map={"h-badge":h.badge||"","h-title":h.title||(trip&&trip.title)||"여행 보드","h-who":who,"h-hotel":h.hotel||"","h-checkin":h.checkin||"","h-out":h.out_flight||"","h-out-note":h.out_note||"","h-in":h.in_flight||"","h-in-note":h.in_note||""};
+ var hv=TC.headerView(h,trip),who=hv.who;
+ var map={"h-badge":hv.badge,"h-title":h.title||(trip&&trip.title)||"여행 보드","h-who":who,"h-hotel":h.hotel||"","h-checkin":h.checkin||"","h-out":h.out_flight||"","h-out-note":h.out_note||"","h-in":h.in_flight||"","h-in-note":h.in_note||""};
  Object.keys(map).forEach(function(id){var el=$(id);if(el)el.textContent=map[id]});
  $("h-badge").hidden=!map["h-badge"];
  ["h-hotel","h-checkin","h-out","h-in"].forEach(function(id){$(id).parentNode.hidden=!map[id]});
@@ -754,13 +754,14 @@ function cityName(){return (trip&&trip.header&&trip.header.city)||""}
 function nvLink(q){return ' <a class="nv" href="https://search.naver.com/search.naver?ssc=tab.blog.all&query='+encodeURIComponent(q+(cityName()?" "+cityName():""))+'" target="_blank" rel="noopener" aria-label="네이버 블로그 후기 검색">N 후기</a>'}
 function altHtml(it){var a=it.alt;if(!a)return "";return '<details class="alt" data-k="'+it.id+'"'+(altOpen[it.id]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <a class="pin" href="'+pinUrl(x[1])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+nvLink(x[0].replace(/^카페 /,''))+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
 function renderDays(){
- $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'"'+(i===todayIdx()?' class="today"':'')+' aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
+ $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'"'+(i===todayIdx()?' class="today"':'')+' aria-selected="'+(i===curDay)+'"><small>'+esc(dLabel(d))+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpy");if(!b)return;var t=b.getAttribute("data-copy"),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="길게 눌러 복사"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 function openMap(src,alt){src=src||"fukuoka-map.jpg?v=1";alt=alt||"여행 지도";var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="'+src+'" alt="'+alt+'"></div>';
  o.addEventListener("click",function(e){var t=e.target;if(t.closest(".mc")){document.body.removeChild(o)}else if(t.closest(".mz")){var z=o.classList.toggle("zoom");t.textContent=z?"축소":"확대"}});document.body.appendChild(o)}
 document.addEventListener("click",function(e){var t=e.target;if(t.closest&&t.closest("img.mapthumb")){var im=t.closest("img.mapthumb");openMap(im.getAttribute("data-src"),im.getAttribute("data-alt"))}else if(t.closest&&t.closest("button.mapview"))openMap()});
-function dayText(d){return "["+(cityName()?cityName()+" ":"")+d.n+"일차] "+d.date.replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it.t+" "+it.title}).join("\n")}
+function dLabel(d){var i=DAYS.indexOf(d);return trip&&trip.start_date&&i>=0?TC.dayLabel(trip.start_date,i):d.date}
+function dayText(d){return "["+(cityName()?cityName()+" ":"")+d.n+"일차] "+dLabel(d).replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it.t+" "+it.title}).join("\n")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpday");if(!b)return;var t=b.dataset.m==="all"?DAYS.map(dayText).join("\n\n"):dayText(DAYS[curDay]),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="복사 실패"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 var leafletPromise=null,imapInst=null,gpsMarker=null,imapOpen=false;
 function loadLeaflet(){

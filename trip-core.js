@@ -95,6 +95,20 @@ function nowIn(tz){
  new Intl.DateTimeFormat("en-GB",{timeZone:tz||"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
  return{ymd:p.year+"-"+p.month+"-"+p.day,min:(+p.hour)*60+(+p.minute)};
 }
+function nightsDays(a,b){var n=dayDiff(a,b);if(isNaN(n)||n<0)return "";return n===0?"당일":n+"박 "+(n+1)+"일"}
+function dayLabel(start,i){return mdLabel(addDays(start,i))}
+var KNUM={"한":1,"두":2,"세":3,"네":4,"다섯":5,"여섯":6,"일곱":7,"여덟":8,"아홉":9,"열":10};
+function migrateHeader(h){
+ var o={};Object.keys(h||{}).forEach(function(k){o[k]=h[k]});
+ if(o.badge_city===undefined&&typeof o.badge==="string")o.badge_city=o.badge.replace(/\s*(\d+박\s*\d+일|당일)\s*$/,"").trim();
+ if(o.people===undefined&&typeof o.who==="string"){var m=/(\d+)\s*(명|사람)/.exec(o.who)||/(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(명|사람)/.exec(o.who);if(m)o.people=KNUM[m[1]]||+m[1]}
+ delete o.badge;delete o.who;
+ return o;
+}
+function headerView(h,t){
+ var x=migrateHeader(h),s=t&&t.start_date,e=t&&t.end_date,p=+x.people||0;
+ return{badge:[x.badge_city||"",s&&e?nightsDays(s,e):""].filter(Boolean).join(" "),who:(s?fmtRange(s,e):"")+(p?(s?" · ":"")+p+"명":"")};
+}
 function tripDays(t){var n=dayDiff(t.start_date,t.end_date);return isNaN(n)?0:n+1}
 function pickTrip(trips,today){
  if(!trips.length)return null;
@@ -108,6 +122,6 @@ function emptySchedule(start,count){
  return{DAYS:d,PL:{},ROUTES:r,FOODK:{},COORDS:{},v:2};
 }
 return{SB_URL:SB_URL,SB_KEY:SB_KEY,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
- addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule};
+ addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,migrateHeader:migrateHeader,headerView:headerView};
 })();
 if(typeof module!=="undefined")module.exports=TC;
