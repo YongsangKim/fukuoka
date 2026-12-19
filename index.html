@@ -165,6 +165,7 @@ section.tab.on{display:block}
 .addopts select{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font-size:13px;font-family:inherit}
 .addgrid .add{margin-top:0}
 .phgo{display:flex;flex-wrap:wrap;gap:6px}.phgo button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 11px;font-size:13px;font-family:inherit;cursor:pointer}
+.phgen[hidden]{display:none}.phgen{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;font-weight:700;color:var(--sub)}.phgen button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}.phgen button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .phrase{position:relative;background:var(--bg);border-radius:10px;padding:8px 46px 8px 10px;margin:6px 0;font-size:14px;cursor:pointer}
 .phrase:active{opacity:.8}
 .phrase b{display:block;font-size:15px}
@@ -298,6 +299,7 @@ section.tab.on{display:block}
 <section class="tab" id="phrase">
   <div class="subtabs" id="phbar" role="tablist"></div>
   <div class="small" id="phhint" style="margin:-4px 0 8px"></div>
+  <div class="phgen" id="phgen" hidden>말끝 <button type="button" data-gen="m">🙋‍♂️ 남자 (캅)</button><button type="button" data-gen="f">🙋‍♀️ 여자 (카)</button></div>
   <div id="phcards"></div>
 </section>
 
@@ -893,7 +895,10 @@ function showTab(name){
 var applyCountry=(function(){
  var sec=document.getElementById("phrase"),bar=document.getElementById("phbar"),hint=document.getElementById("phhint"),cards=document.getElementById("phcards");
  var G=[["basic","기본"],["eat","식당"],["shop","쇼핑"],["move","교통"],["hotel","호텔"],["massage","마사지"],["help","긴급·길"],["num","숫자"],["tip","참고"]];
- var curLang="",curG="eat";
+ var curLang="",curG="eat",gen="m",gbox=document.getElementById("phgen");
+ try{gen=localStorage.getItem("fk_th_gen")==="f"?"f":"m"}catch(e){}
+ function thEnd(s,rd){s=String(s);if(rd)return gen==="f"?s.replace(/캅\s*\/\s*카/g,"카").replace(/캅/g,"카"):s.replace(/캅\s*\/\s*카/g,"캅");return gen==="f"?s.replace(/ครับ\s*\/\s*(ค่ะ|คะ)/g,"$1").replace(/ครับ/g,"ค่ะ"):s.replace(/ครับ\s*\/\s*(ค่ะ|คะ)/g,"ครับ")}
+ if(gbox)gbox.addEventListener("click",function(e){var b=e.target.closest("button[data-gen]");if(!b)return;gen=b.dataset.gen;try{localStorage.setItem("fk_th_gen",gen)}catch(x){}curLang="";render(curCountry())});
  if(bar)bar.innerHTML=G.map(function(g){return '<button data-g="'+g[0]+'" aria-selected="false">'+g[1]+'</button>'}).join("");
  function pickVoice(lang){
   if(!window.speechSynthesis)return null;
@@ -960,6 +965,8 @@ var applyCountry=(function(){
   }
   if(nav){nav.hidden=false;nav.textContent=ct.phraseTab||"⛩️ 일본어"}
   if(hint)hint.textContent="문장을 누르면 크게 열려요 · 🔊를 누르면 "+ct.langName+" 발음을 들려줘요";
+  var th=ct.lang==="th";
+  if(gbox){gbox.hidden=!th;[].forEach.call(gbox.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.dataset.gen===gen)})}
   if(curLang===ct.lang&&cards&&cards.children.length)return;
   curLang=ct.lang;
   var list=(typeof PHRASES!=="undefined"&&PHRASES[ct.lang])||[];
@@ -969,7 +976,7 @@ var applyCountry=(function(){
    if(blk.note)h+='<div class="small" style="margin:-4px 0 4px">'+esc(blk.note)+'</div>';
    if(blk.items&&blk.items.length){
     h+=blk.items.map(function(it){
-     return '<div class="phrase"><span class="ko">'+esc(it[0])+'</span><b>'+esc(it[1])+'</b><span class="rd">'+esc(it[2])+'</span><button type="button" class="phspk" aria-label="'+esc(ct.langName)+' 발음 듣기">🔊</button></div>';
+     return '<div class="phrase"><span class="ko">'+esc(it[0])+'</span><b>'+esc(th?thEnd(it[1]):it[1])+'</b><span class="rd">'+esc(th?thEnd(it[2],1):it[2])+'</span><button type="button" class="phspk" aria-label="'+esc(ct.langName)+' 발음 듣기">🔊</button></div>';
     }).join("");
    }
    if(blk.tips&&blk.tips.length){
