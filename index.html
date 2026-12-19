@@ -620,7 +620,7 @@ section.tab.on{display:block}
 </div>
 <button type="button" id="topbtn" class="topbtn" aria-label="맨 위로 이동">↑</button>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 var GROUPS=[
 ["출발 전 확인",[
@@ -686,7 +686,28 @@ function pullPrep(){
  });
 }
 var boardVer={header:"",schedule:""};
-if(typeof MOVES==="undefined")var MOVES=[{},{},{},{}];
+function normalizeSchedule(s){
+ var o={};Object.keys(s).forEach(function(k){if(["PINS","SUBMAP","ALT","MOVES"].indexOf(k)<0)o[k]=s[k]});
+ o.DAYS=(s.DAYS||[]).map(function(d,di){
+  var nd={};Object.keys(d).forEach(function(k){nd[k]=d[k]});
+  nd.items=(d.items||[]).map(function(it,j){
+   if(!Array.isArray(it)){var c={};Object.keys(it).forEach(function(k){c[k]=it[k]});if(!c.id)c.id="n"+di+"-"+j+"-"+Math.random().toString(36).slice(2,6);if(!c.lk)c.lk="L"+c.id;if(!c.tags)c.tags=[];return c}
+   var g=function(m){var x=s[m]&&s[m][di];return x&&(x[j]!==undefined?x[j]:x[String(j)])};
+   var n={id:"d"+d.n+"-"+j,lk:"i"+di+"-"+j,t:it[0],title:it[1],desc:it[2]||"",tags:it[3]||[]};
+   if(it[4]&&it[4].length)n.link=it[4];
+   if(it[5]&&it[5].length)n.cafes=it[5];
+   if(g("PINS"))n.pin=g("PINS");
+   if(g("SUBMAP"))n.sub=g("SUBMAP");
+   if(g("ALT"))n.alt=g("ALT");
+   if(g("MOVES"))n.move=g("MOVES");
+   return n;
+  });
+  return nd;
+ });
+ o.v=2;
+ return o;
+}
+(function(){var n=normalizeSchedule({DAYS:DAYS,PINS:typeof PINS==="undefined"?null:PINS,SUBMAP:typeof SUBMAP==="undefined"?null:SUBMAP,ALT:typeof ALT==="undefined"?null:ALT,MOVES:typeof MOVES==="undefined"?null:MOVES});DAYS=n.DAYS})();
 if(typeof COORDS==="undefined")var COORDS={};
 function applyHeader(h){
  if(!h)return;
@@ -696,14 +717,11 @@ function applyHeader(h){
 }
 function applySchedule(s){
  if(!s||!Array.isArray(s.DAYS)||!s.DAYS.length)return;
+ s=normalizeSchedule(s);
  DAYS=s.DAYS;
  if(s.PL)PL=s.PL;
  if(s.ROUTES)ROUTES=s.ROUTES;
- if(s.PINS)PINS=s.PINS;
- if(s.SUBMAP)SUBMAP=s.SUBMAP;
- if(s.ALT)ALT=s.ALT;
  if(s.FOODK)FOODK=s.FOODK;
- if(s.MOVES)MOVES=s.MOVES;
  if(s.COORDS)COORDS=s.COORDS;
  if(curDay>=DAYS.length)curDay=0;
  renderDays();
@@ -777,12 +795,11 @@ function parseDistM(s){
  var v=parseFloat(m[1]);
  return (m[2]&&m[2].toLowerCase()==="km")?Math.round(v*1000):Math.round(v);
 }
-function moveSummaryHtml(dIdx,mvs){
- if(!mvs)return "";
- var sum={walking:[0,0],transit:[0,0],driving:[0,0]},walkM=0,lastP="",items=(DAYS[dIdx]&&DAYS[dIdx].items)||[],pins=(PINS[dIdx])||{};
+function moveSummaryHtml(dIdx){
+ var sum={walking:[0,0],transit:[0,0],driving:[0,0]},walkM=0,lastP="",items=(DAYS[dIdx]&&DAYS[dIdx].items)||[];
  items.forEach(function(it,j){
-  var curP=pins[j]||pins[String(j)]||"";
-  var mv=mvs[j]||mvs[String(j)];
+  var curP=it.pin||"";
+  var mv=it.move;
   if(mv&&sum[mv.m]){
    var est=(mv.m==="walking"&&lastP&&curP&&lastP!==curP)?walkEst(lastP,curP):null;
    if(mv.m==="walking"){
@@ -815,7 +832,7 @@ function linkHtml(ik){var h='<div class="lks">'+parseLinks(ik).map(function(l){r
  else h+='<button type="button" class="lkplus" data-ik="'+ik+'" aria-label="후기 링크 추가">＋ 후기 링크</button>';
  return h+'</div>'}
 function nvLink(q){return ' <a class="nv" href="https://search.naver.com/search.naver?ssc=tab.blog.all&query='+encodeURIComponent(q+" 후쿠오카")+'" target="_blank" rel="noopener" aria-label="네이버 블로그 후기 검색">N 후기</a>'}
-function altHtml(j){var a=(ALT[curDay]||{})[j];if(!a)return "";return '<details class="alt" data-k="'+curDay+"-"+j+'"'+(altOpen[curDay+"-"+j]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <a class="pin" href="'+pinUrl(x[1])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+nvLink(x[0].replace(/^카페 /,''))+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
+function altHtml(it){var a=it.alt;if(!a)return "";return '<details class="alt" data-k="'+it.id+'"'+(altOpen[it.id]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <a class="pin" href="'+pinUrl(x[1])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+nvLink(x[0].replace(/^카페 /,''))+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
 function renderDays(){
  $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'"'+(i===todayIdx()?' class="today"':'')+' aria-selected="'+(i===curDay)+'"><small>'+d.date+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
@@ -823,7 +840,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 function openMap(src,alt){src=src||"fukuoka-map.jpg?v=1";alt=alt||"후쿠오카 3박 4일 여행 지도";var o=document.createElement("div");o.className="mapov";o.innerHTML='<div class="bar"><button type="button" class="mz">확대</button><button type="button" class="mc">닫기</button></div><div class="scr"><img src="'+src+'" alt="'+alt+'"></div>';
  o.addEventListener("click",function(e){var t=e.target;if(t.closest(".mc")){document.body.removeChild(o)}else if(t.closest(".mz")){var z=o.classList.toggle("zoom");t.textContent=z?"축소":"확대"}});document.body.appendChild(o)}
 document.addEventListener("click",function(e){var t=e.target;if(t.closest&&t.closest("img.mapthumb")){var im=t.closest("img.mapthumb");openMap(im.getAttribute("data-src"),im.getAttribute("data-alt"))}else if(t.closest&&t.closest("button.mapview"))openMap()});
-function dayText(d){return "[후쿠오카 "+d.n+"일차] "+d.date.replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it[0]+" "+it[1]}).join("\n")}
+function dayText(d){return "[후쿠오카 "+d.n+"일차] "+d.date.replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it.t+" "+it.title}).join("\n")}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpday");if(!b)return;var t=b.dataset.m==="all"?DAYS.map(dayText).join("\n\n"):dayText(DAYS[curDay]),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="복사 실패"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 var leafletPromise=null,imapInst=null,gpsMarker=null,imapOpen=false;
 function loadLeaflet(){
@@ -882,13 +899,12 @@ function initDayMap(){
 function renderDay(){
  var d=DAYS[curDay];
  var rt=ROUTES[curDay];
- var mvs=(MOVES&&MOVES[curDay])||{};
  var mapHtml='<details class="imapbox" id="imapbox"><summary>🗺️ 동선 지도 펼치기 (번호 핀 · 점선 경로)</summary><div class="imapbar"><span class="imaphint">핀을 누르면 구글 지도 링크가 떠요</span><button type="button" class="imapgps" id="imapgps">🎯 내 위치</button></div><div id="imap" class="imap"></div></details>';
- var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><div class="cprow"><a class="cpday mapa" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도 동선</a><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div>'+moveSummaryHtml(curDay,mvs)+'<div class="route2">'+(rt.m==="driving"?"전체 동선은 순서 확인용이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.":"도보 기준 선이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.")+'</div>'+mapHtml+'</div>';
+ var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><div class="cprow"><a class="cpday mapa" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도 동선</a><button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button></div><div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div>'+moveSummaryHtml(curDay)+'<div class="route2">'+(rt.m==="driving"?"전체 동선은 순서 확인용이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.":"도보 기준 선이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.")+'</div>'+mapHtml+'</div>';
  var lastPin="";
  d.items.forEach(function(it,j){
-  var curPin=PINS[curDay]&&PINS[curDay][j]||"";
-  var mv=mvs[j]||mvs[String(j)];
+  var curPin=it.pin||"";
+  var mv=it.move;
   if(mv&&MV_META[mv.m]){
    var lu=(lastPin&&curPin&&lastPin!==curPin)?legUrl(lastPin,curPin,mv.m):"";
    var est=(mv.m==="walking"&&lastPin&&curPin&&lastPin!==curPin)?walkEst(lastPin,curPin):null;
@@ -897,8 +913,8 @@ function renderDay(){
    h+='<div class="leg"><span>'+MV_META[mv.m][0]+' <b>'+MV_META[mv.m][1]+timeTxt+'</b>'+distTxt+'</span>'+(lu?'<a href="'+lu+'" target="_blank" rel="noopener">길찾기 ↗</a>':'')+'</div>';
   }
   if(curPin)lastPin=curPin;
-  var key="d"+d.n+"-"+j,done=!!checks[key],tags=(it[3]||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
-  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it[0]+'</span>'+tags+'</div><div class="t">'+esc(it[1])+(curPin?' <a class="pin" href="'+pinUrl(curPin)+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(it[5]?it[5].map(function(k){return ' <a class="pin" href="'+pinUrl(k)+'" target="_blank" rel="noopener" aria-label="'+esc(PL[k][2])+'">☕</a>'}).join(''):'')+(FOODK[curPin]?nvLink(PL[curPin][2]):'')+'</div>'+(it[2]?'<div class="d">'+esc(it[2])+'</div>':'')+(it[4]&&it[4].length?'<div class="lks"><div class="lk"><a href="'+esc(it[4][1])+'" target="_blank" rel="noopener">📝 '+esc(it[4][0])+'</a></div></div>':'')+altHtml(j)+(FOODK[curPin]?linkHtml('i'+curDay+'-'+j):'')+((SUBMAP[curDay]||{})[j]?'<div class="sl">'+SUBMAP[curDay][j].map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
+  var key=it.id,done=!!checks[key],tags=(it.tags||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
+  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it.t+'</span>'+tags+'</div><div class="t">'+esc(it.title)+(curPin?' <a class="pin" href="'+pinUrl(curPin)+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(it.cafes?it.cafes.map(function(k){return ' <a class="pin" href="'+pinUrl(k)+'" target="_blank" rel="noopener" aria-label="'+esc(PL[k][2])+'">☕</a>'}).join(''):'')+(FOODK[curPin]?nvLink(PL[curPin][2]):'')+'</div>'+(it.desc?'<div class="d">'+esc(it.desc)+'</div>':'')+(it.link&&it.link.length?'<div class="lks"><div class="lk"><a href="'+esc(it.link[1])+'" target="_blank" rel="noopener">📝 '+esc(it.link[0])+'</a></div></div>':'')+altHtml(it)+(FOODK[curPin]?linkHtml(it.lk):'')+(it.sub&&it.sub.length?'<div class="sl">'+it.sub.map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
  });
  if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
  $("day").innerHTML=h;
@@ -909,7 +925,7 @@ function markNow(){
  var olds=box.querySelectorAll(".item.now");for(var a=0;a<olds.length;a++){olds[a].classList.remove("now");var tg=olds[a].querySelector(".nowtag");if(tg)tg.remove()}
  if(todayIdx()!==curDay)return;
  var m=jpNow().min,cur=-1,its=DAYS[curDay].items;
- for(var j=0;j<its.length;j++){var q=/^(\d+):(\d+)$/.exec(its[j][0]);if(q&&(+q[1])*60+(+q[2])<=m)cur=j}
+ for(var j=0;j<its.length;j++){var q=/^(\d+):(\d+)$/.exec(its[j].t);if(q&&(+q[1])*60+(+q[2])<=m)cur=j}
  if(cur<0)return;
  var els=box.querySelectorAll(".item");if(!els[cur])return;
  els[cur].classList.add("now");var t=els[cur].querySelector(".tags");if(t)t.insertAdjacentHTML("beforeend","<span class=\"tag nowtag\">지금</span>");

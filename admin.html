@@ -130,6 +130,28 @@ var SESS_KEY="fk_admin_sess";
 var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","버스","산책"];
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
 
+function normalizeSchedule(s){
+ var o={};Object.keys(s).forEach(function(k){if(["PINS","SUBMAP","ALT","MOVES"].indexOf(k)<0)o[k]=s[k]});
+ o.DAYS=(s.DAYS||[]).map(function(d,di){
+  var nd={};Object.keys(d).forEach(function(k){nd[k]=d[k]});
+  nd.items=(d.items||[]).map(function(it,j){
+   if(!Array.isArray(it)){var c={};Object.keys(it).forEach(function(k){c[k]=it[k]});if(!c.id)c.id="n"+di+"-"+j+"-"+Math.random().toString(36).slice(2,6);if(!c.lk)c.lk="L"+c.id;if(!c.tags)c.tags=[];return c}
+   var g=function(m){var x=s[m]&&s[m][di];return x&&(x[j]!==undefined?x[j]:x[String(j)])};
+   var n={id:"d"+d.n+"-"+j,lk:"i"+di+"-"+j,t:it[0],title:it[1],desc:it[2]||"",tags:it[3]||[]};
+   if(it[4]&&it[4].length)n.link=it[4];
+   if(it[5]&&it[5].length)n.cafes=it[5];
+   if(g("PINS"))n.pin=g("PINS");
+   if(g("SUBMAP"))n.sub=g("SUBMAP");
+   if(g("ALT"))n.alt=g("ALT");
+   if(g("MOVES"))n.move=g("MOVES");
+   return n;
+  });
+  return nd;
+ });
+ o.v=2;
+ return o;
+}
+function newItemId(){return "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 var sess=null,headerData=null,schedData=null;
 var curTab="sched",curDay=0,openIdx=-1,quickPinIdx=-1,dirty=false,saving=false,plSearch="",editPlKey=null;
 var gsQuery="",gsLoading=false,gsErr="",gsList=[],gsPicked=null;
@@ -187,7 +209,7 @@ function checkAdminAndLoad(){
    if(r.id==="schedule")schedData=r.data;
   });
   if(!headerData||!schedData)throw new Error("fk_board 초기 데이터가 비어 있어요");
-  if(!Array.isArray(schedData.MOVES))schedData.MOVES=schedData.DAYS.map(function(){return {}});
+  schedData=normalizeSchedule(schedData);
   $("loginView").classList.add("hide");
   $("adminView").classList.remove("hide");
   dirty=false;
@@ -244,38 +266,24 @@ function plOptions(sel){
  return '<option value="">(핀 없음)</option>'+keys.map(function(k){return '<option value="'+esc(k)+'"'+(sel===k?' selected':'')+'>'+esc(schedData.PL[k][2])+' ('+esc(k)+')</option>'}).join("");
 }
 
-function remapDayMaps(dIdx,mapFn){
- ["PINS","SUBMAP","ALT","MOVES"].forEach(function(prop){
-  if(!schedData[prop])return;
-  var old=schedData[prop][dIdx]||{},nw={};
-  Object.keys(old).forEach(function(k){
-   var ni=mapFn(+k);
-   if(ni!==null&&ni>=0)nw[String(ni)]=old[k];
-  });
-  schedData[prop][dIdx]=nw;
- });
-}
-
 function moveItem(dIdx,idx,dir){
  var items=schedData.DAYS[dIdx].items,to=idx+dir;
  if(to<0||to>=items.length)return;
  var tmp=items[idx];items[idx]=items[to];items[to]=tmp;
- remapDayMaps(dIdx,function(k){return k===idx?to:(k===to?idx:k)});
  if(openIdx===idx)openIdx=to;else if(openIdx===to)openIdx=idx;
  markDirty();renderDayEditor();
 }
 
 function delItem(dIdx,idx){
- if(!confirm("이 일정을 삭제할까요?\n(항목 번호가 당겨지며, 기존 일정 체크 표시 위치가 달라질 수 있어요)"))return;
+ if(!confirm("이 일정을 삭제할까요?"))return;
  schedData.DAYS[dIdx].items.splice(idx,1);
- remapDayMaps(dIdx,function(k){return k===idx?null:(k>idx?k-1:k)});
  if(openIdx===idx)openIdx=-1;else if(openIdx>idx)openIdx--;
  markDirty();renderDayEditor();
 }
 
 function addItem(dIdx){
  var items=schedData.DAYS[dIdx].items;
- items.push(["12:00","새 일정",""]);
+ var nid=newItemId();items.push({id:nid,lk:"L"+nid,t:"12:00",title:"새 일정",desc:"",tags:[]});
  openIdx=items.length-1;
  markDirty();renderDayEditor();
 }
@@ -288,7 +296,7 @@ function renderDayTabs(){
 
 function renderDayEditor(){
  renderDayTabs();
- var d=schedData.DAYS[curDay],pins=schedData.PINS[curDay]||{},subs=schedData.SUBMAP[curDay]||{},alts=schedData.ALT[curDay]||{},mvs=(schedData.MOVES&&schedData.MOVES[curDay])||{},rt=schedData.ROUTES[curDay]||{m:"walking",s:[]},foodk=schedData.FOODK||{};
+ var d=schedData.DAYS[curDay],rt=schedData.ROUTES[curDay]||{m:"walking",s:[]},foodk=schedData.FOODK||{};
  var h='<div class="card"><h2>'+d.n+'일차 기본 정보</h2>'
   +'<div class="row2"><label class="f">날짜<input data-df="date" value="'+esc(d.date)+'"></label><label class="f">날씨 요약<input data-df="wx" value="'+esc(d.wx)+'"></label></div>'
   +'<label class="f">제목<input data-df="title" value="'+esc(d.title)+'"></label>'
@@ -311,19 +319,19 @@ function renderDayEditor(){
   +'</div>';
 
  h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">일정 항목 ('+d.items.length+'개)</h2><button type="button" class="btn sm pri" data-additem="1">+ 직접 추가</button></div>';
- h+='<div class="note">항목을 위·아래로 옮기거나 삭제하면 📍핀·바로가기·대안 장소 번호도 자동으로 맞춰져요.</div>';
+ h+='<div class="note">항목을 옮기거나 삭제해도 📍핀·바로가기·대안 장소·이동·체크 표시는 그 항목에 그대로 붙어 있어요.</div>';
  d.items.forEach(function(it,j){
-  var pk=pins[String(j)]||"",sk=subs[String(j)]||[],al=alts[String(j)]||null,mv=mvs[String(j)]||null;
+  var pk=it.pin||"",sk=it.sub||[],al=it.alt||null,mv=it.move||null;
   var mvIcons={walking:"🚶 도보",transit:"🚇 대중교통",driving:"🚕 택시"};
   var meta=[];
   if(mv&&mvIcons[mv.m])meta.push(mvIcons[mv.m]+(mv.t?" "+mv.t:"")+(mv.d?" ("+mv.d+")":""));
   if(pk&&schedData.PL[pk])meta.push("📍 "+schedData.PL[pk][2]);
-  if(it[3]&&it[3].length)meta.push("🏷️ "+it[3].join(", "));
+  if(it.tags&&it.tags.length)meta.push("🏷️ "+it.tags.join(", "));
   if(al)meta.push("🔄 대안 "+(al.i?al.i.length:0)+"곳");
   if(sk.length)meta.push("🔗 "+sk.join(", "));
   h+='<div class="itemcard"><div class="itemhead">'
-   +'<span class="tm">'+esc(it[0])+'</span>'
-   +'<span class="tt">'+esc(it[1])+'</span>'
+   +'<span class="tm">'+esc(it.t)+'</span>'
+   +'<span class="tt">'+esc(it.title)+'</span>'
    +'<button type="button" class="btn sm" data-mv="-1" data-j="'+j+'"'+(j===0?' disabled':'')+'>▲</button>'
    +'<button type="button" class="btn sm" data-mv="1" data-j="'+j+'"'+(j===d.items.length-1?' disabled':'')+'>▼</button>'
    +'<button type="button" class="btn sm" data-open="'+j+'">'+(openIdx===j?'접기':'✎')+'</button>'
@@ -331,14 +339,14 @@ function renderDayEditor(){
    +'</div>'+(meta.length?'<div class="itemmeta">'+meta.map(function(m){return '<span>'+esc(m)+'</span>'}).join("")+'</div>':'');
 
   if(openIdx===j){
-   var tags=(it[3]||[]).join(", "),lkName=it[4]&&it[4][0]||"",lkUrl=it[4]&&it[4][1]||"";
+   var tags=(it.tags||[]).join(", "),lkName=it.link&&it.link[0]||"",lkUrl=it.link&&it.link[1]||"";
    h+='<div class="itemedit" data-ej="'+j+'">'
-    +'<div class="row2"><label class="f">시간<input data-if="0" value="'+esc(it[0]||"")+'" placeholder="12:00"></label>'
+    +'<div class="row2"><label class="f">시간<input data-if="0" value="'+esc(it.t||"")+'" placeholder="12:00"></label>'
     +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>장소 핀 (📍)</span><button type="button" class="btn sm" data-qpin="'+j+'" style="padding:2px 7px;font-size:11px">+ 새 장소</button></span><select data-pin="1">'+plOptions(pk)+'</select></label></div>'
     +(quickPinIdx===j?'<div class="qpin" data-qpbox="'+j+'">'
      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px">📍 새 장소 핀 바로 추가</b>'
-     +'<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((it[1]||"후쿠오카")+" 후쿠오카")+'" target="_blank" rel="noopener">🔍 구글 지도 찾기</a></div>'
-     +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it[1]||"")+'" placeholder="예: 이치란 텐진 니시도리점"></label>'
+     +'<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((it.title||"후쿠오카")+" 후쿠오카")+'" target="_blank" rel="noopener">🔍 구글 지도 찾기</a></div>'
+     +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it.title||"")+'" placeholder="예: 이치란 텐진 니시도리점"></label>'
      +'<label class="f">구글 지도 공유 링크 (선택 · 비워도 이름 검색으로 열려요)<input class="qp-link" placeholder="https://maps.app.goo.gl/... (비워도 됨)"></label>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-qpsave="'+j+'">핀 만들고 연결</button><button type="button" class="btn sm" data-qpcancel="1">취소</button></div></div>':'')
     +'<label class="f">직전 장소에서 이동<select data-mvm="1">'
@@ -349,8 +357,8 @@ function renderDayEditor(){
     +'</select></label>'
     +'<div class="row2"><label class="f">이동 소요 시간<input data-mvt="1" value="'+esc(mv&&mv.t||"")+'" placeholder="예: 10분 (비우면 자동)"></label>'
     +'<label class="f">이동 거리 (선택)<input data-mvd="1" value="'+esc(mv&&mv.d||"")+'" placeholder="예: 350m, 1.2km (비우면 자동)"></label></div>'
-    +'<label class="f">제목<input data-if="1" value="'+esc(it[1]||"")+'"></label>'
-    +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>설명</span><button type="button" class="btn sm" data-aitip="'+j+'" style="padding:2px 8px;font-size:11.5px">✨ AI 팁 자동 작성</button></span><textarea data-if="2">'+esc(it[2]||"")+'</textarea></label>'
+    +'<label class="f">제목<input data-if="1" value="'+esc(it.title||"")+'"></label>'
+    +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>설명</span><button type="button" class="btn sm" data-aitip="'+j+'" style="padding:2px 8px;font-size:11.5px">✨ AI 팁 자동 작성</button></span><textarea data-if="2">'+esc(it.desc||"")+'</textarea></label>'
     +'<label class="f">태그 (쉼표로 구분, 예: 예약 완료, 현금만)<input data-tags="1" value="'+esc(tags)+'"></label>'
     +'<div class="row2"><label class="f">고정 후기 링크 이름<input data-lkn="1" value="'+esc(lkName)+'"></label>'
     +'<label class="f">고정 후기 링크 URL<input data-lku="1" value="'+esc(lkUrl)+'" placeholder="https://..."></label></div>'
@@ -504,7 +512,7 @@ function runAiTip(btn,target){
   .then(function(d){
    if(d.tip&&ta){
     ta.value=d.tip;
-    if(itemIdx>=0){schedData.DAYS[curDay].items[itemIdx][2]=d.tip;markDirty()}
+    if(itemIdx>=0){schedData.DAYS[curDay].items[itemIdx].desc=d.tip;markDirty()}
    }
   })
   .catch(function(err){alert(err.message||"AI 작성 실패")})
@@ -530,10 +538,8 @@ $("dayEditor").addEventListener("click",function(e){
    key="p_"+Date.now().toString(36);
    schedData.PL[key]=[gsPicked.name+" 후쿠오카",gsPicked.id||"",tt];
   }
-  var item=tags.length?[tm,tt,desc,tags]:[tm,tt,desc];
-  var ni=schedData.DAYS[curDay].items.push(item)-1;
-  if(!schedData.PINS[curDay])schedData.PINS[curDay]={};
-  schedData.PINS[curDay][String(ni)]=key;
+  var nid=newItemId();
+  var ni=schedData.DAYS[curDay].items.push({id:nid,lk:"L"+nid,t:tm,title:tt,desc:desc,tags:tags,pin:key})-1;
   gsPicked=null;gsList=[];gsQuery="";gsErr="";openIdx=ni;
   markDirty();renderDayEditor();renderPlaceEditor();return;
  }
@@ -550,22 +556,21 @@ $("dayEditor").addEventListener("click",function(e){
   if(!disp){alert("장소 이름을 입력해 주세요");return}
   var key="p_"+Date.now().toString(36);
   schedData.PL[key]=[disp+" 후쿠오카",link,disp];
-  if(!schedData.PINS[curDay])schedData.PINS[curDay]={};
-  schedData.PINS[curDay][String(sj)]=key;
+  schedData.DAYS[curDay].items[sj].pin=key;
   quickPinIdx=-1;markDirty();renderDayEditor();renderPlaceEditor();return;
  }
  var aa=t.closest("[data-addalt]");
  if(aa){
   var j=+aa.dataset.addalt;
-  if(!schedData.ALT[curDay])schedData.ALT[curDay]={};
-  if(!schedData.ALT[curDay][String(j)])schedData.ALT[curDay][String(j)]={l:"🔄 대안",i:[]};
-  schedData.ALT[curDay][String(j)].i.push(["","",""]);
+  var ait=schedData.DAYS[curDay].items[j];
+  if(!ait.alt)ait.alt={l:"🔄 대안",i:[]};
+  ait.alt.i.push(["","",""]);
   markDirty();renderDayEditor();return;
  }
  var da=t.closest("[data-delalt]");
  if(da){
-  var j=+da.dataset.delalt,ai=+da.dataset.ai,al=schedData.ALT[curDay]&&schedData.ALT[curDay][String(j)];
-  if(al){al.i.splice(ai,1);if(!al.i.length)delete schedData.ALT[curDay][String(j)];markDirty();renderDayEditor()}
+  var j=+da.dataset.delalt,ai=+da.dataset.ai,dit=schedData.DAYS[curDay].items[j],al=dit.alt;
+  if(al){al.i.splice(ai,1);if(!al.i.length)delete dit.alt;markDirty();renderDayEditor()}
   return;
  }
  var rtmv=t.closest("[data-rtmv]");
@@ -589,38 +594,34 @@ $("dayEditor").addEventListener("input",function(e){
  if(box){
   var j=+box.dataset.ej,it=d.items[j];
   if(t.dataset.mvt!==undefined){
-   if(!schedData.MOVES)schedData.MOVES=schedData.DAYS.map(function(){return {}});
-   if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
-   var curMv=schedData.MOVES[curDay][String(j)];
+   var curMv=it.move;
    var v=t.value.trim();
-   if(curMv){curMv.t=v;markDirty()}else if(v){schedData.MOVES[curDay][String(j)]={m:"walking",t:v,d:""};markDirty()}
+   if(curMv){curMv.t=v;markDirty()}else if(v){it.move={m:"walking",t:v,d:""};markDirty()}
    return;
   }
   if(t.dataset.mvd!==undefined){
-   if(!schedData.MOVES)schedData.MOVES=schedData.DAYS.map(function(){return {}});
-   if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
-   var curMd=schedData.MOVES[curDay][String(j)];
+   var curMd=it.move;
    var vd=t.value.trim();
-   if(curMd){curMd.d=vd;markDirty()}else if(vd){schedData.MOVES[curDay][String(j)]={m:"walking",t:"",d:vd};markDirty()}
+   if(curMd){curMd.d=vd;markDirty()}else if(vd){it.move={m:"walking",t:"",d:vd};markDirty()}
    return;
   }
-  if(t.dataset.if!==undefined){it[+t.dataset.if]=t.value;markDirty();return}
+  if(t.dataset.if!==undefined){it[["t","title","desc"][+t.dataset.if]]=t.value;markDirty();return}
   if(t.dataset.tags){
    var arr=t.value.split(",").map(function(x){return x.trim()}).filter(Boolean);
-   if(arr.length){it[3]=arr}else{if(it[4]||it[5])it[3]=[];else it.length=3}
+   it.tags=arr;
    markDirty();return;
   }
   if(t.dataset.lkn||t.dataset.lku){
    var n=box.querySelector("[data-lkn]").value.trim(),u=box.querySelector("[data-lku]").value.trim();
-   if(n&&u){if(!it[3])it[3]=[];it[4]=[n,u]}else{if(it[5])it[4]=[];else if(it.length>4)it.splice(4,1)}
+   if(n&&u)it.link=[n,u];else delete it.link;
    markDirty();return;
   }
   if(t.dataset.altl!==undefined){
-   if(schedData.ALT[curDay]&&schedData.ALT[curDay][String(j)]){schedData.ALT[curDay][String(j)].l=t.value;markDirty()}
+   if(it.alt){it.alt.l=t.value;markDirty()}
    return;
   }
   if(t.dataset.alti!==undefined){
-   var ai=+t.dataset.ai,al=schedData.ALT[curDay]&&schedData.ALT[curDay][String(j)];
+   var ai=+t.dataset.ai,al=it.alt;
    if(al&&al.i[ai]){al.i[ai][+t.dataset.alti]=t.value;markDirty()}
    return;
   }
@@ -631,36 +632,32 @@ $("dayEditor").addEventListener("change",function(e){
  var t=e.target;
  if(t.dataset.rtm){schedData.ROUTES[curDay].m=t.value;markDirty();return}
  var box=t.closest("[data-ej]");if(!box)return;
- var j=+box.dataset.ej;
+ var j=+box.dataset.ej,it=schedData.DAYS[curDay].items[j];
  if(t.dataset.mvm!==undefined){
-  if(!schedData.MOVES)schedData.MOVES=schedData.DAYS.map(function(){return {}});
-  if(!schedData.MOVES[curDay])schedData.MOVES[curDay]={};
   if(t.value){
-   var prevT=(schedData.MOVES[curDay][String(j)]&&schedData.MOVES[curDay][String(j)].t)||box.querySelector("[data-mvt]").value.trim();
-   var prevD=(schedData.MOVES[curDay][String(j)]&&schedData.MOVES[curDay][String(j)].d)||box.querySelector("[data-mvd]").value.trim();
-   schedData.MOVES[curDay][String(j)]={m:t.value,t:prevT,d:prevD};
-  }else{delete schedData.MOVES[curDay][String(j)]}
+   var prevT=(it.move&&it.move.t)||box.querySelector("[data-mvt]").value.trim();
+   var prevD=(it.move&&it.move.d)||box.querySelector("[data-mvd]").value.trim();
+   it.move={m:t.value,t:prevT,d:prevD};
+  }else{delete it.move}
   markDirty();renderDayEditor();return;
  }
  if(t.dataset.pin){
-  if(!schedData.PINS[curDay])schedData.PINS[curDay]={};
-  if(t.value)schedData.PINS[curDay][String(j)]=t.value;else delete schedData.PINS[curDay][String(j)];
+  if(t.value)it.pin=t.value;else delete it.pin;
   markDirty();renderDayEditor();return;
  }
  if(t.dataset.foodk){
-  var pk=schedData.PINS[curDay]&&schedData.PINS[curDay][String(j)];if(!pk)return;
+  var pk=it.pin;if(!pk)return;
   if(t.checked)schedData.FOODK[pk]=1;else delete schedData.FOODK[pk];
   markDirty();return;
  }
  if(t.dataset.subk){
-  if(!schedData.SUBMAP[curDay])schedData.SUBMAP[curDay]={};
-  var arr=(schedData.SUBMAP[curDay][String(j)]||[]).slice(),k=t.dataset.subk;
+  var arr=(it.sub||[]).slice(),k=t.dataset.subk;
   if(t.checked){if(arr.indexOf(k)<0)arr.push(k)}else{arr=arr.filter(function(x){return x!==k})}
-  if(arr.length)schedData.SUBMAP[curDay][String(j)]=arr;else delete schedData.SUBMAP[curDay][String(j)];
+  if(arr.length)it.sub=arr;else delete it.sub;
   markDirty();return;
  }
  if(t.dataset.alti!==undefined){
-  var ai=+t.dataset.ai,al=schedData.ALT[curDay]&&schedData.ALT[curDay][String(j)];
+  var ai=+t.dataset.ai,al=it.alt;
   if(al&&al.i[ai]){al.i[ai][+t.dataset.alti]=t.value;markDirty()}
  }
 });
@@ -682,7 +679,7 @@ $("placeEditor").addEventListener("click",function(e){
   var k=dl.dataset.pldel;
   if(!confirm("'"+(schedData.PL[k]&&schedData.PL[k][2]||k)+"' 장소를 삭제할까요?"))return;
   delete schedData.PL[k];delete schedData.FOODK[k];
-  schedData.PINS.forEach(function(m){Object.keys(m).forEach(function(idx){if(m[idx]===k)delete m[idx]})});
+  schedData.DAYS.forEach(function(dd){dd.items.forEach(function(x){if(x.pin===k)delete x.pin})});
   schedData.ROUTES.forEach(function(r){r.s=r.s.filter(function(x){return x!==k})});
   if(editPlKey===k)editPlKey=null;
   markDirty();renderPlaceEditor();renderDayEditor();return;

@@ -1,4 +1,4 @@
-var CACHE="fk-cache-v2";
+var CACHE="fk-cache-v3";
 var PRE=["./","index.html","data.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fukuoka-map.jpg?v=1","fukuoka-underground.jpg?v=1","fukuoka-daimyo.jpg?v=2","icn-duty.jpg?v=1"];
 self.addEventListener("install",function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(PRE.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}));
