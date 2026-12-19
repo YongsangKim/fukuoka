@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1f2329">
-<title>후쿠오카 여행 보드 · 관리자</title>
+<title>여행 보드 · 관리자</title>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--sub:#6b7078;--line:#e7e3da;--acc:#c8572a;--accbg:#fbece4;--dark:#1f2329;--ok:#2e7d4f;--okbg:#e5f4ea;--warn:#8a6100;--warnbg:#fff5d6;--err:#c0392b}
 @media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2227;--ink:#eceae4;--sub:#9aa0a8;--line:#31353b;--acc:#ec8a5f;--accbg:#3a2a22;--dark:#0f1114;--ok:#6cc58d;--okbg:#1f3328;--warn:#e6bd5a;--warnbg:#3a3220;--err:#e74c3c}}
@@ -76,15 +76,15 @@ label.f textarea{resize:vertical;min-height:68px}
 <body>
 <div class="wrap">
   <header>
-    <h1>⚙️ 후쿠오카 여행 보드 · 관리자</h1>
-    <p>일정 · 헤더 · 장소 핀을 수정하면 실제 보드에 바로 반영돼요</p>
+    <h1>⚙️ 여행 보드 · 관리자</h1>
+    <p>여행 · 일정 · 헤더 · 장소 핀을 수정하면 실제 보드에 바로 반영돼요</p>
   </header>
 
   <section id="loginView" class="card">
     <h2>관리자 로그인</h2>
     <p style="font-size:13px;color:var(--sub);margin:0 0 12px">허용된 관리자 계정으로 로그인해야 일정을 수정할 수 있어요.</p>
     <form id="loginForm">
-      <label class="f">이메일<input type="email" id="lgEmail" required autocomplete="username" placeholder="admin@example.com"></label>
+      <label class="f">이메일<input type="email" id="lgEmail" required autocomplete="username" placeholder="이메일"></label>
       <label class="f">비밀번호<input type="password" id="lgPw" required autocomplete="current-password" placeholder="비밀번호"></label>
       <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
         <button type="submit" class="btn pri" id="lgBtn">로그인</button>
@@ -102,10 +102,24 @@ label.f textarea{resize:vertical;min-height:68px}
       <button type="button" class="btn" id="btnLogout">로그아웃</button>
     </div>
 
+    <div class="card" id="tripBar" style="padding:10px 12px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="tripSel" aria-label="여행 선택" style="flex:1;min-width:140px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font-size:14px;font-family:inherit"></select><button type="button" class="btn sm pri" id="btnNewTrip">+ 새 여행</button><button type="button" class="btn sm" id="btnBackup">백업 내려받기</button></div>
+      <div id="newTripBox" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+        <label class="f">여행 제목<input id="ntTitle" placeholder="예: 오사카 3박 4일"></label>
+        <div class="row2"><label class="f">시작일<input type="date" id="ntStart"></label><label class="f">종료일<input type="date" id="ntEnd"></label></div>
+        <div class="row2"><label class="f">멤버 1 이름<input id="ntM1"></label><label class="f">멤버 2 이름<input id="ntM2"></label></div>
+        <label class="f">도시 이름 (후기·장소 검색에 붙어요, 비워도 돼요)<input id="ntCity"></label>
+        <label class="f">만드는 방식<select id="ntMode"></select></label>
+        <div style="display:flex;gap:6px"><button type="button" class="btn pri" id="ntCreate">만들기</button><button type="button" class="btn" id="ntCancel">취소</button></div>
+        <div class="msg" id="ntMsg"></div>
+      </div>
+    </div>
+
     <div class="tabs" id="adminTabs">
       <button type="button" data-tab="sched" aria-selected="true">📅 일정</button>
-      <button type="button" data-tab="head" aria-selected="false">🏷️ 헤더</button>
+      <button type="button" data-tab="head" aria-selected="false">🏷️ 기본 정보</button>
       <button type="button" data-tab="places" aria-selected="false">📍 장소 핀</button>
+      <button type="button" data-tab="info" aria-selected="false">💡 여행 정보</button>
     </div>
 
     <section id="tab-sched">
@@ -120,73 +134,29 @@ label.f textarea{resize:vertical;min-height:68px}
     <section id="tab-places" class="hide">
       <div class="card" id="placeEditor"></div>
     </section>
+
+    <section id="tab-info" class="hide">
+      <div class="card" id="infoEditor"></div>
+    </section>
   </div>
 </div>
 
+<script src="trip-core.js?v=1"></script>
 <script>
-var SB_URL="https://fzbmzennyfttttnfwzuv.supabase.co";
-var SB_KEY="sb_publishable_5HzB2N1DflTxUl2Al5GmvA_w22FnvHu";
-var SESS_KEY="fk_admin_sess";
 var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","버스","산책"];
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
-
-function normalizeSchedule(s){
- var o={};Object.keys(s).forEach(function(k){if(["PINS","SUBMAP","ALT","MOVES"].indexOf(k)<0)o[k]=s[k]});
- o.DAYS=(s.DAYS||[]).map(function(d,di){
-  var nd={};Object.keys(d).forEach(function(k){nd[k]=d[k]});
-  nd.items=(d.items||[]).map(function(it,j){
-   if(!Array.isArray(it)){var c={};Object.keys(it).forEach(function(k){c[k]=it[k]});if(!c.id)c.id="n"+di+"-"+j+"-"+Math.random().toString(36).slice(2,6);if(!c.lk)c.lk="L"+c.id;if(!c.tags)c.tags=[];return c}
-   var g=function(m){var x=s[m]&&s[m][di];return x&&(x[j]!==undefined?x[j]:x[String(j)])};
-   var n={id:"d"+d.n+"-"+j,lk:"i"+di+"-"+j,t:it[0],title:it[1],desc:it[2]||"",tags:it[3]||[]};
-   if(it[4]&&it[4].length)n.link=it[4];
-   if(it[5]&&it[5].length)n.cafes=it[5];
-   if(g("PINS"))n.pin=g("PINS");
-   if(g("SUBMAP"))n.sub=g("SUBMAP");
-   if(g("ALT"))n.alt=g("ALT");
-   if(g("MOVES"))n.move=g("MOVES");
-   return n;
-  });
-  return nd;
- });
- o.v=2;
- return o;
-}
+var normalizeSchedule=TC.normalizeSchedule;
 function newItemId(){return "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
-var sess=null,headerData=null,schedData=null;
+var me=null,trips=[],tripRow=null,meta=null,headerData=null,schedData=null,infoData=null;
 var curTab="sched",curDay=0,openIdx=-1,quickPinIdx=-1,dirty=false,saving=false,plSearch="",editPlKey=null;
 var gsQuery="",gsLoading=false,gsErr="",gsList=[],gsPicked=null;
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function loadSess(){try{return JSON.parse(localStorage.getItem(SESS_KEY)||"null")}catch(e){return null}}
-function saveSess(s){sess=s;try{if(s)localStorage.setItem(SESS_KEY,JSON.stringify(s));else localStorage.removeItem(SESS_KEY)}catch(e){}}
-
-function authFetch(url,opt){
- opt=opt||{};
- opt.headers=Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},opt.headers||{});
- if(sess&&sess.access_token)opt.headers.Authorization="Bearer "+sess.access_token;
- return fetch(url,opt);
-}
-function ensureToken(){
- if(!sess)return Promise.reject(new Error("로그인 필요"));
- if(sess.expires_at&&Date.now()/1000<sess.expires_at-60)return Promise.resolve();
- if(!sess.refresh_token)return Promise.reject(new Error("세션 만료"));
- return fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{
-  method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},
-  body:JSON.stringify({refresh_token:sess.refresh_token})
- }).then(function(r){if(!r.ok)throw new Error("세션 만료");return r.json()}).then(function(d){
-  saveSess({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600),email:d.user&&d.user.email||sess.email});
- });
-}
-function api(path,opt){
- return ensureToken().then(function(){
-  return authFetch(SB_URL+"/rest/v1/"+path,opt).then(function(r){
-   if(!r.ok)return r.text().then(function(t){throw new Error("HTTP "+r.status+": "+t)});
-   if(r.status===204)return null;
-   return r.text().then(function(t){return t?JSON.parse(t):null});
-  });
- });
-}
+var api=TC.api;
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function cityName(){return (headerData&&headerData.city)||""}
+function cs(){return cityName()?" "+cityName():""}
 
 function setStatus(txt,isDirty){
  var el=$("saveStatus");
@@ -200,54 +170,127 @@ function markDirty(){
 }
 
 function checkAdminAndLoad(){
- return api("fk_admins?select=email").then(function(rows){
-  if(!rows||!rows.length)throw new Error("관리자 권한이 없는 계정이에요 (fk_admins 미등록)");
-  return api("fk_board?select=id,data,updated_at");
- }).then(function(rows){
-  (rows||[]).forEach(function(r){
-   if(r.id==="header")headerData=r.data;
-   if(r.id==="schedule")schedData=r.data;
-  });
-  if(!headerData||!schedData)throw new Error("fk_board 초기 데이터가 비어 있어요");
-  schedData=normalizeSchedule(schedData);
+ var email=(TC.getSess()||{}).email;
+ return api("fk_members?select=email,name,is_admin").then(function(rows){
+  me=(rows||[]).filter(function(r){return String(r.email).toLowerCase()===email})[0];
+  if(!me||!me.is_admin){var e=new Error("관리자 권한이 없는 계정이에요 (fk_members 에서 관리자로 등록되어야 해요)");e.noAdmin=true;throw e}
+  return reloadTrips();
+ }).then(function(){
   $("loginView").classList.add("hide");
   $("adminView").classList.remove("hide");
-  dirty=false;
-  setStatus((sess.email||"관리자")+" · 불러옴",false);
-  renderAll();
  });
+}
+function reloadTrips(keepId){
+ return api("fk_trips?select=*&order=start_date.desc").then(function(rows){
+  trips=rows||[];
+  var id=keepId||(tripRow&&tripRow.id);
+  var t=trips.filter(function(x){return x.id===id})[0]||TC.pickTrip(trips,TC.nowIn("Asia/Tokyo").ymd);
+  if(t)openTrip(t.id);
+  else{tripRow=null;fillTripSel();setStatus("여행이 없어요. + 새 여행으로 만들어 주세요",false);$("newTripBox").classList.remove("hide");fillModes()}
+ });
+}
+function fillTripSel(){
+ $("tripSel").innerHTML=trips.map(function(t){return '<option value="'+esc(t.id)+'"'+(tripRow&&t.id===tripRow.id?' selected':'')+'>'+esc(t.title||t.id)+' ('+esc(t.start_date||"")+')</option>'}).join("");
+}
+function fillModes(){
+ $("ntMode").innerHTML='<option value="">빈 일정 (날짜 수만큼 빈 날)</option>'+trips.map(function(t){return '<option value="'+esc(t.id)+'">기존 여행 복사: '+esc(t.title||t.id)+' (일정·여행 정보만 복사)</option>'}).join("");
+}
+function openTrip(id){
+ tripRow=trips.filter(function(t){return t.id===id})[0];if(!tripRow)return;
+ meta={title:tripRow.title||"",start_date:tripRow.start_date||"",end_date:tripRow.end_date||"",members:(tripRow.members||[]).slice(0,2)};
+ while(meta.members.length<2)meta.members.push("");
+ headerData=clone(tripRow.header||{});
+ schedData=normalizeSchedule(clone(tripRow.schedule||{}));
+ while(schedData.ROUTES.length<schedData.DAYS.length)schedData.ROUTES.push({m:"walking",s:[]});
+ infoData=Object.assign({html:"",maps:""},clone(tripRow.info||{}));
+ curDay=0;openIdx=-1;quickPinIdx=-1;editPlKey=null;gsPicked=null;gsList=[];gsQuery="";gsErr="";
+ dirty=false;
+ setStatus(((TC.getSess()||{}).email||"관리자")+" · 불러옴",false);
+ fillTripSel();fillModes();renderAll();
+}
+function createTrip(){
+ var msg=$("ntMsg");msg.className="msg";msg.textContent="";
+ var title=$("ntTitle").value.trim(),start=$("ntStart").value,end=$("ntEnd").value,city=$("ntCity").value.trim();
+ var mem=[$("ntM1").value.trim(),$("ntM2").value.trim()].filter(Boolean);
+ var n=TC.dayDiff(start,end)+1;
+ if(!title||!start||!end){msg.className="msg err";msg.textContent="제목과 날짜를 입력해 주세요";return}
+ if(!(n>=1&&n<=60)){msg.className="msg err";msg.textContent="종료일은 시작일 이후여야 하고 60일 안이어야 해요";return}
+ if(!mem.length){msg.className="msg err";msg.textContent="멤버 이름을 한 명 이상 입력해 주세요";return}
+ var src=trips.filter(function(t){return t.id===$("ntMode").value})[0];
+ var id="t"+Date.now().toString(36),sched,info;
+ if(src){
+  var s=normalizeSchedule(clone(src.schedule||{}));
+  sched={DAYS:[],PL:s.PL,ROUTES:[],FOODK:s.FOODK,COORDS:s.COORDS,v:2};
+  for(var i=0;i<n;i++){
+   var d=s.DAYS[i]?clone(s.DAYS[i]):TC.emptyDay(i,start);
+   d.n=i+1;d.date=TC.mdLabel(TC.addDays(start,i));
+   sched.DAYS.push(d);sched.ROUTES.push(s.ROUTES[i]?clone(s.ROUTES[i]):{m:"walking",s:[]});
+  }
+  info=clone(src.info||{html:"",maps:""});
+ }else{sched=TC.emptySchedule(start,n);info={html:"",maps:""}}
+ var header={badge:"",title:title,who:TC.fmtRange(start,end),hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",city:city};
+ var by=(TC.getSess()||{}).email||"admin";
+ $("ntCreate").disabled=true;msg.textContent="만드는 중…";
+ api("fk_trips",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:id,title:title,start_date:start,end_date:end,members:mem,header:header,schedule:sched,info:info,updated_by:by})})
+  .then(function(){return api("fk_prep?select=*&trip_id=eq._template&order=sort_order.asc,id.asc")})
+  .then(function(rows){
+   rows=rows||[];if(!rows.length)return;
+   var body=rows.map(function(r){return{trip_id:id,category:r.category,title:r.title,mode:r.mode,owner:"",done_a:false,done_b:false,memo:r.memo||"",sort_order:r.sort_order,updated_by:by}});
+   return api("fk_prep",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});
+  })
+  .then(function(){
+   $("newTripBox").classList.add("hide");$("ntTitle").value="";
+   return reloadTrips(id);
+  })
+  .catch(function(err){msg.className="msg err";msg.textContent="만들지 못했어요: "+err.message})
+  .then(function(){$("ntCreate").disabled=false});
+}
+function backupTrip(){
+ if(!tripRow)return;
+ var id=encodeURIComponent(tripRow.id),q="trip_id=eq."+id;
+ Promise.all([api("fk_trips?select=*&id=eq."+id),api("fk_checks?select=*&"+q),api("fk_extra?select=*&"+q+"&order=id"),api("fk_prep?select=*&"+q+"&order=sort_order.asc,id.asc")])
+  .then(function(r){
+   var data={exported_at:new Date().toISOString(),trip:(r[0]||[])[0]||tripRow,checks:r[1]||[],extra:r[2]||[],prep:r[3]||[]};
+   var blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+   a.download="trip-"+tripRow.id+"-backup-"+data.exported_at.slice(0,10)+".json";
+   document.body.appendChild(a);a.click();document.body.removeChild(a);
+   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  })
+  .catch(function(err){alert("백업하지 못했어요: "+err.message)});
 }
 
 $("loginForm").addEventListener("submit",function(e){
  e.preventDefault();
  var email=$("lgEmail").value.trim(),pw=$("lgPw").value;
  $("lgBtn").disabled=true;$("lgMsg").className="msg";$("lgMsg").textContent="로그인 중…";
- fetch(SB_URL+"/auth/v1/token?grant_type=password",{
-  method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},
-  body:JSON.stringify({email:email,password:pw})
- }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error_description||d.msg||"이메일 또는 비밀번호를 확인하세요");return d})})
-  .then(function(d){
-   saveSess({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600),email:d.user&&d.user.email||email});
-   return checkAdminAndLoad();
-  })
-  .catch(function(err){saveSess(null);$("lgMsg").className="msg err";$("lgMsg").textContent=err.message||"로그인 실패"})
+ TC.login(email,pw).then(checkAdminAndLoad)
+  .catch(function(err){if(!err.noAdmin&&err.auth)TC.logout();$("lgMsg").className="msg err";$("lgMsg").textContent=err.message||"로그인 실패"})
   .then(function(){$("lgBtn").disabled=false});
 });
 
 $("btnLogout").addEventListener("click",function(){
  if(dirty&&!confirm("저장하지 않은 수정 내용이 있어요. 로그아웃할까요?"))return;
- saveSess(null);$("adminView").classList.add("hide");$("loginView").classList.remove("hide");
+ dirty=false;TC.logout();$("adminView").classList.add("hide");$("loginView").classList.remove("hide");
  $("lgPw").value="";$("lgMsg").textContent="";
 });
+$("tripSel").addEventListener("change",function(){
+ var v=this.value;
+ if(dirty&&!confirm("저장하지 않은 수정 내용이 있어요. 다른 여행으로 옮길까요?")){fillTripSel();return}
+ openTrip(v);
+});
+$("btnNewTrip").addEventListener("click",function(){$("newTripBox").classList.toggle("hide");fillModes()});
+$("ntCancel").addEventListener("click",function(){$("newTripBox").classList.add("hide")});
+$("ntCreate").addEventListener("click",createTrip);
+$("btnBackup").addEventListener("click",backupTrip);
 
 $("btnSave").addEventListener("click",function(){
  if(!dirty||saving)return;
  saving=true;setStatus("저장 중…",true);
- var now=new Date().toISOString(),by=sess&&sess.email||"admin";
- Promise.all([
-  api("fk_board?id=eq.header",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({data:headerData,updated_by:by,updated_at:now})}),
-  api("fk_board?id=eq.schedule",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({data:schedData,updated_by:by,updated_at:now})})
- ]).then(function(){
+ var now=new Date().toISOString(),by=(TC.getSess()||{}).email||"admin";
+ var mem=meta.members.map(function(x){return String(x||"").trim()}).filter(Boolean);
+ api("fk_trips?id=eq."+encodeURIComponent(tripRow.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({title:meta.title,start_date:meta.start_date||null,end_date:meta.end_date||null,members:mem,header:headerData,schedule:schedData,info:infoData,updated_by:by,updated_at:now})}).then(function(){tripRow.title=meta.title;tripRow.start_date=meta.start_date;tripRow.end_date=meta.end_date;tripRow.members=mem;tripRow.updated_at=now;fillTripSel()})
+ .then(function(){
   dirty=false;saving=false;setStatus("✓ 저장 완료 · 보드에 반영됐어요",false);
  }).catch(function(err){
   saving=false;setStatus("저장 실패: "+err.message,true);alert("저장 실패: "+err.message);
@@ -258,7 +301,7 @@ $("adminTabs").addEventListener("click",function(e){
  var b=e.target.closest("button[data-tab]");if(!b)return;
  curTab=b.dataset.tab;
  [].forEach.call($("adminTabs").children,function(x){x.setAttribute("aria-selected",x.dataset.tab===curTab)});
- ["sched","head","places"].forEach(function(t){$("tab-"+t).classList.toggle("hide",t!==curTab)});
+ ["sched","head","places","info"].forEach(function(t){$("tab-"+t).classList.toggle("hide",t!==curTab)});
 });
 
 function plOptions(sel){
@@ -291,12 +334,14 @@ function addItem(dIdx){
 function renderDayTabs(){
  $("dayTabs").innerHTML=schedData.DAYS.map(function(d,i){
   return '<button type="button" data-d="'+i+'" aria-selected="'+(i===curDay)+'"><small>'+esc(d.date)+'</small><b>'+d.n+'일차</b></button>';
- }).join("");
+ }).join("")+'<button type="button" data-adddays="1"><small>일차</small><b>＋ 추가</b></button><button type="button" data-deldays="1"><small>마지막 일차</small><b>－ 삭제</b></button>';
 }
 
 function renderDayEditor(){
  renderDayTabs();
- var d=schedData.DAYS[curDay],rt=schedData.ROUTES[curDay]||{m:"walking",s:[]},foodk=schedData.FOODK||{};
+ var d=schedData.DAYS[curDay];
+ if(!d){$("dayEditor").innerHTML='<div class="note">일정이 없어요. 위의 ＋ 추가로 일차를 만들어 주세요.</div>';return}
+ var rt=schedData.ROUTES[curDay]||{m:"walking",s:[]},foodk=schedData.FOODK||{};
  var h='<div class="card"><h2>'+d.n+'일차 기본 정보</h2>'
   +'<div class="row2"><label class="f">날짜<input data-df="date" value="'+esc(d.date)+'"></label><label class="f">날씨 요약<input data-df="wx" value="'+esc(d.wx)+'"></label></div>'
   +'<label class="f">제목<input data-df="title" value="'+esc(d.title)+'"></label>'
@@ -345,7 +390,7 @@ function renderDayEditor(){
     +'<label class="f"><span style="display:flex;align-items:center;justify-content:space-between"><span>장소 핀 (📍)</span><button type="button" class="btn sm" data-qpin="'+j+'" style="padding:2px 7px;font-size:11px">+ 새 장소</button></span><select data-pin="1">'+plOptions(pk)+'</select></label></div>'
     +(quickPinIdx===j?'<div class="qpin" data-qpbox="'+j+'">'
      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px">📍 새 장소 핀 바로 추가</b>'
-     +'<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((it.title||"후쿠오카")+" 후쿠오카")+'" target="_blank" rel="noopener">🔍 구글 지도 찾기</a></div>'
+     +'<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((it.title||cityName())+cs())+'" target="_blank" rel="noopener">🔍 구글 지도 찾기</a></div>'
      +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it.title||"")+'" placeholder="예: 이치란 텐진 니시도리점"></label>'
      +'<label class="f">구글 지도 공유 링크 (선택 · 비워도 이름 검색으로 열려요)<input class="qp-link" placeholder="https://maps.app.goo.gl/... (비워도 됨)"></label>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-qpsave="'+j+'">핀 만들고 연결</button><button type="button" class="btn sm" data-qpcancel="1">취소</button></div></div>':'')
@@ -402,7 +447,14 @@ function renderDayEditor(){
 
 function renderHeadEditor(){
  var hd=headerData||{};
- $("headEditor").innerHTML='<h2>상단 헤더 정보 (숙소 · 항공편)</h2>'
+ var span=TC.dayDiff(meta.start_date,meta.end_date)+1,nd=schedData.DAYS.length;
+ $("headEditor").innerHTML='<h2>여행 기본 정보</h2>'
+  +'<label class="f">여행 제목<input data-mf="title" value="'+esc(meta.title)+'"></label>'
+  +'<div class="row2"><label class="f">시작일<input type="date" data-mf="start_date" value="'+esc(meta.start_date)+'"></label><label class="f">종료일<input type="date" data-mf="end_date" value="'+esc(meta.end_date)+'"></label></div>'
+  +((span>0&&span!==nd)?'<div class="note">여행 기간은 '+span+'일인데 일정은 '+nd+'일차예요. 일정 탭에서 일차를 더하거나 빼 주세요.</div>':'')
+  +'<div class="row2"><label class="f">멤버 1 이름 (준비물 왼쪽 칸)<input data-mm="0" value="'+esc(meta.members[0])+'"></label><label class="f">멤버 2 이름 (준비물 오른쪽 칸)<input data-mm="1" value="'+esc(meta.members[1])+'"></label></div>'
+  +'<div class="row2"><label class="f">도시 이름 (후기 검색·장소 검색에 붙어요)<input data-hf="city" value="'+esc(hd.city||"")+'"></label><label class="f">시간대 (비우면 Asia/Tokyo)<input data-hf="tz" value="'+esc(hd.tz||"")+'" placeholder="Asia/Tokyo"></label></div>'
+  +'<h2 style="margin-top:16px">상단 헤더 정보 (숙소 · 항공편)</h2>'
   +'<div class="row2"><label class="f">배지<input data-hf="badge" value="'+esc(hd.badge||"")+'"></label><label class="f">페이지 제목<input data-hf="title" value="'+esc(hd.title||"")+'"></label></div>'
   +'<label class="f">날짜 · 인원<input data-hf="who" value="'+esc(hd.who||"")+'"></label>'
   +'<div class="row2"><label class="f">숙소<input data-hf="hotel" value="'+esc(hd.hotel||"")+'"></label><label class="f">체크인 / 아웃<input data-hf="checkin" value="'+esc(hd.checkin||"")+'"></label></div>'
@@ -423,7 +475,7 @@ function renderPlaceEditor(){
   +'<b style="font-size:13.5px">'+(editPlKey?'장소 수정 ('+esc(editPlKey)+')':'+ 새 장소 추가')+'</b>'
   +'<div class="row2" style="margin-top:6px"><label class="f">표시 이름 (필수)<input id="plDisp" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][2]:"")+'" placeholder="예: 이치란 본점"></label>'
   +'<label class="f">고유 키 (비우면 자동 생성)<input id="plKey" value="'+esc(editPlKey||"")+'"'+(editPlKey?' readonly':'')+' placeholder="자동 생성"></label></div>'
-  +'<label class="f">구글 검색 이름 (비우면 표시 이름 + 후쿠오카)<input id="plQuery" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][0]:"")+'" placeholder="예: Ichiran Main Shop Fukuoka"></label>'
+  +'<label class="f">구글 검색 이름 (비우면 표시 이름 + 도시 이름)<input id="plQuery" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][0]:"")+'" placeholder="예: Ichiran Main Shop Fukuoka"></label>'
   +'<label class="f">구글 지도 공유 링크 또는 place_id (선택)<input id="plPid" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][1]:"")+'" placeholder="https://maps.app.goo.gl/... 또는 ChIJ... (비워도 됨)"></label>'
   +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-plsave="1">'+(editPlKey?'수정 반영':'장소 추가')+'</button>'
   +(editPlKey?'<button type="button" class="btn sm" data-plcancel="1">취소</button>':'')+'</div></div>';
@@ -437,9 +489,16 @@ function renderPlaceEditor(){
  $("placeEditor").innerHTML=h;
 }
 
-function renderAll(){renderDayEditor();renderHeadEditor();renderPlaceEditor()}
+function renderInfoEditor(){
+ $("infoEditor").innerHTML='<h2>여행 정보 탭</h2><div class="note">카드(&lt;div class="card"&gt;&lt;h3&gt;제목&lt;/h3&gt;…&lt;/div&gt;)를 이어서 쓰면 제목마다 위쪽 버튼이 생겨요. 로그인한 멤버만 보는 화면이에요.</div>'
+  +'<label class="f">여행 정보 HTML<textarea data-inf="html" rows="14" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px">'+esc(infoData.html)+'</textarea></label>'
+  +'<label class="f">지도 탭 HTML<textarea data-inf="maps" rows="8" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px">'+esc(infoData.maps)+'</textarea></label>';
+}
+function renderAll(){renderDayEditor();renderHeadEditor();renderPlaceEditor();renderInfoEditor()}
 
 $("dayTabs").addEventListener("click",function(e){
+ if(e.target.closest("[data-adddays]")){var n=schedData.DAYS.length;schedData.DAYS.push(TC.emptyDay(n,meta.start_date));schedData.ROUTES.push({m:"walking",s:[]});curDay=n;openIdx=-1;markDirty();renderDayEditor();return}
+ if(e.target.closest("[data-deldays]")){var L=schedData.DAYS.length;if(!L)return;if(schedData.DAYS[L-1].items.length&&!confirm("마지막 일차의 일정 "+schedData.DAYS[L-1].items.length+"개도 같이 지워져요. 삭제할까요?"))return;schedData.DAYS.pop();schedData.ROUTES.length=schedData.DAYS.length;if(curDay>=schedData.DAYS.length)curDay=Math.max(0,schedData.DAYS.length-1);openIdx=-1;markDirty();renderDayEditor();return}
  var b=e.target.closest("button[data-d]");if(!b)return;
  curDay=+b.dataset.d;openIdx=-1;renderDayEditor();
 });
@@ -468,9 +527,7 @@ function runGoogleSearch(){
  gsQuery=q;if(!q)return;
  gsLoading=true;gsErr="";gsList=[];gsPicked=null;renderDayEditor();
  var isUrl=/^https?:\/\//i.test(q);
- ensureToken().then(function(){
-  return authFetch(SB_URL+"/functions/v1/places-search",{method:"POST",body:JSON.stringify({query:q})});
- }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"검색 실패 ("+r.status+")");return d})})
+ TC.fn("places-search",{query:q}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"검색 실패 ("+r.status+")");return d})})
   .then(function(d){
    var list=d.places||[];
    if(!list.length&&!isUrl)return searchOsmJsonp(q);
@@ -506,9 +563,7 @@ function runAiTip(btn,target){
  }
  if(!title){alert("장소 이름을 먼저 입력해 주세요");return}
  var orig=btn.textContent;btn.disabled=true;btn.textContent="✨ 작성 중…";
- ensureToken().then(function(){
-  return authFetch(SB_URL+"/functions/v1/ai-tip",{method:"POST",body:JSON.stringify({title:title,address:address})});
- }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"AI 작성 실패 ("+r.status+")");return d})})
+ TC.fn("ai-tip",{title:title,address:address}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"AI 작성 실패 ("+r.status+")");return d})})
   .then(function(d){
    if(d.tip&&ta){
     ta.value=d.tip;
@@ -536,7 +591,7 @@ $("dayEditor").addEventListener("click",function(e){
   var key=gsPicked.id?Object.keys(schedData.PL).find(function(k){return schedData.PL[k][1]===gsPicked.id}):null;
   if(!key){
    key="p_"+Date.now().toString(36);
-   schedData.PL[key]=[gsPicked.name+" 후쿠오카",gsPicked.id||"",tt];
+   schedData.PL[key]=[gsPicked.name+cs(),gsPicked.id||"",tt];
   }
   var nid=newItemId();
   var ni=schedData.DAYS[curDay].items.push({id:nid,lk:"L"+nid,t:tm,title:tt,desc:desc,tags:tags,pin:key})-1;
@@ -555,7 +610,7 @@ $("dayEditor").addEventListener("click",function(e){
   var disp=qbox.querySelector(".qp-disp").value.trim(),link=qbox.querySelector(".qp-link").value.trim();
   if(!disp){alert("장소 이름을 입력해 주세요");return}
   var key="p_"+Date.now().toString(36);
-  schedData.PL[key]=[disp+" 후쿠오카",link,disp];
+  schedData.PL[key]=[disp+cs(),link,disp];
   schedData.DAYS[curDay].items[sj].pin=key;
   quickPinIdx=-1;markDirty();renderDayEditor();renderPlaceEditor();return;
  }
@@ -663,9 +718,14 @@ $("dayEditor").addEventListener("change",function(e){
 });
 
 $("headEditor").addEventListener("input",function(e){
- var k=e.target.dataset.hf;if(!k)return;
- headerData[k]=e.target.value;markDirty();
+ var t=e.target;
+ if(t.dataset.mf){meta[t.dataset.mf]=t.value;markDirty();return}
+ if(t.dataset.mm!==undefined){meta.members[+t.dataset.mm]=t.value;markDirty();return}
+ var k=t.dataset.hf;if(!k)return;
+ headerData[k]=t.value;markDirty();
 });
+$("headEditor").addEventListener("change",function(e){if(e.target.dataset.mf==="start_date"||e.target.dataset.mf==="end_date")renderHeadEditor()});
+$("infoEditor").addEventListener("input",function(e){var k=e.target.dataset.inf;if(!k)return;infoData[k]=e.target.value;markDirty()});
 
 $("placeEditor").addEventListener("input",function(e){
  if(e.target.id==="plSearchIn"){plSearch=e.target.value;renderPlaceEditor();var el=$("plSearchIn");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
@@ -689,7 +749,7 @@ $("placeEditor").addEventListener("click",function(e){
   if(!disp){alert("표시 이름을 입력해 주세요");return}
   if(!k)k="p_"+Date.now().toString(36);
   if(!/^[a-z0-9_]+$/.test(k)){alert("고유 키는 영문 소문자·숫자·밑줄만 써 주세요 (비우면 자동 생성)");return}
-  if(!q)q=disp+" 후쿠오카";
+  if(!q)q=disp+cs();
   schedData.PL[k]=[q,pid,disp];
   editPlKey=null;markDirty();renderPlaceEditor();renderDayEditor();
  }
@@ -698,10 +758,11 @@ $("placeEditor").addEventListener("click",function(e){
 window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue=""}});
 
 (function init(){
- var s=loadSess();
- if(!s)return;
- sess=s;
- checkAdminAndLoad().catch(function(){saveSess(null)});
+ if(!TC.getSess())return;
+ checkAdminAndLoad().catch(function(err){
+  if(!err.noAdmin&&err.auth)TC.logout();
+  $("lgMsg").className="msg err";$("lgMsg").textContent=err.message||"불러오지 못했어요";
+ });
 })();
 </script>
 </body>
