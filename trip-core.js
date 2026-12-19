@@ -3,6 +3,17 @@ var SB_URL="https://fzbmzennyfttttnfwzuv.supabase.co";
 var SB_KEY="sb_publishable_5HzB2N1DflTxUl2Al5GmvA_w22FnvHu";
 var SK="fk_sess";
 var DOW=["일","월","화","수","목","금","토"];
+var COUNTRY={
+ jp:{code:"jp",name:"일본",tz:"Asia/Tokyo",lang:"ja",voice:"ja-JP",phraseTab:"⛩️ 일본어",langName:"일본어",osmLang:"ko,ja",cc:"jp"},
+ kr:{code:"kr",name:"국내",tz:"Asia/Seoul",lang:"ko",voice:"ko-KR",phraseTab:"",langName:"한국어",osmLang:"ko",cc:"kr"},
+ th:{code:"th",name:"태국",tz:"Asia/Bangkok",lang:"th",voice:"th-TH",phraseTab:"🛕 태국어",langName:"태국어",osmLang:"ko,th",cc:"th"},
+ vn:{code:"vn",name:"베트남",tz:"Asia/Ho_Chi_Minh",lang:"vi",voice:"vi-VN",phraseTab:"🍜 베트남어",langName:"베트남어",osmLang:"ko,vi",cc:"vn"}
+};
+var COUNTRY_ORDER=["jp","kr","th","vn"];
+function country(h){
+ var c=h&&h.country;
+ return COUNTRY[c]||COUNTRY.jp;
+}
 
 function normalizeSchedule(s){
  var o={};Object.keys(s).forEach(function(k){if(["PINS","SUBMAP","ALT","MOVES"].indexOf(k)<0)o[k]=s[k]});
@@ -92,7 +103,7 @@ function mdLabel(ymd){var p=ymdParts(ymd);return p?p.m+"/"+p.d+" ("+dow(ymd)+")"
 function fmtRange(a,b){var p=ymdParts(a),q=ymdParts(b);if(!p)return "";var s=p.y+"."+pad(p.m)+"."+pad(p.d)+"("+dow(a)+")";if(q)s+=" ~ "+(q.y!==p.y?q.y+".":"")+pad(q.m)+"."+pad(q.d)+"("+dow(b)+")";return s}
 function nowIn(tz){
  var p={};
- new Intl.DateTimeFormat("en-GB",{timeZone:tz||"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+ new Intl.DateTimeFormat("en-GB",{timeZone:tz||"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
  return{ymd:p.year+"-"+p.month+"-"+p.day,min:(+p.hour)*60+(+p.minute)};
 }
 function nightsDays(a,b){var n=dayDiff(a,b);if(isNaN(n)||n<0)return "";return n===0?"당일":n+"박 "+(n+1)+"일"}
@@ -121,7 +132,7 @@ function emptySchedule(start,count){
  var d=[],r=[];for(var i=0;i<count;i++){d.push(emptyDay(i,start));r.push({m:"walking",s:[]})}
  return{DAYS:d,PL:{},ROUTES:r,FOODK:{},COORDS:{},v:2};
 }
-return{SB_URL:SB_URL,SB_KEY:SB_KEY,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
+return{SB_URL:SB_URL,SB_KEY:SB_KEY,COUNTRY:COUNTRY,COUNTRY_ORDER:COUNTRY_ORDER,country:country,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
  addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,migrateHeader:migrateHeader,headerView:headerView};
 })();
 if(typeof module!=="undefined")module.exports=TC;
