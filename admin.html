@@ -108,7 +108,7 @@ label.f textarea{resize:vertical;min-height:68px}
         <label class="f">여행 제목<input id="ntTitle" placeholder="예: 오사카 3박 4일"></label>
         <div class="row2"><label class="f">시작일<input type="date" id="ntStart"></label><label class="f">종료일<input type="date" id="ntEnd"></label></div>
         <div class="row2"><label class="f">멤버 1 이름<input id="ntM1"></label><label class="f">멤버 2 이름<input id="ntM2"></label></div>
-        <label class="f">도시 이름 (후기·장소 검색에 붙어요, 비워도 돼요)<input id="ntCity"></label>
+        <div class="row2"><label class="f">나라<select id="ntCountry"><option value="jp">일본</option><option value="kr">국내</option><option value="th">태국</option><option value="vn">베트남</option></select></label><label class="f">도시 이름 (검색에 붙어요, 비워도 됨)<input id="ntCity"></label></div>
         <div class="row2"><label class="f">배지 도시 이름 (영문, 예: OSAKA)<input id="ntBadge"></label><label class="f">인원<select id="ntPeople"><option value="">미정</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
         <label class="f">만드는 방식<select id="ntMode"></select></label>
         <div style="display:flex;gap:6px"><button type="button" class="btn pri" id="ntCreate">만들기</button><button type="button" class="btn" id="ntCancel">취소</button></div>
@@ -185,7 +185,7 @@ function reloadTrips(keepId){
  return api("fk_trips?select=*&order=start_date.desc").then(function(rows){
   trips=rows||[];
   var id=keepId||(tripRow&&tripRow.id);
-  var t=trips.filter(function(x){return x.id===id})[0]||TC.pickTrip(trips,TC.nowIn("Asia/Tokyo").ymd);
+  var t=trips.filter(function(x){return x.id===id})[0]||TC.pickTrip(trips,TC.nowIn("Asia/Seoul").ymd);
   if(t)openTrip(t.id);
   else{tripRow=null;fillTripSel();setStatus("여행이 없어요. + 새 여행으로 만들어 주세요",false);$("newTripBox").classList.remove("hide");fillModes()}
  });
@@ -229,7 +229,7 @@ function createTrip(){
   }
   info=clone(src.info||{html:"",maps:""});
  }else{sched=TC.emptySchedule(start,n);info={html:"",maps:""}}
- var header={badge_city:$("ntBadge").value.trim(),people:+$("ntPeople").value||0,title:title,hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city};
+ var header={country:$("ntCountry").value||"jp",badge_city:$("ntBadge").value.trim(),people:+$("ntPeople").value||0,title:title,hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city};
  var by=(TC.getSess()||{}).email||"admin";
  $("ntCreate").disabled=true;msg.textContent="만드는 중…";
  api("fk_trips",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:id,title:title,start_date:start,end_date:end,members:mem,header:header,schedule:sched,info:info,updated_by:by})})
@@ -349,7 +349,7 @@ function renderDayEditor(){
   +'<label class="f">부제<input data-df="sub" value="'+esc(d.sub)+'"></label>'
   +'<label class="f">참고 (tip)<textarea data-df="tip">'+esc(d.tip||"")+'</textarea></label></div>';
 
- h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">🔍 구글 지도로 일정 바로 추가</h2></div>'
+ h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">🔍 장소 검색으로 일정 바로 추가</h2></div>'
   +'<div class="gsbar"><input id="gsInput" value="'+esc(gsQuery)+'" placeholder="장소 이름 검색 또는 구글 지도 링크 붙여넣기"><button type="button" class="btn pri" data-gsrun="1"'+(gsLoading?' disabled':'')+'>'+(gsLoading?'검색 중…':'검색')+'</button></div>'
   +(gsErr?'<div class="msg err" style="margin:0 0 6px">'+esc(gsErr)+'</div>':'')
   +(gsList.length?gsList.map(function(p,pi){
@@ -392,7 +392,7 @@ function renderDayEditor(){
     +(quickPinIdx===j?'<div class="qpin" data-qpbox="'+j+'">'
      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:13px">📍 새 장소 핀 바로 추가</b>'
      +'<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((it.title||cityName())+cs())+'" target="_blank" rel="noopener">🔍 구글 지도 찾기</a></div>'
-     +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it.title||"")+'" placeholder="예: 이치란 텐진 니시도리점"></label>'
+     +'<label class="f">장소 이름 (표시용)<input class="qp-disp" value="'+esc(it.title||"")+'" placeholder="예: 카페 · 식당 이름"></label>'
      +'<label class="f">구글 지도 공유 링크 (선택 · 비워도 이름 검색으로 열려요)<input class="qp-link" placeholder="https://maps.app.goo.gl/... (비워도 됨)"></label>'
      +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-qpsave="'+j+'">핀 만들고 연결</button><button type="button" class="btn sm" data-qpcancel="1">취소</button></div></div>':'')
     +'<label class="f">직전 장소에서 이동<select data-mvm="1">'
@@ -445,17 +445,21 @@ function renderDayEditor(){
  $("dayEditor").innerHTML=h;
 }
 
+function countryOptions(sel){
+ return TC.COUNTRY_ORDER.map(function(c){return '<option value="'+c+'"'+(sel===c?' selected':'')+'>'+esc(TC.COUNTRY[c].name)+'</option>'}).join("");
+}
 function renderHeadEditor(){
- var hd=headerData||{};
+ var hd=headerData||{},ct=TC.country(hd);
  var span=TC.dayDiff(meta.start_date,meta.end_date)+1,nd=schedData.DAYS.length;
  $("headEditor").innerHTML='<h2>여행 기본 정보</h2>'
   +'<label class="f">여행 제목<input data-mf="title" value="'+esc(meta.title)+'"></label>'
   +'<div class="row2"><label class="f">시작일<input type="date" data-mf="start_date" value="'+esc(meta.start_date)+'"></label><label class="f">종료일<input type="date" data-mf="end_date" value="'+esc(meta.end_date)+'"></label></div>'
   +((span>0&&span!==nd)?'<div class="note">여행 기간은 '+span+'일인데 일정은 '+nd+'일차예요. 날짜를 다시 골라 주세요.</div>':'')
   +'<div class="row2"><label class="f">멤버 1 이름 (준비물 왼쪽 칸)<input data-mm="0" value="'+esc(meta.members[0])+'"></label><label class="f">멤버 2 이름 (준비물 오른쪽 칸)<input data-mm="1" value="'+esc(meta.members[1])+'"></label></div>'
-  +'<div class="row2"><label class="f">도시 이름 (후기 검색·장소 검색에 붙어요)<input data-hf="city" value="'+esc(hd.city||"")+'"></label><label class="f">시간대 (비우면 Asia/Tokyo)<input data-hf="tz" value="'+esc(hd.tz||"")+'" placeholder="Asia/Tokyo"></label></div>'
+  +'<div class="row2"><label class="f">나라<select data-hf="country">'+countryOptions(ct.code)+'</select></label><label class="f">도시 이름 (후기·장소 검색에 붙어요)<input data-hf="city" value="'+esc(hd.city||"")+'"></label></div>'
+  +'<label class="f">시간대 (비우면 나라 시간대 자동: '+esc(ct.tz)+')<input data-hf="tz" value="'+esc(hd.tz||"")+'" placeholder="'+esc(ct.tz)+'"></label>'
   +'<h2 style="margin-top:16px">상단 헤더 정보 (숙소 · 항공편)</h2>'
-  +'<div class="row2"><label class="f">배지 도시 이름 (영문, 박·일은 날짜로 자동)<input data-hf="badge_city" value="'+esc(hd.badge_city||"")+'" placeholder="FUKUOKA"></label><label class="f">페이지 제목<input data-hf="title" value="'+esc(hd.title||"")+'"></label></div>'
+  +'<div class="row2"><label class="f">배지 도시 이름 (영문, 박·일은 날짜로 자동)<input data-hf="badge_city" value="'+esc(hd.badge_city||"")+'" placeholder="예: OSAKA, JEJU, BANGKOK"></label><label class="f">페이지 제목<input data-hf="title" value="'+esc(hd.title||"")+'"></label></div>'
   +'<label class="f">인원<select data-hf="people"><option value="">미정</option>'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<option'+(+hd.people===n?' selected':'')+'>'+n+'</option>'}).join("")+'</select></label>'
   +'<div class="note" id="hdPrev">헤더 미리보기: '+esc(TC.headerView(hd,meta).badge||"(배지 없음)")+' / '+esc(TC.headerView(hd,meta).who||"(날짜 없음)")+'</div>'
   +'<div class="row2"><label class="f">숙소<input data-hf="hotel" value="'+esc(hd.hotel||"")+'"></label><label class="f">체크인 / 아웃<input data-hf="checkin" value="'+esc(hd.checkin||"")+'"></label></div>'
@@ -475,9 +479,9 @@ function renderPlaceEditor(){
   +'<label class="f">검색<input id="plSearchIn" value="'+esc(plSearch)+'" placeholder="장소 이름 또는 키 검색…"></label>'
   +'<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px">'
   +'<b style="font-size:13.5px">'+(editPlKey?'장소 수정 ('+esc(editPlKey)+')':'+ 새 장소 추가')+'</b>'
-  +'<div class="row2" style="margin-top:6px"><label class="f">표시 이름 (필수)<input id="plDisp" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][2]:"")+'" placeholder="예: 이치란 본점"></label>'
+  +'<div class="row2" style="margin-top:6px"><label class="f">표시 이름 (필수)<input id="plDisp" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][2]:"")+'" placeholder="예: 장소 표시 이름"></label>'
   +'<label class="f">고유 키 (비우면 자동 생성)<input id="plKey" value="'+esc(editPlKey||"")+'"'+(editPlKey?' readonly':'')+' placeholder="자동 생성"></label></div>'
-  +'<label class="f">구글 검색 이름 (비우면 표시 이름 + 도시 이름)<input id="plQuery" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][0]:"")+'" placeholder="예: Ichiran Main Shop Fukuoka"></label>'
+  +'<label class="f">지도 검색 이름 (비우면 표시 이름 + 도시 이름)<input id="plQuery" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][0]:"")+'" placeholder="예: 장소 검색 이름"></label>'
   +'<label class="f">구글 지도 공유 링크 또는 place_id (선택)<input id="plPid" value="'+esc(editPlKey&&pl[editPlKey]?pl[editPlKey][1]:"")+'" placeholder="https://maps.app.goo.gl/... 또는 ChIJ... (비워도 됨)"></label>'
   +'<div style="display:flex;gap:6px"><button type="button" class="btn sm pri" data-plsave="1">'+(editPlKey?'수정 반영':'장소 추가')+'</button>'
   +(editPlKey?'<button type="button" class="btn sm" data-plcancel="1">취소</button>':'')+'</div></div>';
@@ -505,6 +509,19 @@ $("dayTabs").addEventListener("click",function(e){
  curDay=+b.dataset.d;openIdx=-1;renderDayEditor();
 });
 
+function osmBoundsParam(){
+ var coords=schedData&&schedData.COORDS||{},lats=[],lngs=[];
+ Object.keys(coords).forEach(function(k){
+  var c=coords[k];
+  if(Array.isArray(c)&&c.length>=2&&isFinite(c[0])&&isFinite(c[1])){lats.push(+c[0]);lngs.push(+c[1])}
+ });
+ if(lats.length){
+  var minLat=Math.min.apply(null,lats)-0.3,maxLat=Math.max.apply(null,lats)+0.3;
+  var minLng=Math.min.apply(null,lngs)-0.3,maxLng=Math.max.apply(null,lngs)+0.3;
+  return "viewbox="+minLng.toFixed(4)+","+maxLat.toFixed(4)+","+maxLng.toFixed(4)+","+minLat.toFixed(4)+"&bounded=0";
+ }
+ return "countrycodes="+TC.country(headerData).cc;
+}
 function searchOsmJsonp(q){
  return new Promise(function(resolve){
   var cb="__fkNom_"+Date.now()+"_"+Math.floor(Math.random()*9999);
@@ -516,11 +533,15 @@ function searchOsmJsonp(q){
    if(!Array.isArray(rows))return resolve([]);
    resolve(rows.map(function(x){
     var nm=String(x.name||String(x.display_name||"").split(",")[0]||"").trim();
-    return {id:"",name:nm,address:String(x.display_name||"").trim(),uri:""};
+    var lat=parseFloat(x.lat),lon=parseFloat(x.lon);
+    var p={id:"",name:nm,address:String(x.display_name||"").trim(),uri:""};
+    if(isFinite(lat)&&isFinite(lon)){p.lat=lat;p.lon=lon}
+    return p;
    }).filter(function(p){return p.name}));
   };
   s.onerror=function(){cleanup();resolve([])};
-  s.src="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&viewbox=130.25,33.70,130.55,33.48&bounded=1&accept-language=ko,ja&json_callback="+cb+"&q="+encodeURIComponent(q);
+  var lang=TC.country(headerData).osmLang||"ko,ja";
+  s.src="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&"+osmBoundsParam()+"&accept-language="+encodeURIComponent(lang)+"&json_callback="+cb+"&q="+encodeURIComponent(q);
   document.head.appendChild(s);
  });
 }
@@ -594,6 +615,10 @@ $("dayEditor").addEventListener("click",function(e){
   if(!key){
    key="p_"+Date.now().toString(36);
    schedData.PL[key]=[gsPicked.name+cs(),gsPicked.id||"",tt];
+  }
+  if(typeof gsPicked.lat==="number"&&typeof gsPicked.lon==="number"&&isFinite(gsPicked.lat)&&isFinite(gsPicked.lon)){
+   schedData.COORDS=schedData.COORDS||{};
+   schedData.COORDS[key]=[+gsPicked.lat.toFixed(6),+gsPicked.lon.toFixed(6)];
   }
   var nid=newItemId();
   var ni=schedData.DAYS[curDay].items.push({id:nid,lk:"L"+nid,t:tm,title:tt,desc:desc,tags:tags,pin:key})-1;
@@ -727,7 +752,11 @@ $("headEditor").addEventListener("input",function(e){
  headerData[k]=k==="people"?(+t.value||0):t.value;markDirty();
  if(k==="people"||k==="badge_city")renderHeadPreview();
 });
-$("headEditor").addEventListener("change",function(e){var f=e.target.dataset.mf;if(f==="start_date"||f==="end_date")syncDays(f)});
+$("headEditor").addEventListener("change",function(e){
+ var t=e.target,f=t.dataset.mf;
+ if(f==="start_date"||f==="end_date"){syncDays(f);return}
+ if(t.dataset.hf==="country"){headerData.country=t.value;markDirty();renderHeadEditor()}
+});
 var lastDates={s:"",e:""};
 function renderHeadPreview(){var n=$("hdPrev");var hv=TC.headerView(headerData,meta);if(n)n.textContent="헤더 미리보기: "+(hv.badge||"(배지 없음)")+" / "+(hv.who||"(날짜 없음)")}
 function relabelDays(){var s=meta.start_date;schedData.DAYS.forEach(function(d,i){d.n=i+1;if(s)d.date=TC.dayLabel(s,i)})}

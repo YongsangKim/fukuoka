@@ -100,7 +100,7 @@ section.tab.on{display:block}
   <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
   <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
   <button role="tab" aria-selected="false" data-tab="maps">🗺️ 지도</button>
-  <button role="tab" aria-selected="false" data-tab="phrase">⛩️ 일본어</button>
+  <button role="tab" aria-selected="false" data-tab="phrase" id="phrasenav">⛩️ 일본어</button>
   <button role="tab" aria-selected="false" data-tab="notes">💡 여행 정보</button>
 </nav>
 
@@ -192,6 +192,11 @@ section.tab.on{display:block}
 .leg{display:flex;align-items:center;gap:8px;margin:-2px 0 6px 14px;padding:6px 10px 6px 12px;border-left:2px dashed var(--line);font-size:12.5px;color:var(--sub)}
 .leg b{color:var(--ink)}
 .leg a{margin-left:auto;font-size:12px;font-weight:700;color:var(--acc);text-decoration:none;border:1px solid var(--acc);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.legbtns{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.legbtns a{margin-left:0}
+.mpk{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;vertical-align:middle}
+.mpk.kk{border:1px solid #d4a100;color:var(--warn);background:var(--warnbg)}
+.mpk.nv2{border:1px solid #03c75a;color:#03a84a}
 .imapbox{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
 .imapbox summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
 .imapbox summary::-webkit-details-marker{display:none}
@@ -292,171 +297,15 @@ section.tab.on{display:block}
 
 <section class="tab" id="phrase">
   <div class="subtabs" id="phbar" role="tablist"></div>
-  <div class="card" data-g="basic" id="ph-basic">
-    <h3>기본 인사 · 의사소통</h3>
-    <div class="phrase"><span class="ko">안녕하세요 (낮 인사)</span><b>こんにちは</b><span class="rd">콘니치와</span></div>
-    <div class="phrase"><span class="ko">고맙습니다</span><b>ありがとうございます</b><span class="rd">아리가토- 고자이마스</span></div>
-    <div class="phrase"><span class="ko">죄송합니다 · 실례합니다</span><b>すみません</b><span class="rd">스미마셍</span></div>
-    <div class="phrase"><span class="ko">네 / 아니요</span><b>はい / いいえ</b><span class="rd">하이 / 이-에</span></div>
-    <div class="phrase"><span class="ko">괜찮아요 (필요 없어요)</span><b>大丈夫です</b><span class="rd">다이조-부 데스</span></div>
-    <div class="phrase"><span class="ko">일본어는 몰라요</span><b>日本語はわかりません</b><span class="rd">니혼고와 와카리마셍</span></div>
-    <div class="phrase"><span class="ko">영어 돼요?</span><b>英語は話せますか</b><span class="rd">에-고와 하나세마스카</span></div>
-    <div class="phrase"><span class="ko">천천히 말해 주세요</span><b>ゆっくりお願いします</b><span class="rd">윳쿠리 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">한 번 더 말해 주세요</span><b>もう一度お願いします</b><span class="rd">모- 이치도 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">여기에 써 주세요</span><b>ここに書いてください</b><span class="rd">코코니 카이테 쿠다사이</span></div>
-  </div>
-  <div class="card" data-g="eat" id="ph-eat">
-    <h3>식당 · 들어갈 때</h3>
-    <div class="phrase"><span class="ko">2명이에요</span><b>二人です</b><span class="rd">후타리 데스</span></div>
-    <div class="phrase"><span class="ko">예약했어요</span><b>予約しています</b><span class="rd">요야쿠 시테 이마스</span></div>
-    <div class="phrase"><span class="ko">예약 없이도 돼요?</span><b>予約なしで大丈夫ですか</b><span class="rd">요야쿠 나시데 다이조-부 데스카</span></div>
-    <div class="phrase"><span class="ko">지금 들어갈 수 있어요?</span><b>今入れますか</b><span class="rd">이마 하이레마스카</span></div>
-    <div class="phrase"><span class="ko">얼마나 기다려요?</span><b>どのくらい待ちますか</b><span class="rd">도노 쿠라이 마치마스카</span></div>
-    <div class="phrase"><span class="ko">카운터석도 괜찮아요</span><b>カウンターでも大丈夫です</b><span class="rd">카운타-데모 다이조-부 데스</span></div>
-    <div class="phrase"><span class="ko">금연석으로 부탁해요</span><b>禁煙席でお願いします</b><span class="rd">킨엔세키데 오네가이시마스</span></div>
-  </div>
-  <div class="card" data-g="eat">
-    <h3>주문할 때</h3>
-    <div class="phrase"><span class="ko">저기요 (부를 때)</span><b>すみません</b><span class="rd">스미마셍</span></div>
-    <div class="phrase"><span class="ko">메뉴판 주세요</span><b>メニューをお願いします</b><span class="rd">메뉴- 오 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">한국어 메뉴 있어요?</span><b>韓国語のメニューはありますか</b><span class="rd">칸코쿠고노 메뉴-와 아리마스카</span></div>
-    <div class="phrase"><span class="ko">추천이 뭐예요?</span><b>おすすめは何ですか</b><span class="rd">오스스메와 난데스카</span></div>
-    <div class="phrase"><span class="ko">이거 주세요</span><b>これをください</b><span class="rd">코레오 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">이거 하나 주세요</span><b>これを一つください</b><span class="rd">코레오 히토츠 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">이거 두 개 주세요</span><b>これを二つください</b><span class="rd">코레오 후타츠 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">같은 걸로 주세요</span><b>同じものをください</b><span class="rd">오나지 모노오 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">이 정식으로 할게요</span><b>この定食でお願いします</b><span class="rd">코노 테-쇼쿠데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">세트로 할게요</span><b>セットでお願いします</b><span class="rd">셋토데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">곱빼기로 주세요</span><b>大盛りでお願いします</b><span class="rd">오-모리데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">작은 사이즈로 주세요</span><b>小盛りでお願いします</b><span class="rd">코모리데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">밥 적게 주세요</span><b>ご飯少なめでお願いします</b><span class="rd">고항 스쿠나메데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">맵지 않게 해 주세요</span><b>辛くしないでください</b><span class="rd">카라쿠 시나이데 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">~ 빼 주세요</span><b>〜抜きでお願いします</b><span class="rd">~누키데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">추가 주문할게요</span><b>追加お願いします</b><span class="rd">츠이카 오네가이시마스</span></div>
-  </div>
-  <div class="card" data-g="eat">
-    <h3>마실 것</h3>
-    <div class="phrase"><span class="ko">물 주세요</span><b>お水をください</b><span class="rd">오미즈오 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">따뜻한 차 주세요</span><b>温かいお茶をください</b><span class="rd">아타타카이 오차오 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">생맥주 두 잔 주세요</span><b>生ビールを二つお願いします</b><span class="rd">나마비-루오 후타츠 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">콜라 주세요</span><b>コーラをください</b><span class="rd">코-라오 쿠다사이</span></div>
-  </div>
-  <div class="card" data-g="eat">
-    <h3>먹는 동안 · 말할 때</h3>
-    <div class="phrase"><span class="ko">잘 먹겠습니다</span><b>いただきます</b><span class="rd">이타다키마스</span></div>
-    <div class="phrase"><span class="ko">맛있어요</span><b>おいしいです</b><span class="rd">오이시-데스</span></div>
-    <div class="phrase"><span class="ko">잘 먹었습니다</span><b>ごちそうさまでした</b><span class="rd">고치소-사마 데시타</span></div>
-    <div class="phrase"><span class="ko">안에 ~가 들어 있어요?</span><b>〜は入っていますか</b><span class="rd">~와 하잇테 이마스카</span></div>
-    <div class="phrase"><span class="ko">화장실 어디예요?</span><b>お手洗いはどこですか</b><span class="rd">오테아라이와 도코데스카</span></div>
-  </div>
-  <div class="card" data-g="eat">
-    <h3>계산할 때</h3>
-    <div class="phrase"><span class="ko">계산해 주세요</span><b>お会計お願いします</b><span class="rd">오카이케- 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">카드 돼요?</span><b>カードは使えますか</b><span class="rd">카-도와 츠카에마스카</span></div>
-    <div class="phrase"><span class="ko">현금만 되나요?</span><b>現金のみですか</b><span class="rd">겐킨 노미 데스카</span></div>
-    <div class="phrase"><span class="ko">따로따로 계산해 주세요</span><b>別々でお願いします</b><span class="rd">베츠베츠데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">영수증 주세요</span><b>領収書をお願いします</b><span class="rd">료-슈-쇼-오 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">포장돼요?</span><b>持ち帰りできますか</b><span class="rd">모치카에리 데키마스카</span></div>
-    <div class="phrase"><span class="ko">여기서 먹고 갈게요</span><b>店内で食べます</b><span class="rd">텐나이데 타베마스</span></div>
-  </div>
-  <div class="card" data-g="shop" id="ph-shop">
-    <h3>쇼핑 · 편의점</h3>
-    <div class="small" style="margin:-4px 0 4px">면세 방식은 가게마다 달라서 계산하기 전에 물어보세요. 여권을 챙기세요.</div>
-    <div class="phrase"><span class="ko">이거 얼마예요?</span><b>これはいくらですか</b><span class="rd">코레와 이쿠라 데스카</span></div>
-    <div class="phrase"><span class="ko">그냥 볼게요</span><b>見ているだけです</b><span class="rd">미테이루 다케 데스</span></div>
-    <div class="phrase"><span class="ko">다른 색 있어요?</span><b>他の色はありますか</b><span class="rd">호카노 이로와 아리마스카</span></div>
-    <div class="phrase"><span class="ko">다른 사이즈 있어요?</span><b>他のサイズはありますか</b><span class="rd">호카노 사이즈와 아리마스카</span></div>
-    <div class="phrase"><span class="ko">입어 봐도 돼요?</span><b>試着してもいいですか</b><span class="rd">시챠쿠 시테모 이-데스카</span></div>
-    <div class="phrase"><span class="ko">면세 되나요?</span><b>免税できますか</b><span class="rd">멘제- 데키마스카</span></div>
-    <div class="phrase"><span class="ko">봉투 주세요</span><b>袋をください</b><span class="rd">후쿠로오 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">봉투는 필요 없어요</span><b>袋はいりません</b><span class="rd">후쿠로와 이리마셍</span></div>
-    <div class="phrase"><span class="ko">선물용으로 포장해 주세요</span><b>プレゼント用に包んでください</b><span class="rd">푸레젠토요-니 츠츤데 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">따로따로 포장해 주세요</span><b>別々に包んでください</b><span class="rd">베츠베츠니 츠츤데 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">(편의점) 데워 주세요</span><b>温めてください</b><span class="rd">아타타메테 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">(편의점) 젓가락 주세요</span><b>お箸をください</b><span class="rd">오하시오 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">카드로 할게요</span><b>カードでお願いします</b><span class="rd">카-도데 오네가이시마스</span></div>
-  </div>
-  <div class="card" data-g="move" id="ph-move">
-    <h3>교통 · 택시</h3>
-    <div class="phrase"><span class="ko">이 버스 하카타역에 가요?</span><b>このバスは博多駅に行きますか</b><span class="rd">코노 바스와 하카타에키니 이키마스카</span></div>
-    <div class="phrase"><span class="ko">~는 어디서 타요?</span><b>〜はどこから乗れますか</b><span class="rd">~와 도코카라 노레마스카</span></div>
-    <div class="phrase"><span class="ko">어디서 갈아타요?</span><b>どこで乗り換えますか</b><span class="rd">도코데 노리카에마스카</span></div>
-    <div class="phrase"><span class="ko">다음 정거장은 어디예요?</span><b>次の停留所はどこですか</b><span class="rd">츠기노 테-류-죠와 도코데스카</span></div>
-    <div class="phrase"><span class="ko">내릴게요</span><b>降ります</b><span class="rd">오리마스</span></div>
-    <div class="phrase"><span class="ko">(택시) ~까지 부탁해요</span><b>〜までお願いします</b><span class="rd">~마데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">(택시) 여기서 세워 주세요</span><b>ここで止めてください</b><span class="rd">코코데 토메테 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">(택시) 트렁크 열어 주세요</span><b>トランクを開けてください</b><span class="rd">토란쿠오 아케테 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">(택시) 카드 돼요?</span><b>カードは使えますか</b><span class="rd">카-도와 츠카에마스카</span></div>
-    <div class="phrase"><span class="ko">코인로커는 어디예요?</span><b>コインロッカーはどこですか</b><span class="rd">코인롯카-와 도코데스카</span></div>
-  </div>
-  <div class="card" data-g="hotel" id="ph-hotel">
-    <h3>호텔</h3>
-    <div class="phrase"><span class="ko">체크인 부탁해요</span><b>チェックインお願いします</b><span class="rd">첵쿠인 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">예약했어요</span><b>予約しています</b><span class="rd">요야쿠 시테 이마스</span></div>
-    <div class="phrase"><span class="ko">짐을 맡겨도 돼요?</span><b>荷物を預けてもいいですか</b><span class="rd">니모츠오 아즈케테모 이-데스카</span></div>
-    <div class="phrase"><span class="ko">택배가 도착했어요?</span><b>荷物は届いていますか</b><span class="rd">니모츠와 토도이테 이마스카</span></div>
-    <div class="phrase"><span class="ko">체크아웃 후에도 짐을 맡길 수 있어요?</span><b>チェックアウト後も荷物を預かってもらえますか</b><span class="rd">첵쿠아우토고모 니모츠오 아즈캇테 모라에마스카</span></div>
-    <div class="phrase"><span class="ko">수건 한 장 더 주세요</span><b>タオルをもう一枚お願いします</b><span class="rd">타오루오 모- 이치마이 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">와이파이 비밀번호 알려 주세요</span><b>Wi-Fiのパスワードを教えてください</b><span class="rd">와이파이노 파스와-도오 오시에테 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">청소는 필요 없어요</span><b>掃除はいりません</b><span class="rd">소-지와 이리마셍</span></div>
-    <div class="phrase"><span class="ko">아침 식사는 몇 시부터예요?</span><b>朝食は何時からですか</b><span class="rd">쵸-쇼쿠와 난지카라 데스카</span></div>
-    <div class="phrase"><span class="ko">택시 불러 주세요</span><b>タクシーを呼んでください</b><span class="rd">타쿠시-오 욘데 쿠다사이</span></div>
-  </div>
-  <div class="card" data-g="massage" id="ph-massage">
-    <h3>마사지 · 접수 &amp; 코스 선택</h3>
-    <div class="phrase"><span class="ko">2명 같이 받을 수 있어요?</span><b>二人一緒に受けられますか</b><span class="rd">후타리 잇쇼니 우케라레마스카</span></div>
-    <div class="phrase"><span class="ko">지금 바로 받을 수 있어요?</span><b>今すぐ受けられますか</b><span class="rd">이마스구 우케라레마스카</span></div>
-    <div class="phrase"><span class="ko">60분 코스로 부탁해요</span><b>60分コースでお願いします</b><span class="rd">로쿠쥽푼 코-스데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">발 마사지 / 전신 마사지</span><b>足つぼマッサージ / 全身マッサージ</b><span class="rd">아시츠보 맛사-지 / 젠신 맛사-지</span></div>
-    <div class="phrase"><span class="ko">오일 마사지 / 건식 마사지</span><b>オイルマッサージ / もみほぐし</b><span class="rd">오이루 맛사-지 / 모미호구시</span></div>
-    <div class="phrase"><span class="ko">갈아입을 옷이 있어요?</span><b>着替えはありますか</b><span class="rd">키가에와 아리마스카</span></div>
-  </div>
-  <div class="card" data-g="massage">
-    <h3>마사지 · 강도 &amp; 부위 요청</h3>
-    <div class="phrase"><span class="ko">조금만 세게 해 주세요</span><b>もう少し強めでお願いします</b><span class="rd">모- 스코시 츠요메데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">조금만 약하게 해 주세요</span><b>もう少し弱めでお願いします</b><span class="rd">모- 스코시 요와메데 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">딱 좋아요</span><b>ちょうどいいです</b><span class="rd">쵸-도 이-데스</span></div>
-    <div class="phrase"><span class="ko">아파요!</span><b>痛いです</b><span class="rd">이타이데스</span></div>
-    <div class="phrase"><span class="ko">여기를 집중적으로 해 주세요</span><b>ここを重点的にお願いします</b><span class="rd">코코오 쥬-텐테키니 오네가이시마스</span></div>
-    <div class="phrase"><span class="ko">여기는 피해서 해 주세요</span><b>ここは避けてください</b><span class="rd">코코와 사케테 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">어깨 / 목 / 허리 / 종아리 / 발바닥</span><b>肩 / 首 / 腰 / ふくらはぎ / 足裏</b><span class="rd">카타 / 쿠비 / 코시 / 후쿠라하기 / 아시우라</span></div>
-    <div class="phrase"><span class="ko">추워요 / 더워요</span><b>寒いです / 暑いです</b><span class="rd">사무이데스 / 아츠이데스</span></div>
-    <div class="phrase"><span class="ko">정말 시원했어요, 감사합니다</span><b>とても気持ちよかったです、ありがとうございます</b><span class="rd">토테모 키모치요캇타데스, 아리가토- 고자이마스</span></div>
-  </div>
-  <div class="card" data-g="help" id="ph-help">
-    <h3>길 · 도움 · 긴급</h3>
-    <div class="small" style="margin:-4px 0 4px">긴급 전화: 경찰 110, 소방·구급 119 (일본)</div>
-    <div class="phrase"><span class="ko">~는 어디예요?</span><b>〜はどこですか</b><span class="rd">~와 도코데스카</span></div>
-    <div class="phrase"><span class="ko">길을 잃었어요</span><b>道に迷いました</b><span class="rd">미치니 마요이마시타</span></div>
-    <div class="phrase"><span class="ko">도와 주세요</span><b>助けてください</b><span class="rd">타스케테 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">몸이 안 좋아요</span><b>具合が悪いです</b><span class="rd">구아이가 와루이데스</span></div>
-    <div class="phrase"><span class="ko">병원에 가고 싶어요</span><b>病院に行きたいです</b><span class="rd">뵤-인니 이키타이데스</span></div>
-    <div class="phrase"><span class="ko">구급차를 불러 주세요</span><b>救急車を呼んでください</b><span class="rd">큐-큐-샤오 욘데 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">경찰을 불러 주세요</span><b>警察を呼んでください</b><span class="rd">케-사츠오 욘데 쿠다사이</span></div>
-    <div class="phrase"><span class="ko">여권을 잃어버렸어요</span><b>パスポートをなくしました</b><span class="rd">파스포-토오 나쿠시마시타</span></div>
-    <div class="phrase"><span class="ko">지갑을 잃어버렸어요</span><b>財布を落としました</b><span class="rd">사이후오 오토시마시타</span></div>
-    <div class="phrase"><span class="ko">도둑맞았어요</span><b>盗まれました</b><span class="rd">누스마레마시타</span></div>
-  </div>
-  <div class="card" data-g="num" id="ph-num">
-    <h3>숫자 · 시간</h3>
-    <div class="phrase"><span class="ko">1 · 2 · 3 · 4 · 5</span><b>一 二 三 四 五</b><span class="rd">이치 · 니 · 산 · 욘 · 고</span></div>
-    <div class="phrase"><span class="ko">6 · 7 · 8 · 9 · 10</span><b>六 七 八 九 十</b><span class="rd">로쿠 · 나나 · 하치 · 큐- · 쥬-</span></div>
-    <div class="phrase"><span class="ko">100 · 1,000 · 10,000</span><b>百 · 千 · 万</b><span class="rd">햐쿠 · 센 · 만</span></div>
-    <div class="phrase"><span class="ko">500엔</span><b>500円</b><span class="rd">고햐쿠 엔</span></div>
-    <div class="phrase"><span class="ko">1,200엔</span><b>1200円</b><span class="rd">센 니햐쿠 엔</span></div>
-    <div class="phrase"><span class="ko">몇 시예요?</span><b>何時ですか</b><span class="rd">난지 데스카</span></div>
-  </div>
-  <div class="card" data-g="tip"><h3>알아두면 좋은 것</h3><ul>
-    <li>식권 자판기(食券機, 쇼켄키)가 입구에 있으면 먼저 사고 자리에 앉아요. 라멘집에 많아요.</li>
-    <li>숫자: 하나 一つ 히토츠 · 둘 二つ 후타츠 · 셋 三つ 밋츠 · 넷 四つ 욧츠</li>
-    <li>현금만 받는 가게는 現金のみ(겐킨 노미)라고 적혀 있어요. 다이치노 우동(1일차)이 그래요. 하카타야(3일차)는 결제 수단을 확인하지 못했으니 현금을 챙기세요.</li>
-  </ul></div>
+  <div class="small" id="phhint" style="margin:-4px 0 8px"></div>
+  <div id="phcards"></div>
 </section>
 
 </div>
 <button type="button" id="topbtn" class="topbtn" aria-label="맨 위로 이동">↑</button>
 
 <script src="trip-core.js?v=1"></script>
+<script src="phrases.js?v=1"></script>
 <script>
 var DAYS=[],PL={},ROUTES=[],FOODK={},COORDS={};
 var api=TC.api;
@@ -466,8 +315,9 @@ function lget(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):de
 function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var memoRow=null,trips=[],trip=null,me=null,members=["멤버1","멤버2"],tz="Asia/Tokyo",tripVer={};
 var curDay=0;
-function jpNow(){return TC.nowIn(tz)}
-function todayIdx(){if(!trip||!trip.start_date)return -1;var i=TC.dayDiff(trip.start_date,jpNow().ymd);return i>=0&&i<DAYS.length?i:-1}
+function curCountry(){return TC.country(trip&&trip.header)}
+function nowLocal(){return TC.nowIn(tz)}
+function todayIdx(){if(!trip||!trip.start_date)return -1;var i=TC.dayDiff(trip.start_date,nowLocal().ymd);return i>=0&&i<DAYS.length?i:-1}
 var checks={},extra=[],prepItems=[],prepReady=false,prepErr="",prepLive=false,pending=0,online=false;
 var prepMe="";
 var prepFilter="all",prepHideDone=false,prepEditId=null;
@@ -552,16 +402,16 @@ function applyInfo(){
 function loadSched(){
  var sch=TC.normalizeSchedule((trip&&trip.schedule)||{});
  DAYS=sch.DAYS;PL=sch.PL;ROUTES=sch.ROUTES;FOODK=sch.FOODK;COORDS=sch.COORDS;
- tz=(trip&&trip.header&&trip.header.tz)||"Asia/Tokyo";
+ tz=(trip&&trip.header&&trip.header.tz)||curCountry().tz;
 }
 function applyTripData(){
- loadSched();setMembers();applyHeader();applyInfo();
+ loadSched();setMembers();applyHeader();applyInfo();applyCountry();
  if(curDay>=DAYS.length)curDay=Math.max(0,DAYS.length-1);
  renderDays();
  if(addOpen===null&&!imapOpen)renderDay();
  if(prepEditId===null)renderPrep();
 }
-function defaultTripId(){var t=TC.pickTrip(trips,TC.nowIn("Asia/Tokyo").ymd);return t?t.id:null}
+function defaultTripId(){var t=TC.pickTrip(trips,TC.nowIn("Asia/Seoul").ymd);return t?t.id:null}
 function renderTripSel(){
  $("triprow").hidden=trips.length<2;
  $("tripsel").innerHTML=trips.map(function(t){return '<option value="'+esc(t.id)+'"'+(trip&&t.id===trip.id?' selected':'')+'>'+esc(t.title||t.id)+'</option>'}).join("");
@@ -675,6 +525,42 @@ function legUrl(fromKey,toKey,mode){
   +"&destination="+enc(t[0]||t[2])+(isPid(t[1])?"&destination_place_id="+t[1]:"")
   +"&travelmode="+(mode||"walking");
 }
+function placeName(k){var p=PL[k];return p?(p[2]||p[0]||""):""}
+function hasCoord(k){var c=COORDS&&COORDS[k];return Array.isArray(c)&&c.length>=2&&isFinite(c[0])&&isFinite(c[1])}
+function kakaoPinUrl(k){
+ var nm=placeName(k);if(!nm)return "#";
+ if(hasCoord(k)){var c=COORDS[k];return "https://map.kakao.com/link/map/"+enc(nm)+","+c[0]+","+c[1]}
+ return "https://map.kakao.com/link/search/"+enc(nm);
+}
+function naverPinUrl(k){
+ var nm=placeName(k);if(!nm)return "#";
+ return "https://map.naver.com/p/search/"+enc(nm);
+}
+function pinLinksHtml(k,icon){
+ if(!k||!PL[k])return "";
+ if(curCountry().code==="kr"){
+  return ' <a class="mpk kk" href="'+kakaoPinUrl(k)+'" target="_blank" rel="noopener" aria-label="카카오맵에서 보기">카카오</a><a class="mpk nv2" href="'+naverPinUrl(k)+'" target="_blank" rel="noopener" aria-label="네이버지도에서 보기">네이버</a>';
+ }
+ return ' <a class="pin" href="'+pinUrl(k)+'" target="_blank" rel="noopener" aria-label="'+(icon==="☕"?esc(PL[k][2]):"지도에서 보기")+'">'+(icon||"📍")+'</a>';
+}
+function legLinksHtml(fromKey,toKey,mode){
+ if(!fromKey||!toKey||fromKey===toKey)return "";
+ if(curCountry().code==="kr"){
+  var fn=placeName(fromKey),tn=placeName(toKey);
+  if(!fn||!tn)return "";
+  if(hasCoord(fromKey)&&hasCoord(toKey)){
+   var fa=COORDS[fromKey],ta=COORDS[toKey];
+   var km=mode==="driving"?"car":(mode==="transit"?"traffic":"walk");
+   var nm=mode==="driving"?"car":(mode==="transit"?"public":"walk");
+   var ku="https://map.kakao.com/link/by/"+km+"/"+enc(fn)+","+fa[0]+","+fa[1]+"/"+enc(tn)+","+ta[0]+","+ta[1];
+   var nu="nmap://route/"+nm+"?slat="+fa[0]+"&slng="+fa[1]+"&sname="+enc(fn)+"&dlat="+ta[0]+"&dlng="+ta[1]+"&dname="+enc(tn)+"&appname=https://yongsangkim.github.io/fukuoka/";
+   return '<span class="legbtns"><a href="'+ku+'" target="_blank" rel="noopener">카카오 ↗</a><a href="'+nu+'">네이버 ↗</a></span>';
+  }
+  return '<a href="https://map.kakao.com/link/search/'+enc(tn)+'" target="_blank" rel="noopener">카카오 검색 ↗</a>';
+ }
+ var lu=legUrl(fromKey,toKey,mode);
+ return lu?'<a href="'+lu+'" target="_blank" rel="noopener">길찾기 ↗</a>':"";
+}
 var MV_META={walking:["🚶","도보"],transit:["🚇","대중교통"],driving:["🚕","택시·차량"]};
 function walkEst(fromKey,toKey){
  var a=COORDS&&COORDS[fromKey],b=COORDS&&COORDS[toKey];
@@ -726,7 +612,7 @@ function moveSummaryHtml(dIdx){
  });
  return chips.length?'<div class="mvsum">'+chips.join("")+'</div>':"";
 }
-var SUBL={"호텔":["🏨","호텔 이용 팁"],"택배":["📦","택배 수령"],"현금":["💴","현금이 필요한 곳"],"비":["☔","비 오는 날 대안"],"로커":["🧳","캐리어와 코인로커"],"귀국":["✈️","귀국날 타임라인"],"지하철":["🚇","지하철 타는 법"],"버스":["🚌","버스 타는 법"],"산책":["🛍️","텐진·다이묘 산책 지도"]};
+var SUBL={"호텔":["🏨","호텔 이용 팁"],"택배":["📦","택배 수령"],"현금":["💴","현금이 필요한 곳"],"비":["☔","비 오는 날 대안"],"로커":["🧳","캐리어와 코인로커"],"귀국":["✈️","귀국날 타임라인"],"지하철":["🚇","지하철 타는 법"],"버스":["🚌","버스 타는 법"],"산책":["🛍️","산책 지도"]};
 var altOpen={};
 var addOpen=null;
 function parseLinks(ik){var r=[];extra.forEach(function(x){var l=String(x.label);if(l.indexOf("§L|")!==0)return;var p=l.split("|");if(p[1]!==ik)return;r.push({id:x.id,url:p[2],title:p.slice(3).join("|")})});return r}
@@ -736,7 +622,7 @@ function linkHtml(ik){var h='<div class="lks">'+parseLinks(ik).map(function(l){r
  return h+'</div>'}
 function cityName(){return (trip&&trip.header&&trip.header.city)||""}
 function nvLink(q){return ' <a class="nv" href="https://search.naver.com/search.naver?ssc=tab.blog.all&query='+encodeURIComponent(q+(cityName()?" "+cityName():""))+'" target="_blank" rel="noopener" aria-label="네이버 블로그 후기 검색">N 후기</a>'}
-function altHtml(it){var a=it.alt;if(!a)return "";return '<details class="alt" data-k="'+it.id+'"'+(altOpen[it.id]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <a class="pin" href="'+pinUrl(x[1])+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+nvLink(x[0].replace(/^카페 /,''))+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
+function altHtml(it){var a=it.alt;if(!a)return "";return '<details class="alt" data-k="'+it.id+'"'+(altOpen[it.id]?" open":"")+'><summary>'+esc(a.l)+'</summary><ol>'+a.i.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?pinLinksHtml(x[1],"📍"):'')+nvLink(x[0].replace(/^카페 /,''))+'<br><span>'+esc(x[2])+'</span></li>'}).join("")+'</ol></details>'}
 function renderDays(){
  $("days").innerHTML=DAYS.map(function(d,i){return '<button data-i="'+i+'"'+(i===todayIdx()?' class="today"':'')+' aria-selected="'+(i===curDay)+'"><small>'+esc(dLabel(d))+'</small><b>'+d.n+'일차</b><span>'+esc(d.wx)+'</span></button>'}).join("");
 }
@@ -775,8 +661,14 @@ function initDayMap(){
  loadLeaflet().then(function(L){
   if(imapInst){try{imapInst.remove()}catch(e){}imapInst=null}
   el.innerHTML="";
-  imapInst=L.map(el,{zoomControl:true,attributionControl:false});
-  L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18}).addTo(imapInst);
+  var isJp=curCountry().code==="jp",isKr=curCountry().code==="kr";
+  imapInst=L.map(el,{zoomControl:true,attributionControl:!isJp});
+  if(isJp){
+   L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18}).addTo(imapInst);
+  }else{
+   if(imapInst.attributionControl)imapInst.attributionControl.setPrefix(false);
+   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(imapInst);
+  }
   var latlngs=stops.map(function(s){return [s.lat,s.lng]});
   L.polyline(latlngs,{color:"#1f2329",weight:3.5,dashArray:"6,7",opacity:0.85}).addTo(imapInst);
   var grouped={};
@@ -791,7 +683,10 @@ function initDayMap(){
    var icon=L.divIcon({className:"",html:'<div class="numpin'+(g.isStart?' start':'')+'">'+label+'</div>',iconSize:[28,28],iconAnchor:[14,14]});
    var mk=L.marker([g.lat,g.lng],{icon:icon}).addTo(imapInst);
    mk.bindTooltip(esc(g.name),{permanent:true,direction:"bottom",offset:[0,12],className:"imaplbl"});
-   mk.bindPopup('<b>'+label+'. '+esc(g.name)+'</b><br><a href="'+pinUrl(g.key)+'" target="_blank" rel="noopener" style="color:#c8572a;font-weight:700">구글 지도 열기 ↗</a>');
+   var popLinks=isKr
+    ?'<a href="'+kakaoPinUrl(g.key)+'" target="_blank" rel="noopener" style="color:#8a6100;font-weight:700;margin-right:8px">카카오맵 ↗</a><a href="'+naverPinUrl(g.key)+'" target="_blank" rel="noopener" style="color:#03a84a;font-weight:700">네이버지도 ↗</a>'
+    :'<a href="'+pinUrl(g.key)+'" target="_blank" rel="noopener" style="color:#c8572a;font-weight:700">구글 지도 열기 ↗</a>';
+   mk.bindPopup('<b>'+label+'. '+esc(g.name)+'</b><br>'+popLinks);
   });
   imapInst.fitBounds(L.latLngBounds(latlngs),{padding:[34,34],maxZoom:16});
   setTimeout(function(){if(imapInst)imapInst.invalidateSize()},150);
@@ -803,22 +698,23 @@ function renderDay(){
  var d=DAYS[curDay];
  if(!d){$("day").innerHTML='<div class="card"><div class="small" style="margin:0">일정이 아직 없어요.</div></div>';return}
  var rt=ROUTES[curDay]||{m:"walking",s:[]};
- var mapHtml='<details class="imapbox" id="imapbox"><summary>🗺️ 동선 지도 펼치기 (번호 핀 · 점선 경로)</summary><div class="imapbar"><span class="imaphint">핀을 누르면 구글 지도 링크가 떠요</span><button type="button" class="imapgps" id="imapgps">🎯 내 위치</button></div><div id="imap" class="imap"></div></details>';
+ var mapHint=curCountry().code==="kr"?"핀을 누르면 카카오·네이버 지도 링크가 떠요":"핀을 누르면 구글 지도 링크가 떠요";
+ var mapHtml='<details class="imapbox" id="imapbox"><summary>🗺️ 동선 지도 펼치기 (번호 핀 · 점선 경로)</summary><div class="imapbar"><span class="imaphint">'+mapHint+'</span><button type="button" class="imapgps" id="imapgps">🎯 내 위치</button></div><div id="imap" class="imap"></div></details>';
  var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p>'+(rt.s.length?'<div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div>':'')+moveSummaryHtml(curDay)+(rt.s.length?'<div class="route2">'+"구간별 이동은 아래 각 항목의 '길찾기'를 누르세요."+'</div>':'')+(rt.s.length?mapHtml:'')+'</div>';
  var lastPin="";
  d.items.forEach(function(it,j){
   var curPin=it.pin||"";
   var mv=it.move;
   if(mv&&MV_META[mv.m]){
-   var lu=(lastPin&&curPin&&lastPin!==curPin)?legUrl(lastPin,curPin,mv.m):"";
+   var legL=(lastPin&&curPin&&lastPin!==curPin)?legLinksHtml(lastPin,curPin,mv.m):"";
    var est=(mv.m==="walking"&&lastPin&&curPin&&lastPin!==curPin)?walkEst(lastPin,curPin):null;
    var timeTxt=mv.t?(' 약 '+esc(mv.t)):(est?(' 약 '+est.min+'분'):'');
    var distTxt=mv.d?(' ('+esc(mv.d)+')'):((mv.m==="walking"&&est)?(' ('+fmtDist(est.m)+')'):'');
-   h+='<div class="leg"><span>'+MV_META[mv.m][0]+' <b>'+MV_META[mv.m][1]+timeTxt+'</b>'+distTxt+'</span>'+(lu?'<a href="'+lu+'" target="_blank" rel="noopener">길찾기 ↗</a>':'')+'</div>';
+   h+='<div class="leg"><span>'+MV_META[mv.m][0]+' <b>'+MV_META[mv.m][1]+timeTxt+'</b>'+distTxt+'</span>'+legL+'</div>';
   }
   if(curPin)lastPin=curPin;
   var key=it.id,done=!!checks[key],tags=(it.tags||[]).map(function(t){var c=t.indexOf("예약 완료")===0?"ok":(t==="예약 불가"||t==="현금만"?"warn":"");return '<span class="tag '+c+'">'+esc(t)+'</span>'}).join("");
-  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it.t+'</span>'+tags+'</div><div class="t">'+esc(it.title)+(curPin?' <a class="pin" href="'+pinUrl(curPin)+'" target="_blank" rel="noopener" aria-label="지도에서 보기">📍</a>':'')+(it.cafes?it.cafes.map(function(k){return ' <a class="pin" href="'+pinUrl(k)+'" target="_blank" rel="noopener" aria-label="'+esc(PL[k][2])+'">☕</a>'}).join(''):'')+(FOODK[curPin]?nvLink(PL[curPin][2]):'')+'</div>'+(it.desc?'<div class="d">'+esc(it.desc)+'</div>':'')+(it.link&&it.link.length?'<div class="lks"><div class="lk"><a href="'+esc(it.link[1])+'" target="_blank" rel="noopener">📝 '+esc(it.link[0])+'</a></div></div>':'')+altHtml(it)+(FOODK[curPin]?linkHtml(it.lk):'')+(it.sub&&it.sub.length?'<div class="sl">'+it.sub.map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
+  h+='<div class="item'+(done?' done':'')+'"><input type="checkbox" data-k="'+key+'" '+(done?'checked':'')+' aria-label="완료"><div class="body"><div class="tags"><span class="tag time">'+it.t+'</span>'+tags+'</div><div class="t">'+esc(it.title)+(curPin?pinLinksHtml(curPin,"📍"):'')+(it.cafes?it.cafes.map(function(k){return pinLinksHtml(k,"☕")}).join(''):'')+(FOODK[curPin]?nvLink(PL[curPin][2]):'')+'</div>'+(it.desc?'<div class="d">'+esc(it.desc)+'</div>':'')+(it.link&&it.link.length?'<div class="lks"><div class="lk"><a href="'+esc(it.link[1])+'" target="_blank" rel="noopener">📝 '+esc(it.link[0])+'</a></div></div>':'')+altHtml(it)+(FOODK[curPin]?linkHtml(it.lk):'')+(it.sub&&it.sub.length?'<div class="sl">'+it.sub.map(function(k){return '<a href="#notes" class="sublink" data-k="'+k+'">'+SUBL[k][0]+' '+SUBL[k][1]+' ›</a>'}).join('')+'</div>':'')+'</div></div>';
  });
  if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
  $("day").innerHTML=h;
@@ -828,7 +724,7 @@ function markNow(){
  var box=$("day");if(!box)return;
  var olds=box.querySelectorAll(".item.now");for(var a=0;a<olds.length;a++){olds[a].classList.remove("now");var tg=olds[a].querySelector(".nowtag");if(tg)tg.remove()}
  if(todayIdx()!==curDay)return;
- var m=jpNow().min,cur=-1,its=DAYS[curDay].items;
+ var m=nowLocal().min,cur=-1,its=DAYS[curDay].items;
  for(var j=0;j<its.length;j++){var q=/^(\d+):(\d+)$/.exec(its[j].t);if(q&&(+q[1])*60+(+q[2])<=m)cur=j}
  if(cur<0)return;
  var els=box.querySelectorAll(".item");if(!els[cur])return;
@@ -987,62 +883,103 @@ function stopRealtime(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&trip){rtStart();pullPrep()}});
 function showTab(name){
+ if(name==="phrase"&&curCountry().code==="kr")name="schedule";
  ["schedule","prep","maps","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
  $("sync").style.display=(name==="schedule"||name==="prep")?"":"none";
  try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name)}catch(e){}
 }
 
-(function(){
- var sec=document.getElementById("phrase"),bar=document.getElementById("phbar");if(!sec||!bar)return;
+var applyCountry=(function(){
+ var sec=document.getElementById("phrase"),bar=document.getElementById("phbar"),hint=document.getElementById("phhint"),cards=document.getElementById("phcards");
  var G=[["basic","기본"],["eat","식당"],["shop","쇼핑"],["move","교통"],["hotel","호텔"],["massage","마사지"],["help","긴급·길"],["num","숫자"],["tip","참고"]];
- bar.innerHTML=G.map(function(g){return '<button data-g="'+g[0]+'" aria-selected="false">'+g[1]+'</button>'}).join("");
- var hint=document.createElement("div");hint.className="small";hint.style.margin="-4px 0 8px";hint.textContent="문장을 누르면 크게 열려요 · 🔊를 누르면 일본어 발음을 들려줘요";
- bar.parentNode.insertBefore(hint,bar.nextSibling);
- function pickJaVoice(){
+ var curLang="",curG="eat";
+ if(bar)bar.innerHTML=G.map(function(g){return '<button data-g="'+g[0]+'" aria-selected="false">'+g[1]+'</button>'}).join("");
+ function pickVoice(lang){
   if(!window.speechSynthesis)return null;
   var vs=speechSynthesis.getVoices()||[];
-  return vs.find(function(x){return /^ja/i.test(x.lang)&&/google|kyoko|otoya|haruka|nanami/i.test(x.name)})||vs.find(function(x){return /^ja/i.test(x.lang)})||null;
+  var re=new RegExp("^"+lang+"\\b","i");
+  return vs.find(function(x){return re.test(x.lang)&&/google|kyoko|otoya|haruka|nanami|kanya|linh/i.test(x.name)})||vs.find(function(x){return re.test(x.lang)})||null;
  }
- function speakJa(text,rate){
+ function speak(text,rate){
+  var ct=curCountry();
   if(!window.speechSynthesis){alert("이 브라우저에서는 음성 재생을 지원하지 않아요");return}
-  var clean=String(text||"").replace(/[〜~]/g,"").replace(/\s*\/\s*/g,"、").trim();
+  var sep=ct.lang==="ja"?"、":", ";
+  var clean=String(text||"").replace(/[〜~]/g,"").replace(/\s*\/\s*/g,sep).trim();
   if(!clean)return;
+  var vs=speechSynthesis.getVoices()||[];
+  var v=pickVoice(ct.lang);
+  if(vs.length&&!v){alert("이 기기에 "+ct.langName+" 음성이 없어 재생할 수 없어요");return}
   try{speechSynthesis.cancel()}catch(e){}
   var u=new SpeechSynthesisUtterance(clean);
-  u.lang="ja-JP";u.rate=rate||0.95;
-  var v=pickJaVoice();if(v)u.voice=v;
+  u.lang=ct.voice;u.rate=rate||0.95;
+  if(v)u.voice=v;
   speechSynthesis.speak(u);
  }
  if(window.speechSynthesis&&speechSynthesis.getVoices)speechSynthesis.getVoices();
- [].forEach.call(sec.querySelectorAll(".phrase"),function(p){
-  var b=document.createElement("button");b.type="button";b.className="phspk";b.textContent="🔊";b.setAttribute("aria-label","일본어 발음 듣기");
-  p.appendChild(b);
- });
  function openPhrase(p){
-  var jp=(p.querySelector("b")&&p.querySelector("b").textContent||"").trim();
+  var loc=(p.querySelector("b")&&p.querySelector("b").textContent||"").trim();
   var ko=(p.querySelector(".ko")&&p.querySelector(".ko").textContent||"").trim();
   var rd=(p.querySelector(".rd")&&p.querySelector(".rd").textContent||"").trim();
   var ov=document.createElement("div");ov.className="phov";
-  ov.innerHTML='<div class="phcard"><div class="pjp">'+esc(jp)+'</div><div class="pko">'+esc(ko)+'</div><div class="prd">'+esc(rd)+'</div><div class="pbtns"><button type="button" class="pri pplay">🔊 듣기</button><button type="button" class="pslow">🐢 천천히</button><button type="button" class="cls pcls">닫기</button></div></div>';
+  ov.innerHTML='<div class="phcard"><div class="pjp">'+esc(loc)+'</div><div class="pko">'+esc(ko)+'</div><div class="prd">'+esc(rd)+'</div><div class="pbtns"><button type="button" class="pri pplay">🔊 듣기</button><button type="button" class="pslow">🐢 천천히</button><button type="button" class="cls pcls">닫기</button></div></div>';
   function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);document.removeEventListener("keydown",onKey);try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
   function onKey(ev){if(ev.key==="Escape")close()}
   ov.addEventListener("click",function(ev){
    if(ev.target===ov||ev.target.closest(".pcls")){close();return}
-   if(ev.target.closest(".pplay")){speakJa(jp,0.95);return}
-   if(ev.target.closest(".pslow")){speakJa(jp,0.65);return}
+   if(ev.target.closest(".pplay")){speak(loc,0.95);return}
+   if(ev.target.closest(".pslow")){speak(loc,0.65);return}
   });
   document.addEventListener("keydown",onKey);
   document.body.appendChild(ov);
  }
- sec.addEventListener("click",function(e){
-  var spk=e.target.closest("button.phspk");
-  if(spk){e.stopPropagation();var p=spk.closest(".phrase"),jp=p&&p.querySelector("b")&&p.querySelector("b").textContent;if(jp)speakJa(jp,0.95);return}
-  var p=e.target.closest(".phrase");if(p)openPhrase(p);
- });
- function pick(v){[].forEach.call(sec.querySelectorAll(":scope > .card[data-g]"),function(c){c.style.display=c.dataset.g===v?"":"none"});[].forEach.call(bar.children,function(b){b.setAttribute("aria-selected",b.dataset.g===v)});try{sessionStorage.setItem("fk_ph",v)}catch(e){}window.scrollTo({top:0})}
- bar.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.g)});
- var v="eat";try{v=sessionStorage.getItem("fk_ph")||"eat"}catch(e){}pick(v);
+ if(sec){
+  sec.addEventListener("click",function(e){
+   var spk=e.target.closest("button.phspk");
+   if(spk){e.stopPropagation();var p=spk.closest(".phrase"),loc=p&&p.querySelector("b")&&p.querySelector("b").textContent;if(loc)speak(loc,0.95);return}
+   var p=e.target.closest(".phrase");if(p)openPhrase(p);
+  });
+ }
+ function pick(v,noScroll){
+  curG=v;
+  if(cards)[].forEach.call(cards.querySelectorAll(":scope > .card[data-g]"),function(c){c.style.display=c.dataset.g===v?"":"none"});
+  if(bar)[].forEach.call(bar.children,function(b){b.setAttribute("aria-selected",b.dataset.g===v)});
+  try{sessionStorage.setItem("fk_ph",v)}catch(e){}
+  if(!noScroll)window.scrollTo({top:0});
+ }
+ if(bar)bar.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.dataset.g)});
+ try{curG=sessionStorage.getItem("fk_ph")||"eat"}catch(e){}
+ function render(ct){
+  var nav=$("phrasenav");
+  if(ct.code==="kr"){
+   if(nav)nav.hidden=true;
+   if(sec&&sec.classList.contains("on"))showTab("schedule");
+   curLang="ko";
+   if(cards)cards.innerHTML="";
+   return;
+  }
+  if(nav){nav.hidden=false;nav.textContent=ct.phraseTab||"⛩️ 일본어"}
+  if(hint)hint.textContent="문장을 누르면 크게 열려요 · 🔊를 누르면 "+ct.langName+" 발음을 들려줘요";
+  if(curLang===ct.lang&&cards&&cards.children.length)return;
+  curLang=ct.lang;
+  var list=(typeof PHRASES!=="undefined"&&PHRASES[ct.lang])||[];
+  if(!cards)return;
+  cards.innerHTML=list.map(function(blk){
+   var h='<div class="card" data-g="'+esc(blk.g)+'"><h3>'+esc(blk.cat)+'</h3>';
+   if(blk.note)h+='<div class="small" style="margin:-4px 0 4px">'+esc(blk.note)+'</div>';
+   if(blk.items&&blk.items.length){
+    h+=blk.items.map(function(it){
+     return '<div class="phrase"><span class="ko">'+esc(it[0])+'</span><b>'+esc(it[1])+'</b><span class="rd">'+esc(it[2])+'</span><button type="button" class="phspk" aria-label="'+esc(ct.langName)+' 발음 듣기">🔊</button></div>';
+    }).join("");
+   }
+   if(blk.tips&&blk.tips.length){
+    h+='<ul>'+blk.tips.map(function(t){return '<li>'+esc(t)+'</li>'}).join("")+'</ul>';
+   }
+   return h+'</div>';
+  }).join("");
+  pick(curG,true);
+ }
+ return function(){render(curCountry())};
 })();
 
 var subCards=[],subNames=[];

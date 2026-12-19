@@ -1,5 +1,5 @@
-var CACHE="fk-cache-v4";
-var PRE=["./","index.html","trip-core.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fukuoka-map.jpg?v=1","fukuoka-underground.jpg?v=1","fukuoka-daimyo.jpg?v=2","icn-duty.jpg?v=1"];
+var CACHE="fk-cache-v5";
+var PRE=["./","index.html","trip-core.js","phrases.js","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fukuoka-map.jpg?v=1","fukuoka-underground.jpg?v=1","fukuoka-daimyo.jpg?v=2","icn-duty.jpg?v=1"];
 self.addEventListener("install",function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(PRE.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}));
 });
@@ -21,6 +21,7 @@ self.addEventListener("fetch",function(e){
  if(req.method!=="GET"||u.origin!==location.origin)return;
  if(req.mode==="navigate"||/\/(index\.html)?$/.test(u.pathname)){e.respondWith(networkFirst(req,"index.html"));return}
  if(/\/trip-core\.js$/.test(u.pathname)){e.respondWith(networkFirst(req,"trip-core.js"));return}
+ if(/\/phrases\.js$/.test(u.pathname)){e.respondWith(networkFirst(req,"phrases.js"));return}
  e.respondWith(fromCache(req).then(function(r){
   if(r)return r;
   return fetch(req).then(function(n){if(n&&n.ok){var cp=n.clone();caches.open(CACHE).then(function(c){c.put(req,cp)})}return n});
