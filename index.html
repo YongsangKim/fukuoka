@@ -56,7 +56,7 @@ header .who{color:#c9ccd1;font-size:13px}
     <div><small>숙소</small><b id="h-hotel"></b></div>
     <div><small>체크인 / 아웃</small><b id="h-checkin"></b></div>
     <div><small>출국</small><b id="h-out"></b><small id="h-out-note"></small></div>
-    <div><small>귀국</small><b id="h-in"></b></div>
+    <div><small>귀국</small><b id="h-in"></b><small id="h-in-note"></small></div>
   </div>
 </header>
 
@@ -538,11 +538,11 @@ function fillCats(){
 function applyHeader(){
  var h=(trip&&trip.header)||{};
  var who=typeof h.who==="string"&&h.who?h.who:(trip?TC.fmtRange(trip.start_date,trip.end_date):"");
- var map={"h-badge":h.badge||"","h-title":h.title||(trip&&trip.title)||"여행 보드","h-who":who,"h-hotel":h.hotel||"","h-checkin":h.checkin||"","h-out":h.out_flight||"","h-out-note":h.out_note||"","h-in":h.in_flight||""};
+ var map={"h-badge":h.badge||"","h-title":h.title||(trip&&trip.title)||"여행 보드","h-who":who,"h-hotel":h.hotel||"","h-checkin":h.checkin||"","h-out":h.out_flight||"","h-out-note":h.out_note||"","h-in":h.in_flight||"","h-in-note":h.in_note||""};
  Object.keys(map).forEach(function(id){var el=$(id);if(el)el.textContent=map[id]});
  $("h-badge").hidden=!map["h-badge"];
  ["h-hotel","h-checkin","h-out","h-in"].forEach(function(id){$(id).parentNode.hidden=!map[id]});
- $("h-out-note").hidden=!map["h-out-note"];
+ $("h-out-note").hidden=!map["h-out-note"];$("h-in-note").hidden=!map["h-in-note"];
  $("hgrid").hidden=!["h-hotel","h-checkin","h-out","h-in"].some(function(id){return map[id]});
  document.title=map["h-title"];
 }

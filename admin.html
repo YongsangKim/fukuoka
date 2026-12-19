@@ -228,7 +228,7 @@ function createTrip(){
   }
   info=clone(src.info||{html:"",maps:""});
  }else{sched=TC.emptySchedule(start,n);info={html:"",maps:""}}
- var header={badge:"",title:title,who:TC.fmtRange(start,end),hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",city:city};
+ var header={badge:"",title:title,who:TC.fmtRange(start,end),hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city};
  var by=(TC.getSess()||{}).email||"admin";
  $("ntCreate").disabled=true;msg.textContent="만드는 중…";
  api("fk_trips",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:id,title:title,start_date:start,end_date:end,members:mem,header:header,schedule:sched,info:info,updated_by:by})})
@@ -460,7 +460,8 @@ function renderHeadEditor(){
   +'<div class="row2"><label class="f">숙소<input data-hf="hotel" value="'+esc(hd.hotel||"")+'"></label><label class="f">체크인 / 아웃<input data-hf="checkin" value="'+esc(hd.checkin||"")+'"></label></div>'
   +'<label class="f">출국 항공편<input data-hf="out_flight" value="'+esc(hd.out_flight||"")+'"></label>'
   +'<label class="f">출국 메모 (탑승구 · 정시 여부 등)<input data-hf="out_note" value="'+esc(hd.out_note||"")+'"></label>'
-  +'<label class="f">귀국 항공편<input data-hf="in_flight" value="'+esc(hd.in_flight||"")+'"></label>';
+  +'<label class="f">귀국 항공편<input data-hf="in_flight" value="'+esc(hd.in_flight||"")+'"></label>'
+  +'<label class="f">귀국 메모 (탑승구 · 정시 여부 등)<input data-hf="in_note" value="'+esc(hd.in_note||"")+'"></label>';
 }
 
 function renderPlaceEditor(){
