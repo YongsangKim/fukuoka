@@ -130,3 +130,15 @@ where not exists (select 1 from public.fk_prep where trip_id = '_template');
 drop policy if exists fk_prep_hide_template_legacy on public.fk_prep;
 create policy fk_prep_hide_template_legacy on public.fk_prep as restrictive for all to anon
   using (trip_id <> '_template') with check (trip_id <> '_template');
+
+-- 여행별 공유 메모 (옛 암호 메모 fk_secret 을 대신한다). 멤버 누구나 읽고 고친다.
+create table if not exists public.fk_memo (
+  trip_id text primary key references public.fk_trips(id) on delete cascade,
+  body text not null default '',
+  updated_by text,
+  updated_at timestamptz not null default now()
+);
+alter table public.fk_memo enable row level security;
+drop policy if exists fk_member_all on public.fk_memo;
+create policy fk_member_all on public.fk_memo for all to authenticated using (public.fk_is_member()) with check (public.fk_is_member());
+grant select, insert, update, delete on public.fk_memo to authenticated;

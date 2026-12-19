@@ -431,8 +431,7 @@ function renderDayEditor(){
  });
  h+='</div>';
 
- h+='<div class="card"><h2>'+d.n+'일차 구글지도 동선 ('+(rt.s||[]).length+'곳)</h2>'
-  +((rt.s||[]).length>10?'<div class="note" style="color:var(--err)">⚠️ 구글 지도는 출발·도착 포함 최대 10곳까지만 동선에 표시돼요. 현재 '+(rt.s||[]).length+'곳이니 '+(rt.s.length-10)+'곳을 빼 주세요.</div>':'')
+ h+='<div class="card"><h2>'+d.n+'일차 동선 ('+(rt.s||[]).length+'곳)</h2>'
   +'<label class="f">이동 수단<select data-rtm="1"><option value="walking"'+(rt.m==="walking"?' selected':'')+'>도보 (walking)</option><option value="driving"'+(rt.m==="driving"?' selected':'')+'>차량 (driving)</option></select></label>'
   +(rt.s||[]).map(function(k,si){
    var nm=schedData.PL[k]?schedData.PL[k][2]+" ("+k+")":k;

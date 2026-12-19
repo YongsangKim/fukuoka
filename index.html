@@ -185,8 +185,6 @@ section.tab.on{display:block}
 .mapov .scr{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .mapov img{display:block;width:100%;height:auto}
 .mapov.zoom img{width:260%;max-width:none}
-.cprow{display:flex;gap:8px;margin-top:8px}.cpday,.mapview{flex:1;border:1px solid var(--acc);background:none;color:var(--acc);border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
-.cpday.mapa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--acc);color:#fff}
 .mapbtn{display:block;margin-top:10px;background:var(--acc);color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:11px;border-radius:12px;font-size:15px}
 .route{margin-top:8px;font-size:13px;color:var(--ink)}.route2{font-size:12px;color:var(--sub);margin-top:2px}
 .mvsum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -223,10 +221,12 @@ section.tab.on{display:block}
 .grp{margin:14px 0 2px;font-weight:700;font-size:14px;color:var(--acc)}.grp span{color:var(--sub);font-weight:600;font-size:12px}
 .small{color:var(--sub);font-size:12.5px;margin-top:8px}
 .vnote{font-size:13px;color:var(--mut,#666);margin:0 0 8px;line-height:1.5}
-.vstate{font-size:13px;font-weight:700;margin:0 0 8px}
-#vault input[type=password],#vault textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;margin:0 0 8px}
-#vault button{border:0;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;margin:0 6px 6px 0}
+#memo input[type=password],#memo textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;margin:0 0 8px}
+#memo button{border:0;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;margin:0 6px 6px 0}
+#memo [hidden]{display:none}
 .vview{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.7;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;user-select:text}
+.vview a{color:var(--acc);word-break:break-all}
+.mmeta{font-size:12px;color:var(--sub)}
 .vmsg{font-size:13px;min-height:18px;margin-top:4px}
 .vdet{margin-top:8px;font-size:13px}
 .topbtn{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:var(--dark);color:#fff;font-size:20px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.24);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .18s,transform .18s}
@@ -275,25 +275,17 @@ section.tab.on{display:block}
   <div class="subtabs" id="subtabs" role="tablist"></div>
   <div id="notescards"></div>
   <div class="card" id="notesempty" hidden><div class="small" style="margin:0">여행 정보가 아직 없어요. 관리자 화면의 '여행 정보' 탭에서 넣을 수 있어요.</div></div>
-  <div class="card" id="vault">
-    <h3>🔒 개인 메모 (암호화)</h3>
-    <p class="vnote">예약번호·주차 비번 같은 민감한 내용용이에요. 이 기기 안에서 비밀번호로 암호화한 뒤, <b>암호문만</b> 두 분이 함께 쓰는 공유 저장소(Supabase)에 올려요. 비밀번호 없이는 아무도(만든 사람도) 못 읽어요. 비밀번호는 10자 이상으로 하고 <b>잊으면 복구할 수 없어요</b>. 여권번호처럼 꼭 필요하지 않은 건 넣지 마세요.</p>
-    <div id="vstate" class="vstate"></div>
-    <div id="vlock">
-      <input type="password" id="vpw" placeholder="비밀번호" autocomplete="off">
-      <input type="password" id="vpw2" placeholder="비밀번호 한 번 더 (처음 만들 때만)" autocomplete="off" style="display:none">
-      <button type="button" id="vopen">열기</button>
-    </div>
-    <div id="vedit" style="display:none">
-      <div id="vview" class="vview"></div>
-      <textarea id="vtext" maxlength="4000" rows="12" placeholder="여기에 메모를 적으세요" autocomplete="off" spellcheck="false" style="display:none"></textarea>
-      <div class="vbtns"><button type="button" id="vedt">수정</button><button type="button" id="vsave" style="display:none">암호화해서 저장</button><button type="button" id="vcancel" style="display:none">취소</button><button type="button" id="vclose">잠그기</button></div>
-    </div>
-    <div class="vmsg" id="vmsg"></div>
-    <details class="vdet"><summary>다른 기기로 옮기기 (암호문)</summary>
-      <p class="vnote">암호문은 비밀번호 없이는 읽을 수 없어서 카톡으로 보내도 안전해요.</p>
-      <textarea id="vcode" rows="3" placeholder="암호문" spellcheck="false"></textarea>
-      <div class="vbtns"><button type="button" id="vcopy">암호문 복사</button><button type="button" id="vimport">붙여넣은 암호문 적용</button></div>
+  <div class="card" id="memo">
+    <h3>📝 메모</h3>
+    <div id="mview" class="vview"></div>
+    <textarea id="mtext" maxlength="8000" rows="12" placeholder="예약번호·숙소 전화·주차 정보처럼 함께 볼 내용을 적으세요" spellcheck="false" hidden></textarea>
+    <div class="vbtns"><button type="button" id="medit">수정</button><button type="button" id="msave" hidden>저장</button><button type="button" id="mcancel" hidden>취소</button></div>
+    <div class="mmeta" id="mmeta"></div>
+    <div class="vmsg" id="mmsg"></div>
+    <details class="vdet" id="mold" hidden><summary>옛 비밀 메모 가져오기</summary>
+      <p class="vnote">예전에 비밀번호로 잠가 둔 메모가 있어요. 그 비밀번호를 넣으면 풀어서 위 메모에 넣어 드려요. 확인하고 저장하면 옛 메모는 지워져요.</p>
+      <input type="password" id="moldpw" placeholder="옛 비밀번호" autocomplete="off">
+      <button type="button" id="moldbtn">풀어서 가져오기</button>
     </details>
   </div>
 </section>
@@ -472,7 +464,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function lget(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
 function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var trips=[],trip=null,me=null,members=["멤버1","멤버2"],tz="Asia/Tokyo",tripVer={};
+var memoRow=null,trips=[],trip=null,me=null,members=["멤버1","멤버2"],tz="Asia/Tokyo",tripVer={};
 var curDay=0;
 function jpNow(){return TC.nowIn(tz)}
 function todayIdx(){if(!trip||!trip.start_date)return -1;var i=TC.dayDiff(trip.start_date,jpNow().ymd);return i>=0&&i<DAYS.length?i:-1}
@@ -518,7 +510,7 @@ function cachePut(){
  var s=TC.getSess();if(!s)return;
  var c=cacheGet()||{email:s.email,data:{}};
  c.me=me;c.trips=trips;c.ts=Date.now();c.data=c.data||{};
- if(trip)c.data[trip.id]={checks:checks,extra:extra,prep:prepItems};
+ if(trip)c.data[trip.id]={checks:checks,extra:extra,prep:prepItems,memo:memoRow};
  lset("fk_cache",c);
 }
 function setMembers(){
@@ -581,11 +573,13 @@ function selectTrip(id){
   lset("fk_trip",trip.id);
   var c=cacheGet(),d=c&&c.data&&c.data[trip.id];
   if(d){checks=d.checks||{};extra=d.extra||[];prepItems=d.prep||[];prepReady=true;sortPrep()}
+  if(window.memoLoad)memoLoad(d&&d.memo||null);
   loadSched();
   var t=todayIdx();curDay=t>=0?t:lget("fk_day_"+trip.id,0);
   if(curDay<0||curDay>=DAYS.length)curDay=0;
  }else{curDay=0}
  renderTripSel();applyTripData();
+ if(trip&&window.memoRefresh)memoRefresh();
 }
 function pullTrips(){
  return api("fk_trips?select=id,updated_at").then(function(rows){
@@ -634,7 +628,6 @@ function startApp(){
  selectTrip(id);
  renderPrepMe();setSync();
  startRealtime();
- if(window.vaultRefresh)window.vaultRefresh();
  var h=(location.hash||"").slice(1);if(["prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h);
  pull();
 }
@@ -663,7 +656,7 @@ function boot(){
 }
 function doLogout(msg){
  stopRealtime();
- if(window.vaultReset)window.vaultReset();
+ if(window.memoReset)window.memoReset();
  TC.logout();
  trips=[];trip=null;me=null;DAYS=[];PL={};ROUTES=[];FOODK={};COORDS={};checks={};extra=[];prepItems=[];prepReady=false;tripVer={};infoSig="\u0002";
  ["day","days","preplist","notescards","mapscards"].forEach(function(id){$(id).innerHTML=""});
@@ -671,15 +664,6 @@ function doLogout(msg){
 }
 function enc(x){return encodeURIComponent(x)}
 function isPid(x){return typeof x==="string"&&/^ChIJ/.test(x)}
-function routeUrl(r){
- var f=PL[r.s[0]],l=PL[r.s[r.s.length-1]],mid=r.s.slice(1,-1).map(function(k){return PL[k]});
- var u="https://www.google.com/maps/dir/?api=1&origin="+enc(f[0]||f[2])+(isPid(f[1])?"&origin_place_id="+f[1]:"")+"&destination="+enc(l[0]||l[2])+(isPid(l[1])?"&destination_place_id="+l[1]:"");
- if(mid.length){
-  u+="&waypoints="+mid.map(function(m){return enc(m[0]||m[2])}).join("%7C");
-  if(mid.every(function(m){return isPid(m[1])}))u+="&waypoint_place_ids="+mid.map(function(m){return m[1]}).join("%7C");
- }
- return u+"&travelmode="+r.m;
-}
 function pinUrl(k){
  var p=PL[k];if(!p)return "#";
  if(p[1]&&/^https?:\/\//i.test(p[1]))return p[1];
@@ -761,8 +745,6 @@ function openMap(src,alt){src=src||"fukuoka-map.jpg?v=1";alt=alt||"여행 지도
  o.addEventListener("click",function(e){var t=e.target;if(t.closest(".mc")){document.body.removeChild(o)}else if(t.closest(".mz")){var z=o.classList.toggle("zoom");t.textContent=z?"축소":"확대"}});document.body.appendChild(o)}
 document.addEventListener("click",function(e){var t=e.target;if(t.closest&&t.closest("img.mapthumb")){var im=t.closest("img.mapthumb");openMap(im.getAttribute("data-src"),im.getAttribute("data-alt"))}else if(t.closest&&t.closest("button.mapview"))openMap()});
 function dLabel(d){var i=DAYS.indexOf(d);return trip&&trip.start_date&&i>=0?TC.dayLabel(trip.start_date,i):d.date}
-function dayText(d){return "["+(cityName()?cityName()+" ":"")+d.n+"일차] "+dLabel(d).replace(" ","")+" "+d.title+"\n"+d.items.map(function(it){return it.t+" "+it.title}).join("\n")}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.cpday");if(!b)return;var t=b.dataset.m==="all"?DAYS.map(dayText).join("\n\n"):dayText(DAYS[curDay]),o=b.textContent;function ok(){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent=o},1500)}function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="복사 실패"}document.body.removeChild(a)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 var leafletPromise=null,imapInst=null,gpsMarker=null,imapOpen=false;
 function loadLeaflet(){
  if(window.L)return Promise.resolve(window.L);
@@ -822,7 +804,7 @@ function renderDay(){
  if(!d){$("day").innerHTML='<div class="card"><div class="small" style="margin:0">일정이 아직 없어요.</div></div>';return}
  var rt=ROUTES[curDay]||{m:"walking",s:[]};
  var mapHtml='<details class="imapbox" id="imapbox"><summary>🗺️ 동선 지도 펼치기 (번호 핀 · 점선 경로)</summary><div class="imapbar"><span class="imaphint">핀을 누르면 구글 지도 링크가 떠요</span><button type="button" class="imapgps" id="imapgps">🎯 내 위치</button></div><div id="imap" class="imap"></div></details>';
- var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p><div class="cprow">'+(rt.s.length?'<a class="cpday mapa" href="'+routeUrl(rt)+'" target="_blank" rel="noopener">🗺️ 구글지도 동선</a>':'')+'<button type="button" class="cpday" data-m="one">📋 이 날 일정 복사</button><button type="button" class="cpday" data-m="all">📋 전체 일정 복사</button></div>'+(rt.s.length?'<div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div>':'')+moveSummaryHtml(curDay)+(rt.s.length?'<div class="route2">'+(rt.m==="driving"?"전체 동선은 순서 확인용이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.":"도보 기준 선이에요. 구간별 이동은 아래 각 항목의 '길찾기'를 누르세요.")+'</div>':'')+(rt.s.length?mapHtml:'')+'</div>';
+ var h='<div class="dayhead"><h2>'+d.n+'일차 · '+esc(d.title)+'</h2><p>'+esc(d.sub)+'</p>'+(rt.s.length?'<div class="route">'+rt.s.map(function(k){return esc(PL[k][2])}).join(" → ")+'</div>':'')+moveSummaryHtml(curDay)+(rt.s.length?'<div class="route2">'+"구간별 이동은 아래 각 항목의 '길찾기'를 누르세요."+'</div>':'')+(rt.s.length?mapHtml:'')+'</div>';
  var lastPin="";
  d.items.forEach(function(it,j){
   var curPin=it.pin||"";
@@ -1082,59 +1064,66 @@ $("subtabs").addEventListener("click",function(e){var b=e.target.closest("button
 window.fkOpenSub=function(label){for(var i=0;i<subNames.length;i++){if(subNames[i].indexOf(label)>=0){pickSub(String(i));return true}}return false};
 
 (function(){
- var saved="",KEY="fk_secret",T=new TextEncoder(),D=new TextDecoder(),busy=false,cur=null,pw="",timer=0;
- function b64(u){var a=new Uint8Array(u),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t)}
- function ub(s){var t=atob(s),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a}
- function msg(t,bad){var m=$("vmsg");m.textContent=t;m.style.color=bad?"#c0392b":"inherit"}
- function key(p,salt){return crypto.subtle.importKey("raw",T.encode(p),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
- function enc(p,text){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  return key(p,salt).then(function(k){return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,T.encode(text))}).then(function(ct){return{v:1,t:Date.now(),s:b64(salt),i:b64(iv),c:b64(ct)}})}
- function dec(p,b){return key(p,ub(b.s)).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:ub(b.i)},k,ub(b.c))}).then(function(x){return D.decode(x)})}
- function valid(b){return b&&b.v===1&&b.s&&b.i&&b.c}
- function loadLocal(){try{var v=JSON.parse(localStorage.getItem(KEY)||"null");return valid(v)?v:null}catch(e){return null}}
- function saveLocal(b){try{localStorage.setItem(KEY,JSON.stringify(b))}catch(e){}}
- function setState(){
-  var has=!!cur;
-  $("vstate").textContent=has?"🔒 잠겨 있어요 · 비밀번호를 입력하세요":"아직 메모가 없어요 · 비밀번호를 정해서 새로 만드세요";
-  $("vpw2").style.display=has?"none":"";
-  $("vopen").textContent=has?"열기":"새로 만들기";
-  $("vcode").value=has?JSON.stringify(cur):"";
+ var row=null,editing=false,busy=false,old=null,oldPw="",T=new TextEncoder(),D=new TextDecoder();
+ try{localStorage.removeItem("fk_secret")}catch(e){}
+ function msg(t,bad){var m=$("mmsg");m.textContent=t||"";m.style.color=bad?"#c0392b":"inherit"}
+ function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)|(\+\d[\d\- ]{6,}\d|\b0\d{1,3}-\d{3,4}-\d{4}\b)/g,function(m,u,p){
+  if(u)return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>';
+  return '<a href="tel:'+p.replace(/[^\d+]/g,"")+'">'+p+'</a>'})}
+ function pad2(n){return (n<10?"0":"")+n}
+ function fmtAt(s){var d=new Date(s);return isNaN(d)?"":(d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())}
+ function who(){return me?(me.name||String(me.email||"").split("@")[0]):""}
+ function mode(ed){editing=ed;$("mview").hidden=ed;$("mtext").hidden=!ed;$("medit").hidden=ed;$("msave").hidden=!ed;$("mcancel").hidden=!ed}
+ function show(){
+  var b=row&&row.body||"";
+  $("mview").innerHTML=b?linkify(b):'<span style="color:var(--sub)">아직 메모가 없어요. 수정을 눌러 적어 주세요.</span>';
+  $("mmeta").textContent=row&&row.updated_at?"마지막 수정: "+(row.updated_by?row.updated_by+" · ":"")+fmtAt(row.updated_at):"";
+  $("mold").hidden=!old;
  }
- function mode(ed){$("vview").style.display=ed?"none":"";$("vtext").style.display=ed?"":"none";$("vedt").style.display=ed?"none":"";$("vsave").style.display=ed?"":"none";$("vcancel").style.display=ed?"":"none"}
- function show(t){saved=t;$("vview").textContent=t||"(비어 있어요. 수정을 눌러 적어 주세요)";$("vtext").value=t;mode(false)}
- function lock(){pw="";saved="";$("vview").textContent="";$("vtext").value="";$("vedit").style.display="none";$("vlock").style.display="";$("vpw").value="";$("vpw2").value="";clearTimeout(timer);setState()}
- function arm(){clearTimeout(timer);timer=setTimeout(function(){lock();msg("자동으로 잠겼어요")},120000)}
- function remote(){return api("fk_secret?select=data&id=eq.1").then(function(r){if(r&&r[0]&&r[0].data){var b=JSON.parse(r[0].data);return valid(b)?b:null}return null}).catch(function(){return undefined})}
- function push(b){return api("fk_secret?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id:1,data:JSON.stringify(b),updated_at:new Date().toISOString()})}).then(function(){return true}).catch(function(){return false})}
- function refresh(){return remote().then(function(r){var l=loadLocal();
-  if(r&&(!l||r.t>=l.t)){cur=r;saveLocal(r)}else{cur=l;if(l&&r===null)push(l)}
-  setState()})}
- $("vopen").addEventListener("click",function(){
-  if(busy)return;var p=$("vpw").value;
-  if(cur){busy=true;msg("확인 중…");dec(p,cur).then(function(t){pw=p;show(t);$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 열려 있어요 (2분 뒤 자동 잠금)";msg("");arm()}).catch(function(){msg("비밀번호가 맞지 않아요",true)}).then(function(){busy=false})}
-  else{
-   if(p.length<10){msg("비밀번호는 10자 이상이어야 해요",true);return}
-   if(/^\d+$/.test(p)){msg("숫자만으로는 안전하지 않아요. 글자를 섞어 주세요",true);return}
-   if(p!==$("vpw2").value){msg("두 비밀번호가 달라요",true);return}
-   pw=p;saved="";$("vtext").value="";mode(true);$("vlock").style.display="none";$("vedit").style.display="";$("vstate").textContent="🔓 새 메모 작성 중";msg("");arm();
-  }
+ function keep(){memoRow=row;cachePut()}
+ function refresh(){
+  if(!trip){row=null;show();return Promise.resolve()}
+  var id=trip.id;
+  return api("fk_memo?select=*&trip_id=eq."+encodeURIComponent(id)).then(function(r){
+   if(!trip||trip.id!==id)return;row=r&&r[0]||null;keep();if(!editing)show()
+  }).catch(function(){}).then(function(){
+   return api("fk_secret?select=data&id=eq.1").then(function(r){var b=null;try{b=r&&r[0]&&r[0].data?JSON.parse(r[0].data):null}catch(e){}old=b&&b.v===1&&b.s&&b.i&&b.c?b:null;show()}).catch(function(){old=null;show()});
+  });
+ }
+ function ub(s){var t=atob(s),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a}
+ function dec(p,b){return crypto.subtle.importKey("raw",T.encode(p),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(b.s),iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"])}).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:ub(b.i)},k,ub(b.c))}).then(function(x){return D.decode(x)})}
+ function conflict(){
+  if(confirm("다른 분이 방금 메모를 고쳤어요. 새로 불러올까요?\n(지금 쓴 내용은 사라져요)")){mode(false);msg("");refresh()}
+  else msg("저장하지 않았어요. 쓴 내용을 복사해 둔 뒤 취소하고 다시 고쳐 주세요",true);
+ }
+ $("medit").addEventListener("click",function(){$("mtext").value=row&&row.body||"";mode(true);msg("");$("mtext").focus()});
+ $("mcancel").addEventListener("click",function(){mode(false);show();msg("")});
+ $("msave").addEventListener("click",function(){
+  if(busy||!trip)return;busy=true;msg("저장 중…");
+  var id=trip.id,data={body:$("mtext").value,updated_by:who(),updated_at:new Date().toISOString()};
+  var p=row?api("fk_memo?trip_id=eq."+encodeURIComponent(id)+"&updated_at=eq."+encodeURIComponent(row.updated_at),{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(data)})
+   :api("fk_memo",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(Object.assign({trip_id:id},data))});
+  p.then(function(r){
+   if(!r||!r.length){conflict();return}
+   row=r[0];keep();mode(false);show();msg("저장했어요");
+   if(oldPw&&old)api("fk_secret?id=eq.1",{method:"DELETE"}).then(function(){old=null;oldPw="";show()}).catch(function(){});
+  },function(e){if(e&&e.status===409)conflict();else msg("저장하지 못했어요 (인터넷 연결을 확인해 주세요)",true)}).then(function(){busy=false});
  });
- $("vsave").addEventListener("click",function(){
-  if(busy||!pw)return;busy=true;msg("암호화 중…");
-  var nt=$("vtext").value;enc(pw,nt).then(function(b){cur=b;saveLocal(b);return push(b)}).then(function(ok){show(nt);$("vstate").textContent="🔓 열려 있어요 (2분 뒤 자동 잠금)";
-   msg(ok?"저장했어요 · 같은 비밀번호로 다른 기기에서도 열려요":"이 기기에만 저장했어요 (공유 저장소 연결 안 됨). 아래 '암호문'으로 옮길 수 있어요",!ok);arm()
-  }).catch(function(){msg("저장하지 못했어요",true)}).then(function(){busy=false;$("vcode").value=cur?JSON.stringify(cur):""});
+ $("moldbtn").addEventListener("click",function(){
+  var p=$("moldpw").value;if(!old||!p||busy)return;
+  if(!window.crypto||!crypto.subtle){msg("이 브라우저에서는 옛 메모를 풀 수 없어요",true);return}
+  busy=true;msg("푸는 중…");
+  dec(p,old).then(function(t){
+   oldPw=p;$("moldpw").value="";
+   if(!editing){$("mtext").value=row&&row.body||"";mode(true)}
+   var c=$("mtext").value;$("mtext").value=c?c+"\n\n"+t:t;
+   msg("가져왔어요. 확인하고 저장을 눌러 주세요");
+  }).catch(function(){msg("비밀번호가 맞지 않아요",true)}).then(function(){busy=false});
  });
- $("vedt").addEventListener("click",function(){mode(true);$("vtext").focus();arm()});
- $("vcancel").addEventListener("click",function(){$("vtext").value=saved;mode(false);msg("")});
- $("vclose").addEventListener("click",function(){lock();msg("")});
- $("vcopy").addEventListener("click",function(){var el=$("vcode");el.select();try{navigator.clipboard.writeText(el.value).then(function(){msg("복사했어요")},function(){document.execCommand("copy");msg("복사했어요")})}catch(e){document.execCommand("copy");msg("복사했어요")}});
- $("vimport").addEventListener("click",function(){try{var b=JSON.parse($("vcode").value.trim());if(!valid(b))throw 0;cur=b;saveLocal(b);push(b);lock();msg("적용했어요. 비밀번호로 열어 보세요")}catch(e){msg("암호문 형식이 올바르지 않아요",true)}});
- document.addEventListener("visibilitychange",function(){if(document.hidden&&pw)lock()});
- if(!window.crypto||!crypto.subtle){$("vlock").style.display="none";setState();msg("이 브라우저에서는 암호화를 쓸 수 없어요 (https 주소로 접속하세요)",true);return}
- setState();
- window.vaultRefresh=refresh;
- window.vaultReset=function(){lock();cur=null;setState();msg("")};
+ window.memoLoad=function(r){row=r||null;memoRow=row;if(!editing)show()};
+ window.memoRefresh=refresh;
+ window.memoReset=function(){row=null;old=null;oldPw="";memoRow=null;mode(false);show();msg("")};
+ show();
 })();
 $("day").addEventListener("toggle",function(e){
  var d=e.target;
