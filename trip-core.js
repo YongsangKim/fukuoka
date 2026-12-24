@@ -60,7 +60,7 @@ function refresh(){
  var s=getSess();
  if(!s||!s.refresh_token)return Promise.reject(mkErr("로그인이 필요해요",{auth:true}));
  refreshing=authPost("refresh_token",{refresh_token:s.refresh_token}).then(function(r){
-  if(!r.ok)throw mkErr("세션이 만료됐어요",{auth:true,status:r.status});
+  if(!r.ok)throw mkErr("세션이 만료됐어요",{auth:r.status<500&&r.status!==429,status:r.status});
   return r.json().then(function(d){var n=toSess(d,s.email);setSess(n);return n});
  }).then(function(n){refreshing=null;return n},function(e){refreshing=null;throw e});
  return refreshing;
@@ -93,6 +93,114 @@ function fn(name,body){
   return fetch(SB_URL+"/functions/v1/"+name,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify(body)});
  });
 }
+
+/* 일정 고치기: 같은 변경을 두 번 적용해도 결과가 같게(다시 보내도 안전하게) 값은 모두 "바뀐 뒤의 값"으로 적는다 */
+function dayPins(d){return d.items.map(function(x){return x.pin||""}).filter(Boolean)}
+function markMoves(d){
+ var last="";
+ d.items.forEach(function(x){
+  if(x.move&&(x.move.t||x.move.d)&&x.move.f===undefined)x.move.f=last;
+  if(x.pin)last=x.pin;
+ });
+}
+function moveFor(mv,prev){
+ if(!mv||mv.f===undefined||mv.f===(prev||""))return mv;
+ return{m:mv.m,t:"",d:""};
+}
+function syncRoute(s,di,before){
+ var r=s.ROUTES[di],after=dayPins(s.DAYS[di]);if(!r||!r.s)return;
+ var inB=r.s.filter(function(k){return before.indexOf(k)>=0});
+ if(before.length===after.length&&inB.join("|")===before.join("|")){
+  var n=0;r.s=r.s.map(function(k){return before.indexOf(k)>=0?after[n++]:k});
+ }else r.s=r.s.filter(function(k){return before.indexOf(k)<0||after.indexOf(k)>=0});
+}
+function toMin(t){var m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?+m[1]*60+ +m[2]:null}
+function shiftTime(t,n){var m=toMin(t);if(m===null)return t;m=Math.min(1439,Math.max(0,m+n));return pad(Math.floor(m/60))+":"+pad(m%60)}
+function applySched(s,op){
+ var di=-1,j=-1;
+ if(op.id)s.DAYS.forEach(function(d,i){d.items.forEach(function(x,k){if(x.id===op.id){di=i;j=k}})});
+ if(op.a==="set"){
+  if(j>=0)Object.keys(op.f).forEach(function(k){s.DAYS[di].items[j][k]=op.f[k]});
+ }else if(op.a==="del"){
+  if(j<0)return s;
+  var b=dayPins(s.DAYS[di]);markMoves(s.DAYS[di]);
+  s.DAYS[di].items.splice(j,1);syncRoute(s,di,b);
+ }else if(op.a==="add"){
+  var d=s.DAYS[op.di];if(!d||d.items.some(function(x){return x.id===op.item.id}))return s;
+  var t=toMin(op.item.t),at=d.items.length;
+  if(t!==null)for(var i=0;i<d.items.length;i++){var u=toMin(d.items[i].t);if(u!==null&&u>t){at=i;break}}
+  markMoves(d);d.items.splice(at,0,JSON.parse(JSON.stringify(op.item)));
+ }else if(op.a==="order"){
+  var dd=s.DAYS[op.di];if(!dd)return s;
+  var bf=dayPins(dd),by={};markMoves(dd);
+  dd.items.forEach(function(x){by[x.id]=x});
+  var ids=op.ids.filter(function(x){return by[x]}),n=0;
+  dd.items=dd.items.map(function(x){return ids.indexOf(x.id)>=0?by[ids[n++]]:x});
+  syncRoute(s,op.di,bf);
+ }
+ return s;
+}
+
+/* 저장 대기열: 바꾼 내용을 먼저 폰에 적어 두고 차례대로 보낸다. 인터넷이 끊기면 남겨 뒀다가 다시 보낸다 */
+var Q=(function(){
+ var running=null;
+ function key(){var s=getSess();return s?"fk_q_"+s.email:null}
+ function ops(){var k=key();if(!k)return [];try{return JSON.parse(localStorage.getItem(k)||"[]")||[]}catch(e){return []}}
+ function put(a){var k=key();if(!k)return;try{if(a.length)localStorage.setItem(k,JSON.stringify(a));else localStorage.removeItem(k)}catch(e){}}
+ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+ function push(op){
+  var a=ops();op.u=uid();
+  if(op.k)for(var i=a.length-1;i>=0&&!a[i].bar;i--){
+   if(a[i].k!==op.k)continue;
+   op.b=Object.assign({},a[i].b,op.b);a.splice(i,1);break;
+  }
+  a.push(op);put(a);
+ }
+ function drop(us){put(ops().filter(function(o){return us.indexOf(o.u)<0}))}
+ function send(o){return api(o.p,{method:o.m,headers:{Prefer:o.pf||"return=minimal"},body:o.b===undefined?undefined:JSON.stringify(o.b)})}
+ function sendSched(list){
+  var id=list[0].sched,tries=0,last=null;
+  function go(){
+   return api("fk_trips?select=id,schedule,updated_at&id=eq."+encodeURIComponent(id)).then(function(r){
+    var row=r&&r[0];if(!row)throw mkErr("여행을 찾지 못했어요",{status:404});
+    if(tries&&row.updated_at===last)throw mkErr("일정을 고칠 권한이 없어요",{status:403});
+    if(++tries>5)throw mkErr("다른 분이 계속 고치고 있어요",{status:503});
+    last=row.updated_at;
+    var s=normalizeSchedule(row.schedule||{});list.forEach(function(o){applySched(s,o.o)});
+    var by=(getSess()||{}).email||"",now=new Date().toISOString();
+    return (list[0].rpc
+     ?api("rpc/fk_save_schedule",{method:"POST",body:JSON.stringify({p_trip:id,p_schedule:s,p_expected:row.updated_at})})
+     :api("fk_trips?id=eq."+encodeURIComponent(id)+"&updated_at=eq."+encodeURIComponent(row.updated_at),{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({schedule:s,updated_by:by,updated_at:now})})
+    ).then(function(x){return x&&x.length?x[0]:go()});
+   });
+  }
+  return go();
+ }
+ function keepable(e){return !e.status||e.auth||e.net||e.status===401||e.status===408||e.status===429||e.status>=500}
+ function step(h){
+  var a=ops();if(!a.length)return Promise.resolve();
+  var o=a[0],list=[o];
+  if(o.sched)for(var i=1;i<a.length&&a[i].sched===o.sched;i++)list.push(a[i]);
+  var us=list.map(function(x){return x.u});
+  return (o.sched?sendSched(list):send(o)).then(function(r){
+   drop(us);
+   if(o.ins&&r&&r[0])put(JSON.parse(JSON.stringify(ops()).split(String(o.ins)).join(String(r[0].id))));
+   if(o.sched)h.sched&&h.sched(r);else h.done&&h.done(o,r);
+  },function(e){
+   if(keepable(e))throw e;
+   drop(us);h.drop&&h.drop(o,e);
+  }).then(function(){return step(h)});
+ }
+ function flush(h){
+  if(running)return running;
+  if(!ops().length)return Promise.resolve();
+  var go=function(){return step(h||{})};
+  running=(typeof navigator!=="undefined"&&navigator.locks?navigator.locks.request("fk_q",{ifAvailable:true},function(l){return l?go():undefined}):go())
+   .then(function(){running=null},function(e){running=null;throw e});
+  return running;
+ }
+ return{ops:ops,size:function(){return ops().length},push:push,flush:flush,clear:function(){put([])}};
+})();
 
 function pad(n){return (n<10?"0":"")+n}
 function ymdParts(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");return m?{y:+m[1],m:+m[2],d:+m[3]}:null}
@@ -132,7 +240,7 @@ function emptySchedule(start,count){
  var d=[],r=[];for(var i=0;i<count;i++){d.push(emptyDay(i,start));r.push({m:"walking",s:[]})}
  return{DAYS:d,PL:{},ROUTES:r,FOODK:{},COORDS:{},v:2};
 }
-return{SB_URL:SB_URL,SB_KEY:SB_KEY,COUNTRY:COUNTRY,COUNTRY_ORDER:COUNTRY_ORDER,country:country,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
+return{Q:Q,applySched:applySched,moveFor:moveFor,shiftTime:shiftTime,toMin:toMin,SB_URL:SB_URL,SB_KEY:SB_KEY,COUNTRY:COUNTRY,COUNTRY_ORDER:COUNTRY_ORDER,country:country,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
  addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,migrateHeader:migrateHeader,headerView:headerView};
 })();
 if(typeof module!=="undefined")module.exports=TC;

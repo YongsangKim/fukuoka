@@ -107,9 +107,9 @@ label.f textarea{resize:vertical;min-height:68px}
       <div id="newTripBox" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
         <label class="f">여행 제목<input id="ntTitle" placeholder="예: 오사카 3박 4일"></label>
         <div class="row2"><label class="f">시작일<input type="date" id="ntStart"></label><label class="f">종료일<input type="date" id="ntEnd"></label></div>
-        <div class="row2"><label class="f">멤버 1 이름<input id="ntM1"></label><label class="f">멤버 2 이름<input id="ntM2"></label></div>
+        <label class="f">멤버 이름 (쉼표로 나눠 적기, 10명까지)<input id="ntMem" placeholder="예: 가람, 나루, 다온"></label>
         <div class="row2"><label class="f">나라<select id="ntCountry"><option value="jp">일본</option><option value="kr">국내</option><option value="th">태국</option><option value="vn">베트남</option></select></label><label class="f">도시 이름 (검색에 붙어요, 비워도 됨)<input id="ntCity"></label></div>
-        <div class="row2"><label class="f">배지 도시 이름 (영문, 예: OSAKA)<input id="ntBadge"></label><label class="f">인원<select id="ntPeople"><option value="">미정</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
+        <div class="row2"><label class="f">배지 도시 이름 (영문, 예: OSAKA)<input id="ntBadge"></label><label class="f">인원<select id="ntPeople"><option value="">멤버 수와 같게</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
         <label class="f">만드는 방식<select id="ntMode"></select></label>
         <div style="display:flex;gap:6px"><button type="button" class="btn pri" id="ntCreate">만들기</button><button type="button" class="btn" id="ntCancel">취소</button></div>
         <div class="msg" id="ntMsg"></div>
@@ -142,7 +142,7 @@ label.f textarea{resize:vertical;min-height:68px}
   </div>
 </div>
 
-<script src="trip-core.js?v=1"></script>
+<script src="trip-core.js?v=2"></script>
 <script>
 var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","버스","산책"];
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
@@ -198,8 +198,8 @@ function fillModes(){
 }
 function openTrip(id){
  tripRow=trips.filter(function(t){return t.id===id})[0];if(!tripRow)return;
- meta={title:tripRow.title||"",start_date:tripRow.start_date||"",end_date:tripRow.end_date||"",members:(tripRow.members||[]).slice(0,2)};
- while(meta.members.length<2)meta.members.push("");
+ meta={title:tripRow.title||"",start_date:tripRow.start_date||"",end_date:tripRow.end_date||"",members:(tripRow.members||[]).slice()};
+ if(!meta.members.length)meta.members.push("");
  headerData=TC.migrateHeader(clone(tripRow.header||{}));lastDates={s:meta.start_date,e:meta.end_date};
  schedData=normalizeSchedule(clone(tripRow.schedule||{}));
  while(schedData.ROUTES.length<schedData.DAYS.length)schedData.ROUTES.push({m:"walking",s:[]});
@@ -212,7 +212,7 @@ function openTrip(id){
 function createTrip(){
  var msg=$("ntMsg");msg.className="msg";msg.textContent="";
  var title=$("ntTitle").value.trim(),start=$("ntStart").value,end=$("ntEnd").value,city=$("ntCity").value.trim();
- var mem=[$("ntM1").value.trim(),$("ntM2").value.trim()].filter(Boolean);
+ var mem=$("ntMem").value.split(/[,，、]/).map(function(x){return x.trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i}).slice(0,10);
  var n=TC.dayDiff(start,end)+1;
  if(!title||!start||!end){msg.className="msg err";msg.textContent="제목과 날짜를 입력해 주세요";return}
  if(!(n>=1&&n<=60)){msg.className="msg err";msg.textContent="종료일은 시작일 이후여야 하고 60일 안이어야 해요";return}
@@ -229,7 +229,7 @@ function createTrip(){
   }
   info=clone(src.info||{html:"",maps:""});
  }else{sched=TC.emptySchedule(start,n);info={html:"",maps:""}}
- var header={country:$("ntCountry").value||"jp",badge_city:$("ntBadge").value.trim(),people:+$("ntPeople").value||0,title:title,hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city};
+ var header={country:$("ntCountry").value||"jp",badge_city:$("ntBadge").value.trim(),people:+$("ntPeople").value||mem.length,title:title,hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city};
  var by=(TC.getSess()||{}).email||"admin";
  $("ntCreate").disabled=true;msg.textContent="만드는 중…";
  api("fk_trips",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:id,title:title,start_date:start,end_date:end,members:mem,header:header,schedule:sched,info:info,updated_by:by})})
@@ -287,10 +287,15 @@ $("btnBackup").addEventListener("click",backupTrip);
 
 $("btnSave").addEventListener("click",function(){
  if(!dirty||saving)return;
+ var ms=meta.members.map(function(x){return String(x||"").trim()});while(ms.length&&!ms[ms.length-1])ms.pop();
+ if(ms.some(function(x,i){return !x||ms.indexOf(x)!==i})){alert("멤버 이름이 비었거나 같은 이름이 있어요. 기본 정보에서 확인해 주세요");return}
  saving=true;setStatus("저장 중…",true);
  var now=new Date().toISOString(),by=(TC.getSess()||{}).email||"admin";
  var mem=meta.members.map(function(x){return String(x||"").trim()}).filter(Boolean);
- api("fk_trips?id=eq."+encodeURIComponent(tripRow.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({title:meta.title,start_date:meta.start_date||null,end_date:meta.end_date||null,members:mem,header:headerData,schedule:schedData,info:infoData,updated_by:by,updated_at:now})}).then(function(){tripRow.title=meta.title;tripRow.start_date=meta.start_date;tripRow.end_date=meta.end_date;tripRow.members=mem;tripRow.updated_at=now;fillTripSel()})
+ var row=tripRow;
+ api("fk_trips?id=eq."+encodeURIComponent(row.id)+"&updated_at=eq."+encodeURIComponent(row.updated_at),{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({title:meta.title,start_date:meta.start_date||null,end_date:meta.end_date||null,members:mem,header:headerData,schedule:schedData,info:infoData,updated_by:by,updated_at:now})}).then(function(r){
+  if(!r||!r.length)throw new Error("그사이 보드에서 일정이 바뀌었어요. 덮어쓰지 않게 멈췄어요. 새로고침해서 최신 내용을 불러온 뒤 다시 고쳐 주세요");
+  Object.assign(row,r[0]);fillTripSel()})
  .then(function(){
   dirty=false;saving=false;setStatus("✓ 저장 완료 · 보드에 반영됐어요",false);
  }).catch(function(err){
@@ -455,7 +460,7 @@ function renderHeadEditor(){
   +'<label class="f">여행 제목<input data-mf="title" value="'+esc(meta.title)+'"></label>'
   +'<div class="row2"><label class="f">시작일<input type="date" data-mf="start_date" value="'+esc(meta.start_date)+'"></label><label class="f">종료일<input type="date" data-mf="end_date" value="'+esc(meta.end_date)+'"></label></div>'
   +((span>0&&span!==nd)?'<div class="note">여행 기간은 '+span+'일인데 일정은 '+nd+'일차예요. 날짜를 다시 골라 주세요.</div>':'')
-  +'<div class="row2"><label class="f">멤버 1 이름 (준비물 왼쪽 칸)<input data-mm="0" value="'+esc(meta.members[0])+'"></label><label class="f">멤버 2 이름 (준비물 오른쪽 칸)<input data-mm="1" value="'+esc(meta.members[1])+'"></label></div>'
+  +'<div class="row2">'+meta.members.map(function(n,i){return '<label class="f">멤버 '+(i+1)+' 이름<input data-mm="'+i+'" value="'+esc(n)+'"></label>'}).join("")+'</div><div style="display:flex;gap:6px;margin:6px 0 10px">'+(meta.members.length<10?'<button type="button" class="btn sm" data-mmadd>+ 멤버</button>':'')+(meta.members.length>1?'<button type="button" class="btn sm" data-mmdel>마지막 멤버 빼기</button>':'')+'</div>'
   +'<div class="row2"><label class="f">나라<select data-hf="country">'+countryOptions(ct.code)+'</select></label><label class="f">도시 이름 (후기·장소 검색에 붙어요)<input data-hf="city" value="'+esc(hd.city||"")+'"></label></div>'
   +'<label class="f">시간대 (비우면 나라 시간대 자동: '+esc(ct.tz)+')<input data-hf="tz" value="'+esc(hd.tz||"")+'" placeholder="'+esc(ct.tz)+'"></label>'
   +'<h2 style="margin-top:16px">상단 헤더 정보 (숙소 · 항공편)</h2>'
@@ -550,14 +555,14 @@ function runGoogleSearch(){
  gsQuery=q;if(!q)return;
  gsLoading=true;gsErr="";gsList=[];gsPicked=null;renderDayEditor();
  var isUrl=/^https?:\/\//i.test(q);
- TC.fn("places-search",{query:q}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"검색 실패 ("+r.status+")");return d})})
-  .then(function(d){
-   var list=d.places||[];
-   if(!list.length&&!isUrl)return searchOsmJsonp(q);
-   return list;
-  })
+ var city=cityName(),server=function(){
+  return TC.fn("places-search",{query:q,city:city,country:TC.country(headerData).cc}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"검색 실패 ("+r.status+")");return isUrl||d.v===2||city==="후쿠오카"?d.places||[]:[]})});
+ };
+ (isUrl?server():searchOsmJsonp(q)
+  .then(function(l){return l.length||!city||q.indexOf(city)>=0?l:searchOsmJsonp(q+" "+city)})
+  .then(function(l){return l.length?l:server()}))
   .catch(function(err){
-   if(!isUrl)return searchOsmJsonp(q);
+   if(!isUrl)return [];
    gsErr=err.message||"검색 오류";return [];
   })
   .then(function(list){
@@ -586,7 +591,7 @@ function runAiTip(btn,target){
  }
  if(!title){alert("장소 이름을 먼저 입력해 주세요");return}
  var orig=btn.textContent;btn.disabled=true;btn.textContent="✨ 작성 중…";
- TC.fn("ai-tip",{title:title,address:address}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"AI 작성 실패 ("+r.status+")");return d})})
+ TC.fn("ai-tip",{title:title,address:address||[TC.country(headerData).name,cityName()].filter(Boolean).join(" "),city:cityName(),country:TC.country(headerData).name}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"AI 작성 실패 ("+r.status+")");return d})})
   .then(function(d){
    if(d.tip&&ta){
     ta.value=d.tip;
@@ -678,13 +683,13 @@ $("dayEditor").addEventListener("input",function(e){
   if(t.dataset.mvt!==undefined){
    var curMv=it.move;
    var v=t.value.trim();
-   if(curMv){curMv.t=v;markDirty()}else if(v){it.move={m:"walking",t:v,d:""};markDirty()}
+   if(curMv){curMv.t=v;delete curMv.f;markDirty()}else if(v){it.move={m:"walking",t:v,d:""};markDirty()}
    return;
   }
   if(t.dataset.mvd!==undefined){
    var curMd=it.move;
    var vd=t.value.trim();
-   if(curMd){curMd.d=vd;markDirty()}else if(vd){it.move={m:"walking",t:"",d:vd};markDirty()}
+   if(curMd){curMd.d=vd;delete curMd.f;markDirty()}else if(vd){it.move={m:"walking",t:"",d:vd};markDirty()}
    return;
   }
   if(t.dataset.if!==undefined){it[["t","title","desc"][+t.dataset.if]]=t.value;markDirty();return}
@@ -751,6 +756,12 @@ $("headEditor").addEventListener("input",function(e){
  var k=t.dataset.hf;if(!k)return;
  headerData[k]=k==="people"?(+t.value||0):t.value;markDirty();
  if(k==="people"||k==="badge_city")renderHeadPreview();
+});
+$("headEditor").addEventListener("click",function(e){
+ if(e.target.closest("[data-mmadd]"))meta.members.push("");
+ else if(e.target.closest("[data-mmdel]"))meta.members.pop();
+ else return;
+ markDirty();renderHeadEditor();
 });
 $("headEditor").addEventListener("change",function(e){
  var t=e.target,f=t.dataset.mf;

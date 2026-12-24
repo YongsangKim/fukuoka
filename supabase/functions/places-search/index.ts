@@ -47,23 +47,22 @@ async function resolveGoogleMapsUrl(raw: string) {
   }
 }
 
-async function searchOSM(query: string) {
+async function searchOSM(query: string, city: string, cc: string) {
   const headers = {
     "User-Agent": "fukuoka-trip-board/1.0 (https://yongsangkim.github.io/fukuoka/)",
     "Accept-Language": "ko,ja;q=0.8,en;q=0.5",
   };
-  const fetchNom = async (q: string, bounded: boolean) => {
+  const fetchNom = async (q: string) => {
     const u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=1"
-      + "&viewbox=130.25,33.70,130.55,33.48" + (bounded ? "&bounded=1" : "")
+      + (cc ? "&countrycodes=" + cc : "")
       + "&q=" + encodeURIComponent(q);
     const r = await fetch(u, { headers });
     if (!r.ok) return [];
     const arr = await r.json();
     return Array.isArray(arr) ? arr : [];
   };
-  let rows = await fetchNom(query, true);
-  if (!rows.length) rows = await fetchNom(query + " 후쿠오카", false);
-  if (!rows.length) rows = await fetchNom(query + " Fukuoka", false);
+  let rows = city ? await fetchNom(query + " " + city) : [];
+  if (!rows.length) rows = await fetchNom(query);
 
   return rows.map((x: Record<string, unknown>) => {
     const name = String(x.name || String(x.display_name || "").split(",")[0] || "").trim();
@@ -72,7 +71,9 @@ async function searchOSM(query: string) {
       id: "",
       name,
       address: disp,
-      uri: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name + " 후쿠오카"),
+      uri: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((name + " " + city).trim()),
+      lat: Number(x.lat),
+      lon: Number(x.lon),
     };
   }).filter((p: { name: string }) => p.name);
 }
@@ -96,19 +97,21 @@ Deno.serve(async (req: Request) => {
     return json({ error: "관리자 권한이 없어요" }, 403);
   }
 
-  let body: { query?: string } = {};
+  let body: { query?: string; city?: string; country?: string } = {};
   try {
     body = await req.json();
   } catch {
     return json({ error: "잘못된 요청이에요" }, 400);
   }
   const query = String(body.query || "").trim();
-  if (!query) return json({ places: [] });
+  if (!query) return json({ places: [], v: 2 });
+  const city = String(body.city || "").trim().slice(0, 40);
+  const cc = /^[a-z]{2}$/.test(String(body.country || "")) ? String(body.country) : "";
 
   // 1) If user pasted a Google Maps URL, resolve it directly
   if (/https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|www\.google\.com\/maps|maps\.google\.com)/i.test(query)) {
     const resolved = await resolveGoogleMapsUrl(query);
-    return json({ places: resolved ? [resolved] : [], provider: "url" });
+    return json({ places: resolved ? [resolved] : [], provider: "url", v: 2 });
   }
 
   // 2) If Google API key is configured, use Google Places API (New)
@@ -119,18 +122,13 @@ Deno.serve(async (req: Request) => {
       headers: {
         "Content-Type": "application/json",
         "X-Goog-Api-Key": gKey,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.googleMapsUri",
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.location",
       },
       body: JSON.stringify({
-        textQuery: query,
+        textQuery: city && !query.includes(city) ? query + " " + city : query,
         languageCode: "ko",
         maxResultCount: 6,
-        locationBias: {
-          circle: {
-            center: { latitude: 33.5902, longitude: 130.4017 },
-            radius: 25000.0,
-          },
-        },
+        ...(cc ? { regionCode: cc.toUpperCase() } : {}),
       }),
     });
     if (gRes.ok) {
@@ -140,12 +138,14 @@ Deno.serve(async (req: Request) => {
         name: String((p.displayName as { text?: string } | undefined)?.text || ""),
         address: String(p.formattedAddress || ""),
         uri: String(p.googleMapsUri || ""),
+        lat: (p.location as { latitude?: number } | undefined)?.latitude,
+        lon: (p.location as { longitude?: number } | undefined)?.longitude,
       }));
-      return json({ places, provider: "google" });
+      return json({ places, provider: "google", v: 2 });
     }
   }
 
-  // 3) Free fallback: OpenStreetMap Nominatim (Fukuoka area)
-  const places = await searchOSM(query);
-  return json({ places, provider: "osm" });
+  // 3) Free fallback: OpenStreetMap Nominatim
+  const places = await searchOSM(query, city, cc);
+  return json({ places, provider: "osm", v: 2 });
 });

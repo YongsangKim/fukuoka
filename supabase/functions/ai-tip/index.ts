@@ -71,7 +71,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "GEMINI_API_KEY 시크릿이 아직 등록되지 않았어요" }, 503);
   }
 
-  let body: { title?: string; address?: string } = {};
+  let body: { title?: string; address?: string; city?: string; country?: string } = {};
   try {
     body = await req.json();
   } catch {
@@ -79,10 +79,11 @@ Deno.serve(async (req: Request) => {
   }
   const title = String(body.title || "").trim();
   const address = String(body.address || "").trim();
+  const where = [body.country, body.city].map((x) => String(x || "").trim().slice(0, 40)).filter(Boolean).join(" ");
   if (!title) return json({ error: "장소 이름을 먼저 입력해 주세요" }, 400);
 
   const prompt = [
-    `후쿠오카 여행 일정 카드에 넣을 짧은 안내 문구를 작성해 줘.`,
+    `${where ? where + " " : ""}여행 일정 카드에 넣을 짧은 안내 문구를 작성해 줘.`,
     `장소: ${title}` + (address ? ` (주소 참고: ${address})` : ""),
     `형식: 한 줄의 자연스러운 한국어 문단으로 "·" 구분자를 써서 아래 순서대로 정리:`,
     `영업시간 · 위치/좌석·금연 여부 · 추천 메뉴/포인트 · 결제(카드/현금) 또는 이용 팁`,
