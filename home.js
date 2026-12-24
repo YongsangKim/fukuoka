@@ -48,20 +48,29 @@ function stay(){
  var b=r("plane",h.out_flight,["가는 편",h.out_note].filter(Boolean).join(" · "))+r("bed",h.hotel,h.checkin?"체크인 / 아웃 "+h.checkin:"")+r("plane",h.in_flight,["오는 편",h.in_note].filter(Boolean).join(" · "));
  return b?card("항공 · 숙소","",b):"";
 }
+/* 일정 담당에게만: 비어 있는 날과 시간이 없는 일정 */
+function planCard(){
+ if(role.plan<0||role.plan!==mine())return "";
+ var r=[];DAYS.forEach(function(d,i){
+  if(!d.items.length)r.push([i,"아직 비어 있어요"]);
+  else d.items.forEach(function(x){if(TC.toMin(x.t)===null)r.push([i,x.title+" · 시간을 정해 주세요"])});
+ });
+ return r.length?card("일정 담당이 볼 것",r.length+"개",r.map(function(a){return '<button type="button" class="hr hday" data-h="day:'+a[0]+'"><time>'+(a[0]+1)+'일차</time><div><b>'+esc(a[1])+'</b></div></button>'}).join("")):"";
+}
 function todoRow(p){
  var both=p.mode==="both",on=prepDone(p,both?mine():0);
- var wait=both?members.filter(function(_,i){return !prepDone(p,i)}).join(", "):(p.owner||"");
+ var wait=both?prepWho().filter(function(i){return !prepDone(p,i)}).map(function(i){return members[i]}).join(", "):prepOwner(p);
  return '<div class="hr">'+ck("prep:"+p.id,on,p.title)+'<div><b>'+esc(p.title)+'</b>'+(wait?'<small>'+esc(both?wait+" 남음":wait+" 담당")+'</small>':'')+(p.memo?'<small>'+esc(p.memo)+'</small>':'')+'</div></div>';
 }
 
 function prepView(){
  var todo=prepItems.filter(isDo),done=todo.filter(isPrepDone),left=todo.filter(function(p){return done.indexOf(p)<0});
  var full=DAYS.filter(function(d){return d.items.length}).length,n=trip.start_date?TC.dayDiff(nowLocal().ymd,trip.start_date):null;
- var h=gauge([["출발 전 할 일",done.length,todo.length],["준비물 전체",prepItems.filter(isPrepDone).length,prepItems.length],["일정 짠 날",full,DAYS.length]]);
+ var on=prepOn(mine()),h=gauge([["출발 전 할 일",done.length,todo.length],["준비물 전체",prepItems.filter(isPrepDone).length,prepItems.length],["일정 짠 날",full,DAYS.length]])+planCard();
  var groups=DUE.map(function(g){
   var l=left.filter(function(p){return dueOf(p)===g[0]}),now=n!==null&&n<=g[0];if(!l.length)return"";
   return '<div class="hdue'+(now?" on":"")+'">'+g[1]+(now?" · 지금 할 때":n!==null?" · "+esc(TC.mdLabel(TC.addDays(trip.start_date,-g[0])))+"부터":"")+'</div>'+l.map(todoRow).join("")}).join("");
- h+=card("할 일",left.length?left.length+"개 남음":(todo.length?"모두 끝":""),
+ if(on)h+=card("할 일",left.length?left.length+"개 남음":(todo.length?"모두 끝":""),
   (groups||empty(!prepReady?"불러오는 중…":todo.length?"출발 전 할 일을 모두 마쳤어요.":"출발 전 할 일이 아직 없어요. 준비물에서 분류를 '출발 전 확인'으로 추가하면 여기에 나와요."))+go("tab:prep","준비물 전체 보기"));
  h+=card("일정","누르면 그날로 이동",DAYS.length?DAYS.map(function(d,i){
   var n=d.items.length;

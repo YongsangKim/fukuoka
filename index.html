@@ -103,6 +103,7 @@ section.tab.on{display:block}
 <section class="tab on" id="home"></section>
 <section class="tab" id="more">
   <div class="card" id="triprow" hidden><label for="tripsel" class="small" style="display:block;margin:0 0 6px">보고 있는 여행</label><select id="tripsel"></select></div>
+  <div class="card" id="memlist"></div>
   <div class="card mlist">
     <button type="button" data-tab="phrase" id="phrasenav">회화</button>
     <button type="button" data-tab="notes">여행 정보 · 메모</button>
@@ -377,9 +378,9 @@ nav svg,.hic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-wid
 <div id="toast" role="status" hidden></div>
 <button type="button" id="topbtn" class="topbtn" aria-label="맨 위로 이동">↑</button>
 
-<script src="trip-core.js?v=2"></script>
+<script src="trip-core.js?v=3"></script>
 <script src="phrases.js?v=1"></script>
-<script src="home.js?v=2"></script>
+<script src="home.js?v=3"></script>
 <script>
 var DAYS=[],PL={},ROUTES=[],FOODK={},COORDS={};
 var api=TC.api;
@@ -467,12 +468,21 @@ function cachePut(){
  if(trip)c.data[trip.id]={checks:checks,extra:extra,prep:prepItems,memo:memoRow};
  lset("fk_cache",c);
 }
+var role={off:[],plan:-1,money:-1},modeFor=null;
+function prepOn(i){return role.off.indexOf(i)<0}
+function prepWho(){return members.map(function(_,i){return i}).filter(prepOn)}
+function prepOwner(p){var i=members.indexOf(p.owner);return i>=0&&prepOn(i)?p.owner:""}
+function roleText(i){return [role.plan===i?"일정 담당":"",role.money===i?"총무":"",prepOn(i)?"":"준비물 안 챙김"].filter(Boolean).join(" · ")}
 function setMembers(){
  var m=(trip&&Array.isArray(trip.members)?trip.members:[]).filter(Boolean);
  members=m.length?m:["나"];
  var saved=lget("fk_me","");
- prepMe=members.indexOf(saved)>=0?saved:members[0];
- var o=$("newowner");if(o)o.innerHTML='<option value="">담당 없음</option>'+members.map(function(n){return '<option value="'+esc(n)+'">담당: '+esc(n)+'</option>'}).join("");
+ role=TC.roles(trip&&trip.header,members.length);
+ var mine=me&&me.name;
+ prepMe=members.indexOf(saved)>=0?saved:members.indexOf(mine)>=0?mine:members[prepWho()[0]];
+ $("newowner").innerHTML='<option value="">담당 없음</option>'+prepWho().map(function(i){return '<option value="'+esc(members[i])+'">담당: '+esc(members[i])+'</option>'}).join("");
+ var mk=trip&&trip.id+curCountry().code;if(mk&&modeFor!==mk){modeFor=mk;$("newmode").value=curCountry().code==="kr"?"shared":"both";$("newowner").style.display=$("newmode").value==="both"?"none":""}
+ $("memlist").innerHTML='<h3>함께 가는 사람</h3>'+members.map(function(n,i){var t=roleText(i);return '<div class="hr"><div><b>'+esc(n)+'</b></div>'+(t?'<span class="small" style="margin:0">'+t+'</span>':'')+'</div>'}).join("");
  fillCats();
 }
 function fillCats(){
@@ -899,9 +909,9 @@ function setPrepDone(id,i,on){
  if(i>1){setCheck("prep:"+id+":"+i,on);return}
  var patch={};patch[i?"done_b":"done_a"]=on;patchPrep(id,patch);
 }
-function isPrepDone(p){return p.mode==="both"?members.every(function(_,i){return prepDone(p,i)}):!!p.done_a}
+function isPrepDone(p){return p.mode==="both"?prepWho().every(function(i){return prepDone(p,i)}):!!p.done_a}
 function mineIdx(){var i=members.indexOf(prepMe);return i<0?0:i}
-function isMine(p){return p.mode==="both"||!p.owner||p.owner===prepMe}
+function isMine(p){var o=prepOwner(p);return p.mode==="both"||!o||o===prepMe}
 var DUE=[[14,"2주 전"],[7,"일주일 전"],[1,"전날"]];
 function dueOf(p){
  for(var i=0;i<DUE.length;i++)if(checks["due:"+p.id+":"+DUE[i][0]])return DUE[i][0];
@@ -911,7 +921,8 @@ function setDue(id,v){DUE.forEach(function(d){var k="due:"+id+":"+d[0],on=d[0]==
 function renderPrepMe(){
  $("prmelb").hidden=members.length<2;
  $("prmesel").innerHTML=members.map(function(n){return '<option value="'+esc(n)+'"'+(n===prepMe?' selected':'')+'>'+esc(n)+'</option>'}).join("");
- [].forEach.call($("prhd").querySelectorAll("[data-flt]"),function(b){b.setAttribute("aria-pressed",b.dataset.flt===prepFilter)});
+ $("prhd").querySelector("[data-flt=mine]").hidden=!prepOn(mineIdx());
+ [].forEach.call($("prhd").querySelectorAll("[data-flt]"),function(b){b.setAttribute("aria-pressed",b.dataset.flt===(prepOn(mineIdx())?prepFilter:"all"))});
 }
 function prepEditHtml(p){
  var opt=function(v,t,on){return '<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>'};
@@ -920,7 +931,7 @@ function prepEditHtml(p){
   +'<input type="text" class="pe-memo" value="'+esc(p.memo||"")+'" maxlength="120" placeholder="메모 (예: 4켤레, 기내 반입)" aria-label="메모">'
   +'<div class="peditrow"><select class="pe-cat" aria-label="분류">'+prepCats().map(function(c){return opt(c,c,p.category===c)}).join("")+'</select>'
   +'<select class="pe-mode" aria-label="체크 방식">'+opt("shared","하나만 챙김",p.mode==="shared")+opt("both","각자 챙김",p.mode==="both")+'</select></div>'
-  +'<div class="peditrow"><select class="pe-own" aria-label="담당자">'+opt("","담당 없음",!p.owner)+members.map(function(n){return opt(n,"담당: "+n,p.owner===n)}).join("")+'</select>'
+  +'<div class="peditrow"><select class="pe-own" aria-label="담당자">'+opt("","담당 없음",!prepOwner(p))+prepWho().map(function(i){var n=members[i];return opt(n,"담당: "+n,p.owner===n)}).join("")+'</select>'
   +(p.id>0&&HOME.isDo(p)?'<select class="pe-due" aria-label="언제 할지">'+DUE.map(function(d){return opt(d[0],d[1],dueOf(p)===d[0])}).join("")+'</select>':'')+'</div>'
   +'<div class="peditbtns"><button type="button" class="sv" data-psave="'+p.id+'">저장</button><button type="button" data-pcancel="1">취소</button><button type="button" class="dl" data-pdel="'+p.id+'">삭제</button></div></div>';
 }
@@ -928,24 +939,26 @@ function renderPrep(){
  HOME.render();renderPrepMe();
  var box=$("preplist");
  if(!prepReady){box.innerHTML='<div class="small" style="padding:12px 0">'+(prepErr?'준비물을 불러오지 못했어요 ('+esc(prepErr)+').':'준비물을 불러오는 중…')+'</div>';return}
- var all=prepFilter==="all"||members.length<2,me1=mineIdx();
+ var me1=mineIdx(),who=prepWho(),all=prepFilter==="all"||members.length<2||!prepOn(me1);
  var ok=function(p){return all?isPrepDone(p):prepDone(p,p.mode==="both"?me1:0)};
  var shown=all?prepItems:prepItems.filter(isMine),dn=shown.filter(ok).length;
  var h='<h3 class="hh" style="margin-top:14px">'+(all?"전체 준비물":esc(prepMe)+" 준비물")+'<span>'+dn+' / '+shown.length+'</span></h3><div class="prbar"><i style="width:'+(shown.length?Math.round(dn*100/shown.length):0)+'%"></i></div>';
  if(!shown.length)h+='<div class="small" style="padding:14px 0">준비물이 아직 없어요. 아래에 이름을 적어 추가해 주세요.</div>';
- var by={},order=prepCats();
- shown.forEach(function(p){var c=p.category||"기타";(by[c]=by[c]||[]).push(p);if(order.indexOf(c)<0)order.push(c)});
+ var by={},order=prepCats(),FREE="담당을 정해 주세요",share=curCountry().code==="kr"&&who.length>1;
+ var isFree=function(p){return share&&p.mode!=="both"&&!prepOwner(p)&&!p.done_a};
+ if(share)order.unshift(FREE);
+ shown.forEach(function(p){var c=isFree(p)?FREE:p.category||"기타";(by[c]=by[c]||[]).push(p);if(order.indexOf(c)<0)order.push(c)});
  order.forEach(function(g){
   var list=by[g];if(!list)return;
   list=list.filter(function(p){return !ok(p)}).concat(list.filter(ok));
   h+='<div class="grp">'+esc(g)+' <span>'+list.filter(ok).length+'/'+list.length+'</span></div>';
   list.forEach(function(p){
-   var both=p.mode==="both",chips=all&&both&&members.length>1;
+   var both=p.mode==="both",chips=all&&both&&who.length>1,own=prepOwner(p);
    var chk=function(i,lb){return '<input type="checkbox" data-pid="'+p.id+'" data-mi="'+i+'"'+(prepDone(p,i)?' checked':'')+' aria-label="'+esc(p.title+(lb?" "+lb:""))+' 완료">'};
-   var wait=both?members.filter(function(_,i){return !prepDone(p,i)&&(all||i!==me1)}):[];
-   var sub=[both?(chips||!wait.length?"":wait.join(", ")+" 남음"):p.owner?p.owner+" 담당":"",p.memo||""].filter(Boolean).join(" · ");
-   h+='<div class="prow'+(ok(p)?' done':'')+'">'+(chips?'':chk(both?me1:0))+'<div class="pinfo"><span class="ptit">'+esc(p.title)+'</span>'+(sub?'<div class="pmemo">'+esc(sub)+'</div>':'')+'</div><button type="button" class="pedt" data-edt="'+p.id+'" aria-label="'+esc(p.title)+' 고치기">'+ico("edit")+'</button>'
-    +(chips?'<div class="pwho">'+members.map(function(n,i){return '<label>'+chk(i,n)+esc(n)+'</label>'}).join("")+'</div>':'')+(prepEditId===p.id?prepEditHtml(p):'')+'</div>';
+   var wait=both?who.filter(function(i){return !prepDone(p,i)&&(all||i!==me1)}).map(function(i){return members[i]}):[];
+   var sub=[both?(chips||!wait.length?"":wait.join(", ")+" 남음"):own?own+" 담당":"",p.memo||""].filter(Boolean).join(" · ");
+   h+='<div class="prow'+(ok(p)?' done':'')+'">'+(chips?'':chk(both?(prepOn(me1)?me1:who[0]):0))+'<div class="pinfo"><span class="ptit">'+esc(p.title)+'</span>'+(sub?'<div class="pmemo">'+esc(sub)+'</div>':'')+'</div>'+(isFree(p)&&prepOn(me1)?'<button type="button" class="ebtn" data-take="'+p.id+'">내가 맡기</button>':'')+'<button type="button" class="pedt" data-edt="'+p.id+'" aria-label="'+esc(p.title)+' 고치기">'+ico("edit")+'</button>'
+    +(chips?'<div class="pwho">'+who.map(function(i){return '<label>'+chk(i,members[i])+esc(members[i])+'</label>'}).join("")+'</div>':'')+(prepEditId===p.id?prepEditHtml(p):'')+'</div>';
   });
  });
  if(all&&prepItems.length)h+='<button type="button" class="prrst" data-reset="1">체크 모두 지우기</button>';
@@ -1319,6 +1332,7 @@ $("preplist").addEventListener("click",function(e){
   save({bar:1,m:"PATCH",p:"fk_checks?key=like.prep:*&"+tq(),b:{done:false}});
   return;
  }
+ var tk=t.closest("button[data-take]");if(tk){patchPrep(+tk.dataset.take,{owner:prepMe});return}
  var edt=t.closest("button[data-edt]");
  if(edt){var eid=+edt.dataset.edt;prepEditId=(prepEditId===eid)?null:eid;renderPrep();return}
  if(t.closest("button[data-pcancel]")){prepEditId=null;renderPrep();return}

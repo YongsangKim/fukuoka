@@ -215,6 +215,20 @@ function nowIn(tz){
  return{ymd:p.year+"-"+p.month+"-"+p.day,min:(+p.hour)*60+(+p.minute)};
 }
 function nightsDays(a,b){var n=dayDiff(a,b);if(isNaN(n)||n<0)return "";return n===0?"당일":n+"박 "+(n+1)+"일"}
+/* 멤버 역할: header.roles = {off:[준비물 안 챙기는 멤버 번호], plan:일정 담당 번호, money:총무 번호}. 번호는 members 순서 */
+function roles(h,n){
+ var r=(h&&h.roles)||{},ok=function(i){return typeof i==="number"&&i>=0&&i<n};
+ var off=(Array.isArray(r.off)?r.off:[]).filter(ok);
+ return{off:off.length>=n?[]:off,plan:ok(r.plan)?r.plan:-1,money:ok(r.money)?r.money:-1};
+}
+/* 새 여행 기본값: 복사하는 여행에 같은 이름이 있으면 그 설정, 없으면 해외는 앞의 두 명만 준비물을 챙긴다 */
+function defaultRoles(country,mem,src){
+ var sm=(src&&src.members)||[],sr=roles(src&&src.header,sm.length),at=function(i){return i<0?-1:mem.indexOf(sm[i])};
+ var off=[];mem.forEach(function(n,i){var j=sm.indexOf(n);if(j>=0?sr.off.indexOf(j)>=0:country!=="kr"&&i>=2)off.push(i)});
+ return{off:off.length>=mem.length?[]:off,plan:at(sr.plan),money:at(sr.money)};
+}
+/* 국내 여행에는 필요 없는 기본 준비물 */
+function skipDomestic(t){return /여권|입국|eSIM|로밍|변환 플러그/.test(t)}
 function dayLabel(start,i){return mdLabel(addDays(start,i))}
 var KNUM={"한":1,"두":2,"세":3,"네":4,"다섯":5,"여섯":6,"일곱":7,"여덟":8,"아홉":9,"열":10};
 function migrateHeader(h){
@@ -241,6 +255,6 @@ function emptySchedule(start,count){
  return{DAYS:d,PL:{},ROUTES:r,FOODK:{},COORDS:{},v:2};
 }
 return{Q:Q,applySched:applySched,moveFor:moveFor,shiftTime:shiftTime,toMin:toMin,SB_URL:SB_URL,SB_KEY:SB_KEY,COUNTRY:COUNTRY,COUNTRY_ORDER:COUNTRY_ORDER,country:country,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
- addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,migrateHeader:migrateHeader,headerView:headerView};
+ addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,roles:roles,defaultRoles:defaultRoles,skipDomestic:skipDomestic,migrateHeader:migrateHeader,headerView:headerView};
 })();
 if(typeof module!=="undefined")module.exports=TC;
