@@ -415,7 +415,7 @@ nav svg,.hic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-wid
 <script src="trip-core.js?v=6"></script>
 <script src="phrases.js?v=1"></script>
 <script src="money.js?v=1"></script>
-<script src="photos.js?v=2"></script>
+<script src="photos.js?v=3"></script>
 <script src="home.js?v=7"></script>
 <script>
 var DAYS=[],PL={},ROUTES=[],FOODK={},COORDS={};
@@ -1079,6 +1079,18 @@ function stopRealtime(){
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&trip){rtStart();pullPrep()}});
 var TABS=["home","schedule","prep","money","book","photo","maps","phrase","notes","more"];
+/* 뒤로 가기: 홈에서 다른 화면을 열 때만 기록을 하나 더하고, 다른 화면끼리는 덮어써서 어디서든 한 번이면 홈으로 온다 */
+var homeY=0;
+try{history.scrollRestoration="manual"}catch(e){}
+function markTab(name){
+ try{
+  var st=history.state||{},h="#"+name;
+  if(name==="home"&&st.sub){homeY=0;history.back();return}
+  if(location.hash===h)return;
+  if(name!=="home"&&location.hash==="#home"){homeY=window.scrollY;history.pushState({sub:1},"",h)}
+  else history.replaceState(st.sub?{sub:1}:null,"",h);
+ }catch(e){}
+}
 function showTab(name,top){
  var was=editOn&&!$(name).classList.contains("on");
  if(name==="phrase"&&curCountry().code==="kr")name="schedule";
@@ -1087,8 +1099,8 @@ function showTab(name,top){
  HOME.nav();MONEY.render();PHOTO.render();
  if(was){editOn=false;editId=null;renderDay()}
  applyHeader();
+ markTab(name);
  if(top)window.scrollTo(0,0);
- try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name)}catch(e){}
 }
 
 var applyCountry=(function(){
@@ -1412,7 +1424,7 @@ $("addform").addEventListener("submit",function(e){
  prepItems.push(Object.assign({id:tmp},row));sortPrep();renderPrep();
  save({ins:tmp,m:"POST",p:"fk_prep",pf:"return=representation",b:row});
 });
-window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(TABS.indexOf(h)>=0)showTab(h)});
+window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(TABS.indexOf(h)<0||$("app").hidden)return;showTab(h);window.scrollTo(0,h==="home"?homeY:0)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
 setSync();
 $("loginform").addEventListener("submit",function(e){

@@ -396,6 +396,8 @@ $("btnSave").addEventListener("click",function(){
  });
 });
 
+/* 관리자 기록 자리에 보드를 넣어, 보드에서 뒤로 가도 관리자로 돌아오지 않게 한다 */
+document.addEventListener("click",function(e){var a=e.target.closest('a[href="index.html"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();location.replace(a.href)});
 $("adminTabs").addEventListener("click",function(e){
  var b=e.target.closest("button[data-tab]");if(!b)return;
  curTab=b.dataset.tab;

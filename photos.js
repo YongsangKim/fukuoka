@@ -191,7 +191,7 @@ function fill2(id){if(urls[id])[].forEach.call(document.querySelectorAll('img[da
 /* 크게 보기 */
 function open(id){
  var l=sorted(),i=l.map(function(p){return p.id}).indexOf(id),v=$("phv");if(i<0)return close();
- if(!view)back=document.activeElement;
+ if(!view){back=document.activeElement;history.pushState(Object.assign({},history.state,{view:1}),"")}
  view=id;var p=l[i];v.hidden=false;document.body.style.overflow="hidden";
  v.innerHTML='<div class="phb"><span>'+esc(dayName(p.day)+(p.by_name?" · "+p.by_name:""))+'</span><button type="button" data-p="close">닫기</button></div><img alt="'+esc(dayName(p.day))+' 사진"><p role="status"></p><div class="phb"><button type="button" data-p="open:'+(l[i-1]?esc(l[i-1].id):"")+'"'+(l[i-1]?"":" disabled")+'>이전</button><button type="button" data-p="save">원본 받기</button>'+(p.uid===mySub()||(me&&me.is_admin)?'<button type="button" data-p="del">삭제</button>':'')+'<button type="button" data-p="open:'+(l[i+1]?esc(l[i+1].id):"")+'"'+(l[i+1]?"":" disabled")+'>다음</button></div>';
  v.querySelector("[data-p=close]").focus({preventScroll:true});
@@ -203,7 +203,11 @@ function open(id){
   lg[id]=URL.createObjectURL(b);if(view===id){im.src=lg[id];say.textContent=""}
  },function(e){if(view===id)say.textContent=e.message});
 }
-function close(){var v=$("phv");view=null;v.hidden=true;v.innerHTML="";document.body.style.overflow="";if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
+/* 크게 보기는 뒤로 가기로도 닫힌다. 단추로 닫으면 더해 둔 기록을 되돌린다 */
+function inView(){return !!(history.state&&history.state.view)}
+window.addEventListener("popstate",function(){if(view&&!inView())close();else if(!view&&inView())history.back()});
+window.addEventListener("load",function(){if(!view&&inView())history.back()});
+function close(){var v=$("phv");if(view&&inView())history.back();view=null;v.hidden=true;v.innerHTML="";document.body.style.overflow="";if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
 function save(){
  var p=photos.filter(function(x){return x.id===view})[0],say=$("phv").querySelector("p");if(!p)return;
  say.textContent="원본을 받는 중…";
