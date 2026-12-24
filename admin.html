@@ -192,14 +192,18 @@ function checkAdminAndLoad(){
   if(!me||!me.is_admin){var e=new Error("관리자 권한이 없는 계정이에요 (fk_members 에서 관리자로 등록되어야 해요)");e.noAdmin=true;throw e}
   return reloadTrips();
  }).then(function(){
-  if(location.hash==="#copy"&&tripRow){
+  var act=tripRow?location.hash:"";
+  if(act==="#copy"||act==="#role"){
    var want=null;try{want=JSON.parse(localStorage.getItem("fk_trip")||"null")}catch(e){}
    if(trips.some(function(t){return t.id===want}))openTrip(want);
-   $("newTripBox").classList.remove("hide");fillModes();$("ntMode").value=tripRow.id;loadCarry();$("ntCity").value=cityName();$("ntCountry").value=TC.country(headerData).code;$("ntMem").value=meta.members.filter(Boolean).join(", ");
    history.replaceState(null,"","admin.html");
+  }
+  if(act==="#copy"){
+   $("newTripBox").classList.remove("hide");fillModes();$("ntMode").value=tripRow.id;loadCarry();$("ntCity").value=cityName();$("ntCountry").value=TC.country(headerData).code;$("ntMem").value=meta.members.filter(Boolean).join(", ");
   }
   $("loginView").classList.add("hide");
   $("adminView").classList.remove("hide");driveInit();
+  if(act==="#role"){document.querySelector('#adminTabs [data-tab="head"]').click();var rs=document.querySelector('[data-mr="plan"]');rs.scrollIntoView({block:"center"});rs.focus({preventScroll:true})}
  });
 }
 function reloadTrips(keepId){

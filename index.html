@@ -312,6 +312,8 @@ nav svg,.hic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-wid
 .hm{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.hm i{display:block;height:100%;background:var(--acc)}
 .hr{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}
 .hh+.hr{border-top:0}
+#memlist .hh{align-items:center}#memlist .hh .ebtn{color:var(--ink)}
+#memlist .mtags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}#memlist .mtags li{margin:0;max-width:100%;box-sizing:border-box;padding:8px 14px;border-radius:20px;background:var(--bg);font-size:15px;line-height:1.4;overflow-wrap:anywhere}.mtags span{margin-left:4px;color:var(--acc);font-size:13.5px;font-weight:700}
 .hr>div{flex:1;min-width:0}.hr b{display:block;font-size:15.5px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}.hr small{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 .hr time{flex:none;width:48px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .hr.dn b{color:var(--sub);text-decoration:line-through}
@@ -524,7 +526,7 @@ function setMembers(){
  prepMe=members.indexOf(saved)>=0?saved:members.indexOf(mine)>=0?mine:members[prepWho()[0]];
  $("newowner").innerHTML='<option value="">담당 없음</option>'+prepWho().map(function(i){return '<option value="'+esc(members[i])+'">담당: '+esc(members[i])+'</option>'}).join("");
  var mk=trip&&trip.id+curCountry().code;if(mk&&modeFor!==mk){modeFor=mk;$("newmode").value=curCountry().code==="kr"?"shared":"both";$("newowner").style.display=$("newmode").value==="both"?"none":""}
- $("memlist").innerHTML='<h3>함께 가는 사람</h3>'+members.map(function(n,i){var t=roleText(i);return '<div class="hr"><div><b>'+esc(n)+'</b></div>'+(t?'<span class="small" style="margin:0">'+t+'</span>':'')+'</div>'}).join("");
+ $("memlist").innerHTML='<h3 class="hh">함께 가는 사람'+(me&&me.is_admin?'<a class="ebtn" href="admin.html#role">역할 정하기</a>':'')+'</h3><ul class="mtags">'+members.map(function(n,i){var t=roleText(i);return '<li><b>'+esc(n)+'</b>'+(t?' <span>'+t+'</span>':'')+'</li>'}).join("")+'</ul>';
  fillCats();
 }
 function fillCats(){
