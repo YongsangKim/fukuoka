@@ -46,12 +46,13 @@ header .who{color:#c9ccd1;font-size:13px}
 .grid small{display:block;color:#aab0b8;font-size:11px}
 .grid b{font-size:14px}
 </style>
-<header style="position:relative">
-  <div class="hdtools"><a href="admin.html" id="adminlink" aria-label="관리자" hidden>⚙️ 관리</a><button type="button" id="logoutbtn">로그아웃</button></div>
-  <div id="triprow" hidden><select id="tripsel" aria-label="여행 선택"></select></div>
+<header>
+  <div id="scene" hidden></div>
+  <div class="hrow"><div>
   <span class="badge" id="h-badge" hidden></span>
   <h1 id="h-title">여행 보드</h1>
   <div class="who" id="h-who"></div>
+  </div><div class="hbig" id="h-big" hidden></div></div>
   <div class="grid" id="hgrid">
     <div><small>숙소</small><b id="h-hotel"></b></div>
     <div><small>체크인 / 아웃</small><b id="h-checkin"></b></div>
@@ -69,10 +70,10 @@ section.tab.on{display:block}
 .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px}
 .days button{border:2px solid transparent;background:var(--card);color:var(--ink);border-radius:14px;padding:8px 2px;font-family:inherit;cursor:pointer;text-align:center}
 .days button small{display:block;color:var(--acc);font-weight:700;font-size:11px}
-.days button b{display:block;font-size:15px}
+.days button b{display:block;font-size:15px;white-space:nowrap}
 .days button span{display:block;color:var(--sub);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .days button[aria-selected="true"]{border-color:var(--acc);background:var(--accbg)}
-.days button.today small::after{content:" · 오늘"}
+.days button.today b::after{content:" · 오늘";font-size:12px;color:var(--acc)}
 .item.now{outline:2px solid var(--acc);outline-offset:-2px}
 .tag.nowtag{background:var(--acc);color:#fff}
 .dayhead{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
@@ -97,15 +98,25 @@ section.tab.on{display:block}
 .subtabs button[aria-selected="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 </style>
 <nav role="tablist">
-  <button role="tab" aria-selected="true" data-tab="schedule">📅 일정</button>
-  <button role="tab" aria-selected="false" data-tab="prep">✅ 준비물</button>
-  <button role="tab" aria-selected="false" data-tab="maps">🗺️ 지도</button>
-  <button role="tab" aria-selected="false" data-tab="phrase" id="phrasenav">⛩️ 일본어</button>
-  <button role="tab" aria-selected="false" data-tab="notes">💡 여행 정보</button>
+  <button role="tab" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg>홈</button>
+  <button role="tab" aria-selected="false" data-tab="schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>일정</button>
+  <button role="tab" aria-selected="false" data-tab="prep"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5h6v3M8 14l3 3 5-5"/></svg>준비물</button>
+  <button role="tab" aria-selected="false" data-tab="maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>지도</button>
+  <button role="tab" aria-selected="false" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></svg>더보기</button>
 </nav>
 
 <div class="sync" id="sync"></div>
-<section class="tab on" id="schedule">
+<section class="tab on" id="home"></section>
+<section class="tab" id="more">
+  <div class="card" id="triprow" hidden><label for="tripsel" class="small" style="display:block;margin:0 0 6px">보고 있는 여행</label><select id="tripsel"></select></div>
+  <div class="card mlist">
+    <button type="button" data-tab="phrase" id="phrasenav">회화</button>
+    <button type="button" data-tab="notes">여행 정보 · 메모</button>
+    <a href="admin.html" id="adminlink" hidden>관리자 (여행 만들기 · 장소 · 기본 정보)</a>
+    <button type="button" id="logoutbtn">로그아웃</button>
+  </div>
+</section>
+<section class="tab" id="schedule">
   <div class="days" id="days"></div>
   <div id="day"></div>
 </section>
@@ -243,6 +254,55 @@ section.tab.on{display:block}
 #day.sw-l{animation:daySlideL .18s ease-out}
 #day.sw-r{animation:daySlideR .18s ease-out}
 .prme{flex-wrap:wrap}.prme button{white-space:nowrap}
+header{padding:0;overflow:hidden}
+#scene svg{display:block;width:100%;height:auto}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 18px}
+.hrow>div:first-child{min-width:0}
+header h1{word-break:keep-all;overflow-wrap:anywhere}
+.badge+h1:not(#_){margin-top:8px}.badge[hidden]+h1{margin-top:0}
+.hbig{flex:none;font-size:34px;font-weight:800;line-height:1;text-align:right;white-space:nowrap}
+.hbig small{display:block;font-size:12.5px;font-weight:600;color:#c9ccd1;margin-bottom:5px}
+header .grid{margin:0;padding:0 18px 18px}.grid.off{display:none}
+#triprow{padding-right:16px}
+#tripsel{width:100%;min-height:46px;background:var(--bg);color:var(--ink);border-color:var(--line);font-size:16px;border-radius:12px}
+.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;top:auto;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:30;gap:0;padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;padding:4px 0;background:none;box-shadow:none;color:var(--sub);font-size:12.5px}
+nav button[aria-selected="true"]{background:none;color:var(--acc)}
+nav svg,.hic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.topbtn{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.mlist{padding-block:4px}
+.mlist>*{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 16px/1.4 inherit;font-family:inherit;text-align:left;text-decoration:none;cursor:pointer;padding:0}
+.mlist>*::after{content:"›";color:var(--sub);font-size:20px}
+.mlist>*:first-child{border-top:0}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hh span{font-size:13px;color:var(--sub);font-weight:600}
+.hgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hgs span{font-size:13px;color:var(--sub)}.hgs b{display:block;font-size:22px;line-height:1.25}.hgs b small{font-size:13.5px;color:var(--sub)}
+.hm{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.hm i{display:block;height:100%;background:var(--acc)}
+.hr{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}
+.hh+.hr{border-top:0}
+.hr>div{flex:1;min-width:0}.hr b{display:block;font-size:15.5px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}.hr small{display:block;font-size:13px;color:var(--sub);line-height:1.45}
+.hr time{flex:none;width:48px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.hr.dn b{color:var(--sub);text-decoration:line-through}
+.hr.cur{margin-inline:-8px;padding-inline:8px;background:var(--accbg);border-radius:12px;border-color:transparent}
+.hday{width:100%;border-width:1px 0 0;border-style:solid;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}.hday time{color:var(--acc)}
+.hck{flex:none;width:44px;height:44px;margin:-4px -8px -4px -10px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.hck i{width:25px;height:25px;border-radius:50%;border:2px solid var(--sub);display:grid;place-items:center}
+.hck[aria-pressed="true"] i{background:var(--ok);border-color:var(--ok)}.hck[aria-pressed="true"] i::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.hic{flex:none;width:38px;height:38px;border-radius:11px;background:var(--accbg);color:var(--acc);display:grid;place-items:center}
+.ebtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.hgo{width:100%;margin-top:8px}
+.hbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hbs .ebtn{flex:1 0 auto;width:auto;margin:0}
+.hnow{background:#b94a1f;color:#fff}.hnow .hh span{color:#fff}
+.hnow strong{display:block;font-size:26px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}.hnow p{margin:5px 0 0;font-size:14.5px}
+.hnow .ebtn{background:#fff;border-color:#fff;color:#8d3410}.hnow .ebtn.g{background:none;color:#fff;border-color:rgba(255,255,255,.65)}
+.hpin{margin-top:8px;font-size:14px;font-weight:700}.hnow .hpin a,.hnow .hnx a{display:inline-flex;align-items:center;min-height:36px;margin-left:4px;padding:2px 12px;border:1px solid rgba(255,255,255,.65);border-radius:999px;color:#fff;background:none;font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.hnx{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px -16px -14px;padding:12px 16px;background:#8d3410;border-radius:0 0 16px 16px;font-size:14px}.hnx b{display:block;font-size:15px}
+.hch{display:flex;flex-wrap:wrap;gap:6px}.hch button,.hph button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:44px;padding:6px 14px;font-size:14.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.hph{display:flex;justify-content:center;gap:6px;margin:16px 0 4px}.hph button{background:none;font-size:13px;color:var(--sub);padding-inline:12px}.hph button[aria-pressed="true"]{background:var(--card);color:var(--ink)}
+.hdt summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14.5px;color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 28px);background:#111;color:#fff;border-radius:14px;padding:9px 14px;font-size:14.5px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+#toast button{border:0;background:none;color:#ffb594;font:700 14.5px inherit;font-family:inherit;min-height:40px;white-space:nowrap;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .phead,.prow{grid-template-columns:minmax(0,1fr) repeat(var(--mc,2),44px)}
 .pchk.span2{grid-column:2 / -1}
 .pwho{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -321,10 +381,12 @@ section.tab.on{display:block}
 </section>
 
 </div>
+<div id="toast" role="status" hidden></div>
 <button type="button" id="topbtn" class="topbtn" aria-label="맨 위로 이동">↑</button>
 
 <script src="trip-core.js?v=2"></script>
 <script src="phrases.js?v=1"></script>
+<script src="home.js?v=1"></script>
 <script>
 var DAYS=[],PL={},ROUTES=[],FOODK={},COORDS={};
 var api=TC.api;
@@ -438,6 +500,7 @@ function applyHeader(){
  $("h-out-note").hidden=!map["h-out-note"];$("h-in-note").hidden=!map["h-in-note"];
  $("hgrid").hidden=!["h-hotel","h-checkin","h-out","h-in"].some(function(id){return map[id]});
  document.title=map["h-title"];
+ HOME.render();
 }
 var infoSig="";
 function applyInfo(){
@@ -537,11 +600,11 @@ function startApp(){
  $("adminlink").hidden=!(me&&me.is_admin);
  var id=lget("fk_trip",null);
  if(!trips.some(function(t){return t.id===id}))id=defaultTripId();
- overlayTrips();probeEdit();
+ HOME.reset();overlayTrips();probeEdit();
  selectTrip(id);
  renderPrepMe();setSync();
  startRealtime();
- var h=(location.hash||"").slice(1);if(["prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h);
+ var h=(location.hash||"").slice(1);showTab(TABS.indexOf(h)>=0?h:"home");
  pull();
 }
 function loadTrips(){
@@ -572,7 +635,7 @@ function doLogout(msg){
  if(window.memoReset)window.memoReset();
  TC.logout();
  trips=[];trip=null;me=null;DAYS=[];PL={};ROUTES=[];FOODK={};COORDS={};checks={};extra=[];prepItems=[];prepReady=false;tripVer={};infoSig="\u0002";
- ["day","days","preplist","notescards","mapscards"].forEach(function(id){$(id).innerHTML=""});
+ HOME.reset();["home","day","days","preplist","notescards","mapscards"].forEach(function(id){$(id).innerHTML=""});
  showGate(msg||"","login");
 }
 function enc(x){return encodeURIComponent(x)}
@@ -823,7 +886,7 @@ function renderDay(){
  if(editOn)h+=editId==="_new"?'<div class="item"><div class="body"><div class="t">새 일정</div>'+eform({t:"12:00"})+'</div></div>':'<button type="button" class="ebtn" data-ea="add" style="width:100%;margin-bottom:8px">+ 일정 추가</button>';
  if(d.tip)h+='<div class="tip"><b>참고</b> '+esc(d.tip)+'</div>';
  $("day").innerHTML=h;
- markNow();
+ markNow();HOME.render();
 }
 function markNow(){
  var box=$("day");if(!box)return;
@@ -848,7 +911,7 @@ function renderPrepMe(){
  box.innerHTML=members.map(function(n){return '<button type="button" data-me="'+esc(n)+'" aria-pressed="'+(n===prepMe)+'">'+esc(n)+'</button>'}).join("");
 }
 function renderPrep(){
- renderPrepMe();
+ HOME.render();renderPrepMe();
  var box=$("preplist");if(!box)return;
  if(!prepReady){
   box.innerHTML='<div class="small" style="padding:12px 0">'+(prepErr?'준비물 시트 테이블(fk_prep)을 불러오지 못했어요 ('+esc(prepErr)+'). Supabase SQL 실행 후 새로고침해 주세요.':'준비물 시트를 불러오는 중…')+'</div>';
@@ -995,11 +1058,14 @@ function stopRealtime(){
  if(w){w.onclose=null;try{w.close()}catch(e){}}
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&trip){rtStart();pullPrep()}});
-function showTab(name){
+var TABS=["home","schedule","prep","maps","phrase","notes","more"];
+function showTab(name,top){
  if(name==="phrase"&&curCountry().code==="kr")name="schedule";
- ["schedule","prep","maps","phrase","notes"].forEach(function(n){$(n).classList.toggle("on",n===name)});
- document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
- $("sync").style.display=(name==="schedule"||name==="prep")?"":"none";
+ TABS.forEach(function(n){$(n).classList.toggle("on",n===name)});
+ document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===(name==="phrase"||name==="notes"?"more":name))});
+ $("sync").style.display=(name==="home"||name==="schedule"||name==="prep")?"":"none";
+ applyHeader();
+ if(top)window.scrollTo(0,0);
  try{if(location.hash!=="#"+name)history.replaceState(null,"","#"+name)}catch(e){}
 }
 
@@ -1074,7 +1140,7 @@ var applyCountry=(function(){
    if(cards)cards.innerHTML="";
    return;
   }
-  if(nav){nav.hidden=false;nav.textContent=ct.phraseTab||"⛩️ 일본어"}
+  if(nav){nav.hidden=false;nav.textContent=ct.langName+" 회화"}
   if(hint)hint.textContent="문장을 누르면 크게 열려요 · 🔊를 누르면 "+ct.langName+" 발음을 들려줘요";
   var th=ct.lang==="th";
   if(gbox){gbox.hidden=!th;[].forEach.call(gbox.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.dataset.gen===gen)})}
@@ -1203,7 +1269,8 @@ $("day").addEventListener("click",function(e){
  }
 });
 $("day").addEventListener("click",function(e){var a=e.target.closest("a.sublink");if(!a)return;e.preventDefault();if(a.dataset.k==="산책"){showTab("maps");var hs=document.querySelectorAll("#maps .card h3");for(var q=0;q<hs.length;q++){if(hs[q].textContent.indexOf("산책 지도")>-1){hs[q].scrollIntoView();window.scrollBy(0,-70);break}}return}var m={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스"};showTab("notes");if(window.fkOpenSub)window.fkOpenSub(m[a.dataset.k]);window.scrollTo(0,0)});
-document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)showTab(b.dataset.tab)});
+document.addEventListener("click",function(e){var b=e.target.closest("nav button[data-tab],#more button[data-tab]");if(b)showTab(b.dataset.tab,true)});
+$("home").addEventListener("click",HOME.click);
 function switchDay(idx,dir){
  if(idx<0||idx>=DAYS.length||idx===curDay)return;
  curDay=idx;imapOpen=false;editId=null;lset("fk_day_"+(trip?trip.id:""),curDay);
@@ -1331,7 +1398,7 @@ $("addform").addEventListener("submit",function(e){
  prepItems.push(Object.assign({id:tmp},row));sortPrep();renderPrep();
  save({ins:tmp,m:"POST",p:"fk_prep",pf:"return=representation",b:row});
 });
-window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(["schedule","prep","maps","phrase","notes"].indexOf(h)>=0)showTab(h)});
+window.addEventListener("hashchange",function(){var h=(location.hash||"").slice(1);if(TABS.indexOf(h)>=0)showTab(h)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
 setSync();
 $("loginform").addEventListener("submit",function(e){
@@ -1347,10 +1414,10 @@ $("logoutbtn").addEventListener("click",function(){
 window.addEventListener("online",function(){pull()});
 $("gatelogout").addEventListener("click",function(){doLogout("")});
 $("gateretry").addEventListener("click",function(){boot()});
-$("tripsel").addEventListener("change",function(){selectTrip(this.value);pull()});
+$("tripsel").addEventListener("change",function(){HOME.reset();selectTrip(this.value);showTab("home",true);pull()});
 boot();setInterval(function(){if(!document.hidden)pull()},5000);
-setInterval(function(){if(!document.hidden)markNow()},60000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)markNow()});
+setInterval(function(){if(!document.hidden){markNow();HOME.render()}},20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){markNow();HOME.render()}});
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>

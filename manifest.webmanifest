@@ -1,6 +1,6 @@
 {
-  "name": "후쿠오카 여행 보드",
-  "short_name": "후쿠오카",
+  "name": "여행 보드",
+  "short_name": "여행 보드",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
