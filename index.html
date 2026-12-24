@@ -428,7 +428,7 @@ var prepMe="";
 function uiBusy(){return addOpen!==null||imapOpen||editId!==null}
 /* 화면에 먼저 반영한 뒤 부른다. 폰에 적어 두고 보내므로 인터넷이 끊겨도 남는다 */
 function save(op){seq++;TC.Q.push(op);cachePut();setSync();kick()}
-function kick(){return TC.Q.flush(qHooks).then(function(){online=true;setSync()},fail)}
+function kick(){return TC.Q.flush(qHooks).then(netOk,fail)}
 function overlayTrips(){
  TC.Q.ops().forEach(function(o){
   if(!o.sched)return;
@@ -457,18 +457,26 @@ var qHooks={
 var prepFilter="mine",prepEditId=null;
 var BASE_CATS=["출발 전 확인","서류·통신","가방·지갑","전자기기","세면·위생","약·상비품","의류·신발·소품"];
 function prepCats(){var c=BASE_CATS.slice();prepItems.forEach(function(p){var x=p.category||"기타";if(x!=="기타"&&c.indexOf(x)<0)c.push(x)});c.push("기타");return c}
-var syncBad=0;
+var syncBad=0,failN=0,failAt=0,failT=0,netMsg="";
+/* 한 번 실패는 바로 다시 받아 보고, 연달아 실패할 때만 알린다 */
+function netOk(){clearTimeout(failT);failN=0;netMsg="";online=true;setSync()}
 function setSync(){
  var el=$("sync"),bad=!online||TC.Q.size()>0,now=Date.now();
  if(!bad)syncBad=0;else if(!syncBad){syncBad=now;setTimeout(setSync,2100)}
  el.hidden=!bad||now-syncBad<2000;
  el.className="sync "+(online?"ok":"bad");
  var n=TC.Q.size();
- el.textContent=online?(n?"● 저장 중… ("+n+"건)":(prepLive?"● 실시간 동기화 중 · 바꾸면 다른 멤버 화면에도 바로 반영돼요":"● 멤버끼리 함께 저장돼요 (자동 새로고침)")):(n?"● 연결 안 됨 · "+n+"건 보관 중, 연결되면 저장돼요":"● 연결 안 됨 · 마지막으로 받은 내용이에요. 바꾼 것은 보관했다가 연결되면 저장돼요");
+ var keep=n?" "+n+"건은 이 기기에 보관 중이고, 연결되면 저장돼요":" 지금은 마지막으로 받은 내용이에요";
+ el.textContent=online?(n?"● 저장 중… ("+n+"건)":(prepLive?"● 실시간 동기화 중 · 바꾸면 다른 멤버 화면에도 바로 반영돼요":"● 멤버끼리 함께 저장돼요 (자동 새로고침)")):netMsg?"● "+netMsg+keep:"● 최신 내용을 받는 중…";
 }
 function setPrepLive(){setSync()}
 function fail(e){
  if(e&&e.auth&&!e.net){doLogout("세션이 만료됐어요. 다시 로그인해 주세요");return}
+ if(document.hidden)return;
+ var off=navigator.onLine===false,now=Date.now();
+ if(!failN||now-failAt>1000){failN++;failAt=now}
+ if(failN<2&&!off){clearTimeout(failT);failT=setTimeout(pull,1200);return}
+ netMsg=off?"인터넷이 끊겼어요.":e&&e.net?"서버에 연결하지 못했어요. 인터넷 상태를 확인해 주세요.":"서버 오류로 새 내용을 받지 못했어요"+(e&&e.status?" (오류 "+e.status+")":"")+".";
  online=false;setSync();
 }
 function sortPrep(){
@@ -601,7 +609,7 @@ function pullNow(){
  return Promise.all(tasks).then(function(r){
   if(s!==seq||!trip||trip.id!==id)return;
   var c={};(r[0]||[]).forEach(function(x){c[x.key]=x.done});
-  checks=c;extra=r[1]||[];online=true;setSync();if(!uiBusy())renderDay();if(prepReady&&prepEditId===null)renderPrep();cachePut();
+  checks=c;extra=r[1]||[];netOk();if(!uiBusy())renderDay();if(prepReady&&prepEditId===null)renderPrep();cachePut();
  });
 }
 function setCheck(key,done){
@@ -1022,9 +1030,9 @@ function applyChange(msg){
   prepItems=prepItems.filter(function(x){return x.id!==old.id});
   if(prepEditId===old.id)prepEditId=null;
  }else return;
- prepReady=true;online=true;
+ prepReady=true;
  if(prepEditId===null)renderPrep();
- setSync();
+ netOk();
 }
 function rtStart(){
  if(!rt.on||(rt.ws&&(rt.ws.readyState===0||rt.ws.readyState===1)))return;
@@ -1411,6 +1419,7 @@ $("logoutbtn").addEventListener("click",function(){
  TC.Q.clear();doLogout("");
 });
 window.addEventListener("online",function(){pull()});
+window.addEventListener("offline",function(){fail({net:true})});
 $("gatelogout").addEventListener("click",function(){doLogout("")});
 $("gateretry").addEventListener("click",function(){boot()});
 $("tripsel").addEventListener("change",function(){HOME.reset();selectTrip(this.value);showTab("home",true);pull()});
