@@ -13,22 +13,25 @@ function dayIdx(){var i=todayIdx();return i<0?0:i}
 
 var PAL=[["#f7c9a8","#fbe6cf","#fff4dc",310,52,"#d79a86","#8f6a78","#5f7f93","#4a4257"],["#7fc0dd","#d8eef2","#fffbe6",80,34,"#8fb6b0","#57857f","#3f86a3","#2f4a58"],["#d9623a","#f6b86a","#ffe9b0",135,62,"#a5505a","#6b3a55","#8a4b5e","#35233f"]];
 var BL=[[196,62,20],[219,46,24],[246,70,16],[265,38,14],[282,56,26],[311,74,18],[332,52,22],[357,66,26]];
-function scene(p){
- var c=PAL[p];
- return '<svg viewBox="0 0 390 150" aria-hidden="true"><defs><linearGradient id="hsky" x2="0" y2="1"><stop stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><path fill="url(#hsky)" d="M0 0h390v150H0z"/><circle cx="'+c[3]+'" cy="'+c[4]+'" r="19" fill="'+c[2]+'"/><path fill="'+c[5]+'" d="M0 98C50 60 90 62 130 86s90-26 150-8 80 2 110 6v40H0z"/><path fill="'+c[6]+'" d="M0 112c40-30 90-26 130-6s60 8 90 6v20H0z"/><g fill="'+c[8]+'">'
+/* low: 홈이 아닌 화면에 쓰는 낮은 그림. 건물이 잘리지 않게 자르지 않고 줄여서 놓는다 */
+function scene(p,low){
+ var c=PAL[p],H=low?78:150,g=function(m,t){return low?'<g transform="matrix('+m+')">'+t+'</g>':t},land="1 0 0 .5 0 3",city=".55 0 0 .55 175.5 -2.9",toy=".6 0 0 .6 30 -8.4";
+ return '<svg viewBox="0 0 390 '+H+'" aria-hidden="true"><defs><linearGradient id="hsky" x2="0" y2="1"><stop stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><path fill="url(#hsky)" d="M0 0h390v'+H+'H0z"/><circle cx="'+(low&&c[3]>280?245:c[3])+'" cy="'+(low?c[4]*.5+3:c[4])+'" r="'+(low?12:19)+'" fill="'+c[2]+'"/>'+g(land,'<path fill="'+c[5]+'" d="M0 98C50 60 90 62 130 86s90-26 150-8 80 2 110 6v40H0z"/><path fill="'+c[6]+'" d="M0 112c40-30 90-26 130-6s60 8 90 6v20H0z"/>')+g(city,'<g fill="'+c[8]+'">'
  +BL.map(function(q){return '<path d="M'+q[0]+' '+q[1]+'h'+q[2]+'v72h-'+q[2]+'z"/>'}).join("")+'<path d="M269 38l3-24 3 24z"/></g><g fill="'+c[2]+'" opacity=".75">'
  +BL.map(function(q,i){return [0,1,2].map(function(j){return '<path d="M'+(q[0]+4+(i+j)%2*5)+' '+(q[1]+9+j*12)+'h4v5h-4z"/>'}).join("")}).join("")
- +'</g><path fill="'+c[7]+'" d="M0 118h390v32H0z"/><path stroke="'+c[1]+'" stroke-width="2" opacity=".55" stroke-linecap="round" d="M30 130h60M130 139h80M240 128h50M310 141h50"/>'
- +(p===0?'<path fill="#fff" d="M92 44l44-13c6-2 9 3 3 6l-17 7-13 16-6 1 6-14-14 4-6 7-4 1 3-9z"/>':p===1?'<path fill="#fff" d="M70 122h54l-9 12H80z"/><path fill="#c8572a" d="M95 84v34H76z"/><path fill="#fff" d="M99 78v40h22z"/>':'')+'</svg>';
+ +'</g>')+g(land,'<path fill="'+c[7]+'" d="M0 118h390v32H0z"/><path stroke="'+c[1]+'" stroke-width="2" opacity=".55" stroke-linecap="round" d="M30 130h60M130 139h80M240 128h50M310 141h50"/>')
+ +g(toy,p===0?'<path fill="#fff" d="M92 44l44-13c6-2 9 3 3 6l-17 7-13 16-6 1 6-14-14 4-6 7-4 1 3-9z"/>':p===1?'<path fill="#fff" d="M70 122h54l-9 12H80z"/><path fill="#c8572a" d="M95 84v34H76z"/><path fill="#fff" d="M99 78v40h22z"/>':'')+'</svg>';
 }
 function clock(){var m=nowLocal().min;return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).slice(-2)}
 function allItems(){var r=[];DAYS.forEach(function(d,i){d.items.forEach(function(x){r.push({x:x,i:i})})});return r}
 
 function head(){
  var home=$("home").classList.contains("on"),box=$("scene"),big=$("h-big"),p=phase();
- box.hidden=!home;big.hidden=!home||!trip;
- if(!home||!trip)return;
- if(box.dataset.p!==String(p)){box.dataset.p=p;box.innerHTML=scene(p)}
+ var k=p+(home?"":"s");
+ box.hidden=!trip;big.hidden=!home||!trip;
+ if(!trip)return;
+ if(box.dataset.p!==k){box.dataset.p=k;box.innerHTML=scene(p,!home)}
+ if(!home)return;
  var t=nowLocal().ymd,lab="",val="",i=dayIdx(),d=DAYS[i];
  if(p===0&&trip.start_date){var n=TC.dayDiff(t,trip.start_date);if(n>=0){lab="출발까지";val=n?"D-"+n:"오늘"}}
  if(p===1){lab="현지 시각";val=clock();$("h-title").textContent=(i+1)+"일차";$("h-who").textContent=(trip.start_date?TC.dayLabel(trip.start_date,i):"")+(d&&d.title?" · "+d.title:"");$("h-badge").hidden=true}
