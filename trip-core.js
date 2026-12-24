@@ -4,10 +4,10 @@ var SB_KEY="sb_publishable_5HzB2N1DflTxUl2Al5GmvA_w22FnvHu";
 var SK="fk_sess";
 var DOW=["일","월","화","수","목","금","토"];
 var COUNTRY={
- jp:{code:"jp",name:"일본",tz:"Asia/Tokyo",lang:"ja",voice:"ja-JP",phraseTab:"⛩️ 일본어",langName:"일본어",osmLang:"ko,ja",cc:"jp"},
- kr:{code:"kr",name:"국내",tz:"Asia/Seoul",lang:"ko",voice:"ko-KR",phraseTab:"",langName:"한국어",osmLang:"ko",cc:"kr"},
- th:{code:"th",name:"태국",tz:"Asia/Bangkok",lang:"th",voice:"th-TH",phraseTab:"🛕 태국어",langName:"태국어",osmLang:"ko,th",cc:"th"},
- vn:{code:"vn",name:"베트남",tz:"Asia/Ho_Chi_Minh",lang:"vi",voice:"vi-VN",phraseTab:"🍜 베트남어",langName:"베트남어",osmLang:"ko,vi",cc:"vn"}
+ jp:{cur:{code:"JPY",name:"엔",per:100},code:"jp",name:"일본",tz:"Asia/Tokyo",lang:"ja",voice:"ja-JP",phraseTab:"⛩️ 일본어",langName:"일본어",osmLang:"ko,ja",cc:"jp"},
+ kr:{cur:{code:"KRW",name:"원",per:1},code:"kr",name:"국내",tz:"Asia/Seoul",lang:"ko",voice:"ko-KR",phraseTab:"",langName:"한국어",osmLang:"ko",cc:"kr"},
+ th:{cur:{code:"THB",name:"바트",per:1},code:"th",name:"태국",tz:"Asia/Bangkok",lang:"th",voice:"th-TH",phraseTab:"🛕 태국어",langName:"태국어",osmLang:"ko,th",cc:"th"},
+ vn:{cur:{code:"VND",name:"동",per:100},code:"vn",name:"베트남",tz:"Asia/Ho_Chi_Minh",lang:"vi",voice:"vi-VN",phraseTab:"🍜 베트남어",langName:"베트남어",osmLang:"ko,vi",cc:"vn"}
 };
 var COUNTRY_ORDER=["jp","kr","th","vn"];
 function country(h){
@@ -227,6 +227,24 @@ function defaultRoles(country,mem,src){
  var off=[];mem.forEach(function(n,i){var j=sm.indexOf(n);if(j>=0?sr.off.indexOf(j)>=0:country!=="kr"&&i>=2)off.push(i)});
  return{off:off.length>=mem.length?[]:off,plan:at(sr.plan),money:at(sr.money)};
 }
+/* 정산: 낸 돈에서 각자 몫을 빼고, 같은 묶음(grp 번호가 같은 사람)은 합친 뒤 보낼 돈을 정한다. 몫은 사람 수대로 */
+function settle(list,grp,n){
+ var bal={},who={};
+ function un(i){var g=+(grp||[])[i]||0,k=g?"g"+g:"m"+i;if(!who[k]){who[k]=[];bal[k]=0}if(who[k].indexOf(i)<0)who[k].push(i);return k}
+ for(var i=0;i<n;i++)un(i);
+ list.forEach(function(x){
+  var sh=x.share&&x.share.length?x.share:[x.payer];
+  bal[un(x.payer)]+=x.amount;sh.forEach(function(j){bal[un(j)]-=x.amount/sh.length});
+ });
+ var ks=Object.keys(bal),out=[];
+ for(var t=0;t<ks.length;t++){
+  ks.sort(function(a,b){return bal[a]-bal[b]});
+  var a=ks[0],b=ks[ks.length-1],v=Math.min(-bal[a],bal[b]);
+  if(!(v>=0.5))break;
+  out.push({from:who[a],to:who[b],v:Math.round(v)});bal[a]+=v;bal[b]-=v;
+ }
+ return out;
+}
 /* 국내 여행에는 필요 없는 기본 준비물 */
 function skipDomestic(t){return /여권|입국|eSIM|로밍|변환 플러그/.test(t)}
 function dayLabel(start,i){return mdLabel(addDays(start,i))}
@@ -255,6 +273,6 @@ function emptySchedule(start,count){
  return{DAYS:d,PL:{},ROUTES:r,FOODK:{},COORDS:{},v:2};
 }
 return{Q:Q,applySched:applySched,moveFor:moveFor,shiftTime:shiftTime,toMin:toMin,SB_URL:SB_URL,SB_KEY:SB_KEY,COUNTRY:COUNTRY,COUNTRY_ORDER:COUNTRY_ORDER,country:country,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
- addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,roles:roles,defaultRoles:defaultRoles,skipDomestic:skipDomestic,migrateHeader:migrateHeader,headerView:headerView};
+ addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,settle:settle,roles:roles,defaultRoles:defaultRoles,skipDomestic:skipDomestic,migrateHeader:migrateHeader,headerView:headerView};
 })();
 if(typeof module!=="undefined")module.exports=TC;

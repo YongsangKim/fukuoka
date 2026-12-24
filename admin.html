@@ -143,7 +143,7 @@ label.f textarea{resize:vertical;min-height:68px}
   </div>
 </div>
 
-<script src="trip-core.js?v=3"></script>
+<script src="trip-core.js?v=4"></script>
 <script>
 var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","버스","산책"];
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
@@ -256,9 +256,9 @@ function createTrip(){
 function backupTrip(){
  if(!tripRow)return;
  var id=encodeURIComponent(tripRow.id),q="trip_id=eq."+id;
- Promise.all([api("fk_trips?select=*&id=eq."+id),api("fk_checks?select=*&"+q),api("fk_extra?select=*&"+q+"&order=id"),api("fk_prep?select=*&"+q+"&order=sort_order.asc,id.asc")])
+ Promise.all([api("fk_trips?select=*&id=eq."+id),api("fk_checks?select=*&"+q),api("fk_extra?select=*&"+q+"&order=id"),api("fk_prep?select=*&"+q+"&order=sort_order.asc,id.asc"),api("fk_spend?select=*&"+q),api("fk_book?select=*&"+q),api("fk_money?select=*&"+q)])
   .then(function(r){
-   var data={exported_at:new Date().toISOString(),trip:(r[0]||[])[0]||tripRow,checks:r[1]||[],extra:r[2]||[],prep:r[3]||[]};
+   var data={exported_at:new Date().toISOString(),trip:(r[0]||[])[0]||tripRow,checks:r[1]||[],extra:r[2]||[],prep:r[3]||[],spend:r[4]||[],book:r[5]||[],money:r[6]||[]};
    var blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
    a.download="trip-"+tripRow.id+"-backup-"+data.exported_at.slice(0,10)+".json";
