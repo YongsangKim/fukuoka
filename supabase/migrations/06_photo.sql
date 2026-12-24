@@ -30,6 +30,8 @@ alter table public.fk_drive_folder enable row level security;
 revoke all on public.fk_photo, public.fk_drive, public.fk_drive_folder from anon, authenticated;
 grant select on public.fk_photo to authenticated;
 grant all on public.fk_photo, public.fk_drive, public.fk_drive_folder to service_role;
+-- 서버 함수가 폴더 이름으로 쓸 여행 제목을 읽는다
+grant select on public.fk_trips to service_role;
 drop policy if exists fk_member_read on public.fk_photo;
 create policy fk_member_read on public.fk_photo for select to authenticated using (public.fk_is_member());
 
