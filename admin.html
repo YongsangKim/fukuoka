@@ -69,6 +69,13 @@ label.f textarea{resize:vertical;min-height:68px}
 .msg{font-size:13px;min-height:20px;margin-top:6px}
 .msg.err{color:var(--err)}
 .msg.ok{color:var(--ok)}
+.rgf{margin-bottom:8px;font-size:12.5px;color:var(--sub);font-weight:600}.rgb{display:block;width:100%;min-height:42px;margin-top:3px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;font-weight:600;text-align:left;word-break:keep-all;cursor:pointer}
+#rg{width:min(400px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:16px;border:0;border-radius:18px;background:var(--card);color:var(--ink)}#rg::backdrop{background:rgba(0,0,0,.5)}
+#rg h2{margin:0 0 10px;font-size:17px}.rgn{display:flex;gap:6px;margin-bottom:8px}.rgn select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 2px 0 6px;font:inherit;font-size:16px;font-weight:700}#rgY{flex:1.35}.rgn button{flex:none;width:44px;min-height:44px;justify-content:center;font-size:20px}
+.rgw,.rgg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.rgw{font-size:12.5px;color:var(--sub);font-weight:700;padding:4px 0}.rgg{touch-action:pan-y;grid-auto-rows:44px;min-height:264px;row-gap:0}
+.rgg button{border:0;padding:0;background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer}.rgg button.su{color:var(--err)}.rgg button.td{font-weight:800;text-decoration:underline;text-underline-offset:4px}.rgg button.in{background:var(--accbg)}
+.rgg button.a,.rgg button.b{background:var(--acc);color:#fff;font-weight:800}.rgg button.a{border-radius:12px 0 0 12px}.rgg button.b{border-radius:0 12px 12px 0}.rgg button.a.b,.rgg button.a.one{border-radius:12px}
+.rgs{word-break:keep-all;min-height:46px;margin:10px 0;font-size:15px;font-weight:700}.rgs small{display:block;color:var(--sub);font-size:13px;font-weight:600}.rgo{display:flex;gap:8px}.rgo .btn{flex:1;min-height:46px;justify-content:center;font-size:15px}
 .note{font-size:12.5px;color:var(--sub);background:var(--warnbg);border-radius:10px;padding:8px 10px;margin-bottom:10px}
 .hide{display:none!important}
 .cyl{margin:0 0 8px}.cyl p{margin:10px 0 2px;font-weight:700;font-size:14px}.cyl label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.cyl input{width:22px;height:22px;flex:none;margin:0}.cyl span{min-width:0;overflow-wrap:anywhere}
@@ -107,7 +114,7 @@ label.f textarea{resize:vertical;min-height:68px}
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="tripSel" aria-label="여행 선택" style="flex:1;min-width:140px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font-size:14px;font-family:inherit"></select><button type="button" class="btn sm pri" id="btnNewTrip">+ 새 여행</button><button type="button" class="btn sm" id="btnBackup">백업 내려받기</button></div>
       <div id="newTripBox" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
         <label class="f">여행 제목<input id="ntTitle" placeholder="예: 오사카 3박 4일"></label>
-        <div class="row2"><label class="f">시작일<input type="date" id="ntStart"></label><label class="f">종료일<input type="date" id="ntEnd"></label></div>
+        <div class="f rgf">여행 기간<button type="button" class="rgb" data-range="new"></button></div><input type="hidden" id="ntStart"><input type="hidden" id="ntEnd">
         <label class="f">멤버 이름 (쉼표로 나눠 적기, 10명까지)<input id="ntMem" placeholder="예: 가람, 나루, 다온"></label>
         <div class="note">해외여행은 앞에 적은 두 명만, 국내여행은 모두 준비물을 챙기는 걸로 시작해요. 만든 뒤 기본 정보에서 사람별로 바꿀 수 있어요.</div>
         <div class="row2"><label class="f">나라<select id="ntCountry"><option value="jp">일본</option><option value="kr">국내</option><option value="th">태국</option><option value="vn">베트남</option></select></label><label class="f">도시 이름 (검색에 붙어요, 비워도 됨)<input id="ntCity"></label></div>
@@ -157,7 +164,11 @@ label.f textarea{resize:vertical;min-height:68px}
   </div>
 </div>
 
-<script src="trip-core.js?v=6"></script>
+<dialog id="rg" aria-labelledby="rgT"><h2 id="rgT">여행 기간</h2>
+<div class="rgn"><button type="button" class="btn" data-rgm="-1" aria-label="이전 달">‹</button><select id="rgY" aria-label="연도"></select><select id="rgM" aria-label="달"></select><button type="button" class="btn" data-rgm="1" aria-label="다음 달">›</button></div>
+<div class="rgw" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="rgg" id="rgG"></div>
+<p class="rgs" id="rgS" role="status"></p><div class="rgo"><button type="button" class="btn" id="rgX">취소</button><button type="button" class="btn pri" id="rgOk">이 날짜로 정하기</button></div></dialog>
+<script src="trip-core.js?v=7"></script>
 <script>
 var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","버스","산책"];
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
@@ -300,7 +311,7 @@ function createTrip(){
  api("fk_trips",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:id,title:title,start_date:start,end_date:end,members:mem,header:header,schedule:sched,info:info,updated_by:by})})
   .then(function(){return copyPrep(id,prepSrc,mem,header.country,by)})
   .then(function(){
-   $("newTripBox").classList.add("hide");$("ntTitle").value="";msg.textContent="";
+   $("newTripBox").classList.add("hide");$("ntTitle").value="";$("ntStart").value=$("ntEnd").value="";showNewRange();msg.textContent="";
    return reloadTrips(id);
   })
   .catch(function(err){msg.className="msg err";msg.textContent="만들지 못했어요: "+err.message})
@@ -555,7 +566,7 @@ function renderHeadEditor(){
  var span=TC.dayDiff(meta.start_date,meta.end_date)+1,nd=schedData.DAYS.length;
  $("headEditor").innerHTML='<h2>여행 기본 정보</h2>'
   +'<label class="f">여행 제목<input data-mf="title" value="'+esc(meta.title)+'"></label>'
-  +'<div class="row2"><label class="f">시작일<input type="date" data-mf="start_date" value="'+esc(meta.start_date)+'"></label><label class="f">종료일<input type="date" data-mf="end_date" value="'+esc(meta.end_date)+'"></label></div>'
+  +'<div class="f rgf">여행 기간<button type="button" class="rgb" data-range="head">'+esc(rangeText(meta.start_date,meta.end_date))+'</button></div>'
   +((span>0&&span!==nd)?'<div class="note">여행 기간은 '+span+'일인데 일정은 '+nd+'일차예요. 날짜를 다시 골라 주세요.</div>':'')
   +'<div class="row2">'+meta.members.map(function(n,i){return '<div><label class="f" style="margin-bottom:0">멤버 '+(i+1)+' 이름<input data-mm="'+i+'" value="'+esc(n)+'"></label><div class="chkrow" style="margin-bottom:10px"><label><input type="checkbox" data-mp="'+i+'"'+(rl.off.indexOf(i)<0?' checked':'')+'> 준비물 같이 챙기기</label></div></div>'}).join("")+'</div><div style="display:flex;gap:6px;margin:6px 0 10px">'+(meta.members.length<10?'<button type="button" class="btn sm" data-mmadd>+ 멤버</button>':'')+(meta.members.length>1?'<button type="button" class="btn sm" data-mmdel>마지막 멤버 빼기</button>':'')+'</div>'
   +'<div class="row2">'+[["plan","일정 담당"],["money","총무"]].map(function(k){return '<label class="f">'+k[1]+'<select data-mr="'+k[0]+'">'+roleOptions(rl[k[0]])+'</select></label>'}).join("")+'</div>'
@@ -872,14 +883,68 @@ $("headEditor").addEventListener("click",function(e){
 });
 $("headEditor").addEventListener("change",function(e){
  var t=e.target,f=t.dataset.mf;
- if(f==="start_date"||f==="end_date"){syncDays(f);return}
  if(t.dataset.hf==="country"){headerData.country=t.value;markDirty();renderHeadEditor()}
 });
+/* 여행 기간 달력: 가는 날, 오는 날을 차례로 누른다. 다시 누르면 가는 날부터 새로 고른다 */
+function dayText(d){var p=TC.ymdParts(d);return p.m+"월 "+p.d+"일 ("+TC.dow(d)+")"}
+function rangeText(a,b){return a&&b?a.slice(0,4)+"년 "+dayText(a)+" ~ "+(a.slice(0,4)!==b.slice(0,4)?b.slice(0,4)+"년 ":"")+dayText(b)+" · "+TC.nightsDays(a,b).replace(" ","\u00a0"):"날짜 고르기"}
+function showNewRange(){document.querySelector('[data-range="new"]').textContent=rangeText($("ntStart").value,$("ntEnd").value)}
+var RG=(function(){
+var a="",b="",y=0,m=0,to="",box=$("rg"),today="";
+function z(n){return ("0"+n).slice(-2)}
+function opt(v,t,s){return '<option value="'+v+'"'+(v===s?" selected":"")+'>'+t+'</option>'}
+function draw(){
+ var ys="",ms="",n0=+today.slice(0,4),lo=Math.min(n0-3,y),hi=Math.max(n0+5,y),i;
+ for(i=lo;i<=hi;i++)ys+=opt(i,i+"년",y);
+ for(i=1;i<=12;i++)ms+=opt(i,i+"월",m);
+ $("rgY").innerHTML=ys;$("rgM").innerHTML=ms;
+ var first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate(),h="";
+ for(i=1;i<=n;i++){var d=y+"-"+z(m)+"-"+z(i),w=(first+i-1)%7;
+  h+='<button type="button" data-d="'+d+'"'+(i===1?' style="grid-column:'+(first+1)+'"':'')+(w?'':' data-su="1"')+' aria-label="'+dayText(d)+'">'+i+'</button>'}
+ $("rgG").innerHTML=h;mark();
+}
+function mark(){
+ [].forEach.call($("rgG").children,function(e){
+  var d=e.dataset.d,on=d===a||d===b;
+  e.className=[d===a?"a":"",d===b?"b":"",d===a&&!b?"one":"",b&&d>a&&d<b?"in":"",e.dataset.su?"su":"",d===today?"td":""].filter(Boolean).join(" ");
+  e.setAttribute("aria-pressed",on);
+ });
+ var n=b?TC.dayDiff(a,b)+1:0,ok=n>=1&&n<=60;
+ $("rgS").innerHTML=!a?"가는 날을 눌러 주세요":!b?esc(dayText(a))+" 출발<small>오는 날을 눌러 주세요</small>":ok?esc(rangeText(a,b)):"60일까지만 고를 수 있어요<small>가는 날부터 다시 눌러 주세요</small>";
+ $("rgOk").disabled=!ok;
+}
+function move(n){var t=y*12+m-1+n;y=Math.floor(t/12);m=t%12+1;draw()}
+$("rgG").addEventListener("click",function(e){
+ var t=e.target.closest("[data-d]");if(!t)return;var d=t.dataset.d;
+ if(!a||b||d<a){a=d;b=""}else b=d;
+ mark();
+});
+box.addEventListener("click",function(e){var t=e.target.closest("[data-rgm]");if(t)move(+t.dataset.rgm);else if(e.target===box&&e.detail){var q=box.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)box.close()}});
+$("rgY").addEventListener("change",function(){y=+this.value;draw()});
+$("rgM").addEventListener("change",function(){m=+this.value;draw()});
+$("rgX").addEventListener("click",function(){box.close()});
+$("rgOk").addEventListener("click",function(){
+ box.close();
+ if(to==="new"){$("ntStart").value=a;$("ntEnd").value=b;showNewRange();return}
+ if(a===meta.start_date&&b===meta.end_date)return;
+ meta.start_date=a;meta.end_date=b;syncDays();
+ var t=document.querySelector('[data-range="head"]');if(t)t.focus({preventScroll:true});
+});
+var tx=null,ty=0;
+$("rgG").addEventListener("touchstart",function(e){tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+$("rgG").addEventListener("touchend",function(e){if(tx===null)return;var c=e.changedTouches[0],dx=c.clientX-tx;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(c.clientY-ty)*1.5)move(dx<0?1:-1)});
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-range]");if(!t)return;
+ to=t.dataset.range;a=to==="new"?$("ntStart").value:meta.start_date||"";b=to==="new"?$("ntEnd").value:meta.end_date||"";if(!a)b="";
+ today=TC.nowIn("Asia/Seoul").ymd;var p=(a||today).split("-");y=+p[0];m=+p[1];draw();box.showModal();
+});
+return{move:move};
+})();
+showNewRange();
 var lastDates={s:"",e:""};
 function renderHeadPreview(){var n=$("hdPrev");var hv=TC.headerView(headerData,meta);if(n)n.textContent="헤더 미리보기: "+(hv.badge||"(배지 없음)")+" / "+(hv.who||"(날짜 없음)")}
 function relabelDays(){var s=meta.start_date;schedData.DAYS.forEach(function(d,i){d.n=i+1;if(s)d.date=TC.dayLabel(s,i)})}
-function syncDays(f){
- if(f==="start_date"&&lastDates.s&&lastDates.e&&meta.start_date){meta.end_date=TC.addDays(lastDates.e,TC.dayDiff(lastDates.s,meta.start_date))}
+function syncDays(){
  var n=TC.dayDiff(meta.start_date,meta.end_date)+1,D=schedData.DAYS,nd=D.length;
  if(!(n>=1&&n<=60)){renderHeadEditor();return}
  if(n<nd){

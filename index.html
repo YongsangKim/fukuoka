@@ -412,7 +412,7 @@ nav svg,.hic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-wid
 <div id="phv" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden></div>
 <button type="button" id="topbtn" class="topbtn" aria-label="맨 위로 이동">↑</button>
 
-<script src="trip-core.js?v=6"></script>
+<script src="trip-core.js?v=7"></script>
 <script src="phrases.js?v=1"></script>
 <script src="money.js?v=1"></script>
 <script src="photos.js?v=3"></script>
@@ -566,7 +566,8 @@ function applyTripData(){
  if(!uiBusy())renderDay();
  if(prepEditId===null)renderPrep();
 }
-function defaultTripId(){var t=TC.pickTrip(trips,TC.nowIn("Asia/Seoul").ymd);return t?t.id:null}
+function seoulDay(){return TC.nowIn("Asia/Seoul").ymd}
+function defaultTripId(){var t=TC.startTrip(trips,seoulDay(),lget("fk_pick",null));return t?t.id:null}
 function renderTripSel(){
  $("triprow").hidden=trips.length<2;
  $("tripsel").innerHTML=trips.map(function(t){return '<option value="'+esc(t.id)+'"'+(trip&&t.id===trip.id?' selected':'')+'>'+esc(t.title||t.id)+'</option>'}).join("");
@@ -640,8 +641,7 @@ function showGate(msg,mode){
 function startApp(){
  $("gate").hidden=true;$("app").hidden=false;
  $("adminlink").hidden=!(me&&me.is_admin);
- var id=lget("fk_trip",null);
- if(!trips.some(function(t){return t.id===id}))id=defaultTripId();
+ var id=defaultTripId();
  HOME.reset();overlayTrips();probeEdit();
  selectTrip(id);
  renderPrepMe();setSync();
@@ -1441,7 +1441,7 @@ window.addEventListener("online",function(){pull()});
 window.addEventListener("offline",function(){fail({net:true})});
 $("gatelogout").addEventListener("click",function(){doLogout("")});
 $("gateretry").addEventListener("click",function(){boot()});
-$("tripsel").addEventListener("change",function(){HOME.reset();selectTrip(this.value);showTab("home",true);pull()});
+$("tripsel").addEventListener("change",function(){lset("fk_pick",{id:this.value,ymd:seoulDay()});HOME.reset();selectTrip(this.value);showTab("home",true);pull()});
 boot();setInterval(function(){if(!document.hidden)pull()},5000);
 setInterval(function(){if(!document.hidden){markNow();HOME.render()}},20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){markNow();HOME.render()}});

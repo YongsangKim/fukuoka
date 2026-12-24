@@ -74,7 +74,7 @@ function token(force){
 function logout(){
  setSess(null);
  try{if(typeof caches!=="undefined")caches.delete("fk-photos")}catch(e){}
- ["fk_cache","fk_photo_on","fk_secret","fk_me","fk_trip","fk_admin_sess"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+ ["fk_cache","fk_photo_on","fk_secret","fk_me","fk_trip","fk_pick","fk_admin_sess"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("fk_day")===0)localStorage.removeItem(k)})}catch(e){}
 }
 function api(path,opt,retried){
@@ -262,11 +262,20 @@ function headerView(h,t){
  return{badge:[x.badge_city||"",s&&e?nightsDays(s,e):""].filter(Boolean).join(" "),who:(s?fmtRange(s,e):"")+(p?(s?" · ":"")+p+"명":"")};
 }
 function tripDays(t){var n=dayDiff(t.start_date,t.end_date);return isNaN(n)?0:n+1}
+/* 처음 열 여행: 여행 중 → 가장 가까운 다음 여행 → 가장 최근에 다녀온 여행 */
 function pickTrip(trips,today){
  if(!trips.length)return null;
  var cur=trips.filter(function(t){return t.start_date&&t.end_date&&t.start_date<=today&&today<=t.end_date});
  if(cur.length)return cur[0];
+ var next=trips.filter(function(t){return t.start_date&&t.start_date>today}).sort(function(a,b){return a.start_date<b.start_date?-1:a.start_date>b.start_date?1:0});
+ if(next.length)return next[0];
  return trips.slice().sort(function(a,b){return String(b.start_date||"").localeCompare(String(a.start_date||""))})[0];
+}
+/* 직접 고른 여행(pick={id,ymd})은 그날은 그대로, 다음 날부터는 여행 중인 것이 없고 아직 안 끝났을 때만 이어서 연다 */
+function startTrip(trips,today,pick){
+ var p=pick&&trips.filter(function(t){return t.id===pick.id})[0],d=pickTrip(trips,today);
+ if(!p||pick.ymd===today)return p||d;
+ return d&&d.start_date&&d.start_date<=today&&d.end_date>=today||String(p.end_date||p.start_date||"")<today?d:p;
 }
 /* 다녀온 곳 평가는 fk_checks 에 "rate:일정번호:값" 으로 저장한다 */
 var RATES=[[3,"또 갈래요"],[2,"보통"],[1,"한 번이면 충분"]];
@@ -296,6 +305,6 @@ function emptySchedule(start,count){
  return{DAYS:d,PL:{},ROUTES:r,FOODK:{},COORDS:{},v:2};
 }
 return{Q:Q,applySched:applySched,moveFor:moveFor,shiftTime:shiftTime,toMin:toMin,SB_URL:SB_URL,SB_KEY:SB_KEY,COUNTRY:COUNTRY,COUNTRY_ORDER:COUNTRY_ORDER,country:country,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
- addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,RATES:RATES,rateOf:rateOf,pickSchedule:pickSchedule,settle:settle,roles:roles,defaultRoles:defaultRoles,skipDomestic:skipDomestic,migrateHeader:migrateHeader,headerView:headerView};
+ ymdParts:ymdParts,addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,startTrip:startTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,RATES:RATES,rateOf:rateOf,pickSchedule:pickSchedule,settle:settle,roles:roles,defaultRoles:defaultRoles,skipDomestic:skipDomestic,migrateHeader:migrateHeader,headerView:headerView};
 })();
 if(typeof module!=="undefined")module.exports=TC;
