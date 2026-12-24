@@ -123,6 +123,14 @@ label.f textarea{resize:vertical;min-height:68px}
       </div>
     </div>
 
+    <details class="card" id="driveBox">
+      <summary style="cursor:pointer;font-weight:700">구글 드라이브 사진 <span id="drSt" style="font-weight:600;color:var(--sub)"></span></summary>
+      <p style="margin:10px 0;font-size:13px;color:var(--sub)">멤버가 올린 사진은 여기서 연결한 구글 계정의 드라이브에 여행 이름 폴더로 모여요. 이 앱이 만든 파일만 다룰 수 있어요.</p>
+      <label class="f">구글에 등록할 승인된 리디렉션 URI<input id="drUri" readonly></label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn pri" id="drOn">구글 드라이브 연결</button><button type="button" class="btn hide" id="drOff">연결 끊기</button></div>
+      <div class="msg" id="drMsg"></div>
+    </details>
+
     <div class="tabs" id="adminTabs">
       <button type="button" data-tab="sched" aria-selected="true">📅 일정</button>
       <button type="button" data-tab="head" aria-selected="false">🏷️ 기본 정보</button>
@@ -149,7 +157,7 @@ label.f textarea{resize:vertical;min-height:68px}
   </div>
 </div>
 
-<script src="trip-core.js?v=5"></script>
+<script src="trip-core.js?v=6"></script>
 <script>
 var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","버스","산책"];
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
@@ -191,7 +199,7 @@ function checkAdminAndLoad(){
    history.replaceState(null,"","admin.html");
   }
   $("loginView").classList.add("hide");
-  $("adminView").classList.remove("hide");
+  $("adminView").classList.remove("hide");driveInit();
  });
 }
 function reloadTrips(keepId){
@@ -297,9 +305,9 @@ function createTrip(){
 function backupTrip(){
  if(!tripRow)return;
  var id=encodeURIComponent(tripRow.id),q="trip_id=eq."+id;
- Promise.all([api("fk_trips?select=*&id=eq."+id),api("fk_checks?select=*&"+q),api("fk_extra?select=*&"+q+"&order=id"),api("fk_prep?select=*&"+q+"&order=sort_order.asc,id.asc"),api("fk_spend?select=*&"+q),api("fk_book?select=*&"+q),api("fk_money?select=*&"+q)])
+ Promise.all([api("fk_trips?select=*&id=eq."+id),api("fk_checks?select=*&"+q),api("fk_extra?select=*&"+q+"&order=id"),api("fk_prep?select=*&"+q+"&order=sort_order.asc,id.asc"),api("fk_spend?select=*&"+q),api("fk_book?select=*&"+q),api("fk_money?select=*&"+q),api("fk_photo?select=*&"+q)])
   .then(function(r){
-   var data={exported_at:new Date().toISOString(),trip:(r[0]||[])[0]||tripRow,checks:r[1]||[],extra:r[2]||[],prep:r[3]||[],spend:r[4]||[],book:r[5]||[],money:r[6]||[]};
+   var data={exported_at:new Date().toISOString(),trip:(r[0]||[])[0]||tripRow,checks:r[1]||[],extra:r[2]||[],prep:r[3]||[],spend:r[4]||[],book:r[5]||[],money:r[6]||[],photo:r[7]||[]};
    var blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
    a.download="trip-"+tripRow.id+"-backup-"+data.exported_at.slice(0,10)+".json";
@@ -333,6 +341,37 @@ $("ntMode").addEventListener("change",loadCarry);
 $("ntWhat").addEventListener("change",function(){$("ntPlaces").classList.toggle("hide",this.value!=="pick")});
 $("ntCancel").addEventListener("click",function(){$("newTripBox").classList.add("hide")});
 $("ntCreate").addEventListener("click",createTrip);
+/* 구글 드라이브 연결: 구글 화면에서 허용하면 이 페이지로 돌아와 서버 함수가 열쇠를 받아 둔다 */
+var DR_URI=location.origin+location.pathname;
+function drive(b){return TC.fn("trip-photos",b).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||"사진 서버가 응답하지 않아요 ("+r.status+")");return d})})}
+function drMsg(t,bad){$("drMsg").className="msg"+(bad?" err":"");$("drMsg").textContent=t}
+function driveInit(){
+ $("drUri").value=DR_URI;
+ var q=new URLSearchParams(location.search),st=sessionStorage.getItem("fk_drive_state"),p=Promise.resolve();
+ if(q.get("state")&&(q.get("code")||q.get("error"))){
+  sessionStorage.removeItem("fk_drive_state");history.replaceState(null,"",location.pathname);$("driveBox").open=true;
+  if(!st||q.get("state")!==st)drMsg("연결을 다시 시작해 주세요",true);
+  else if(q.get("error"))drMsg("구글에서 허용하지 않아 연결하지 않았어요",true);
+  else{drMsg("연결하는 중…");p=drive({a:"code",code:q.get("code"),redirect:DR_URI}).then(function(){drMsg("연결했어요. 이제 보드에서 사진을 올릴 수 있어요")},function(e){drMsg(e.message,true)})}
+ }
+ return p.then(driveStatus);
+}
+function driveStatus(){
+ return drive({a:"status"}).then(function(d){
+  $("drSt").textContent=d.err?"다시 연결 필요":d.on?"연결됨":d.key?"연결 전":"구글 키 없음";
+  $("drOn").textContent=d.on?"다시 연결":"구글 드라이브 연결";$("drOn").disabled=!d.key;$("drOff").classList.toggle("hide",!d.on);
+  if(d.err)drMsg(d.err,true);else if(!d.key)drMsg("Supabase 비밀 값에 GOOGLE_CLIENT_ID 와 GOOGLE_CLIENT_SECRET 을 먼저 넣어 주세요");
+ },function(e){$("drSt").textContent="확인 못 함";drMsg(e.message,true)});
+}
+$("drOn").addEventListener("click",function(){
+ var s=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(x){return ("0"+x.toString(16)).slice(-2)}).join("");
+ drMsg("구글로 이동하는 중…");
+ drive({a:"auth",redirect:DR_URI,state:s}).then(function(d){sessionStorage.setItem("fk_drive_state",s);location.href=d.url},function(e){drMsg(e.message,true)});
+});
+$("drOff").addEventListener("click",function(){
+ if(!confirm("연결을 끊을까요? 드라이브의 사진은 그대로 남고, 보드에서는 사진 칸이 사라져요."))return;
+ drive({a:"off"}).then(function(){drMsg("연결을 끊었어요");return driveStatus()},function(e){drMsg(e.message,true)});
+});
 $("btnBackup").addEventListener("click",backupTrip);
 
 $("btnSave").addEventListener("click",function(){

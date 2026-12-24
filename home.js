@@ -114,6 +114,7 @@ function tripView(){
   +(editOn&&editId==="_new"?eform({t:"12:00"}):"")
   +'<div class="hbs">'+(d.items.length?go("day:"+i,"자세히 보기"):"")+(canEdit?(editOn?ea("add","일정 추가"):"")+ea("on",editOn?"고치기 끝":"고치기"):"")+'</div>');
  h+=MONEY.quickCard();
+ if(trip.start_date)h+=PHOTO.card(TC.addDays(trip.start_date,i));
  if(curCountry().code!=="kr"){
   var want=["카드 돼요?","이거 주세요","계산해 주세요","화장실 어디예요?","고맙습니다"],have=[].map.call(document.querySelectorAll("#phcards .ko"),function(e){return e.textContent});
   var ok=want.filter(function(w){return have.indexOf(w)>=0});
@@ -128,7 +129,7 @@ function afterView(){
  var all=allItems(),dn=all.filter(function(a){return checks[a.x.id]}),miss=all.filter(function(a){return !checks[a.x.id]});
  var days=DAYS.filter(function(d){return d.items.some(function(x){return checks[x.id]})}).length;
  var h=gauge([["다녀온 일정",dn.length,all.length],["다닌 날",days,DAYS.length],["챙긴 준비물",prepItems.filter(isPrepDone).length,prepItems.length]]);
- h+=MONEY.afterCard();
+ h+=MONEY.afterCard()+PHOTO.card();
  h+=card("날마다 다녀온 곳","누르면 그날로 이동",DAYS.map(function(d,i){
   var l=d.items.filter(function(x){return checks[x.id]}).map(function(x){return esc(x.title)});
   return '<button type="button" class="hr hday" data-h="day:'+i+'"><time>'+(i+1)+'일차</time><div><b>'+(d.title?esc(d.title):esc(dLabel(d)))+'</b><small>'+(l.length?l.join(" · "):"체크한 일정이 없어요")+'</small></div></button>'}).join("")||empty("일정이 없어요."));
@@ -165,11 +166,11 @@ function render(){
  h+='<div class="hph" role="group" aria-label="단계 보기">'+["준비","여행 중","마무리"].map(function(n,i){return '<button type="button" data-h="phase:'+i+'" aria-pressed="'+(i===p)+'">'+n+(i===a?" (현재)":"")+'</button>'}).join("")+'</div>';
  if(h===last)return;last=h;
  var f=document.activeElement,k=f&&box.contains(f)&&key(f);
- box.innerHTML=h;shown=editId;
- if(k)[].some.call(box.querySelectorAll("[data-h],[data-ea],[data-m]"),function(e){if(key(e)===k){e.focus({preventScroll:true});return true}});
+ box.innerHTML=h;shown=editId;PHOTO.render();
+ if(k)[].some.call(box.querySelectorAll("[data-h],[data-ea],[data-m],[data-p]"),function(e){if(key(e)===k){e.focus({preventScroll:true});return true}});
 }
 var shown=null;
-function key(e){return e.dataset.h||e.dataset.m||(e.dataset.ea?e.dataset.ea+"|"+(e.dataset.id||""):"")}
+function key(e){return e.dataset.h||e.dataset.m||e.dataset.p||(e.dataset.ea?e.dataset.ea+"|"+(e.dataset.id||""):"")}
 function toast(t,undo){
  var o=$("toast");o.innerHTML="<span>"+esc(t)+"</span>";
  if(undo){var b=document.createElement("button");b.type="button";b.textContent="되돌리기";b.onclick=function(){o.hidden=true;undo()};o.appendChild(b)}

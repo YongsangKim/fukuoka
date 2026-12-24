@@ -73,7 +73,8 @@ function token(force){
 }
 function logout(){
  setSess(null);
- ["fk_cache","fk_secret","fk_me","fk_trip","fk_admin_sess"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+ try{if(typeof caches!=="undefined")caches.delete("fk-photos")}catch(e){}
+ ["fk_cache","fk_photo_on","fk_secret","fk_me","fk_trip","fk_admin_sess"].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("fk_day")===0)localStorage.removeItem(k)})}catch(e){}
 }
 function api(path,opt,retried){

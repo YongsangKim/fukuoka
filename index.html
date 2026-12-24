@@ -103,6 +103,7 @@ section.tab.on{display:block}
 <section class="tab on" id="home"></section>
 <section class="tab" id="money"></section>
 <section class="tab" id="book"></section>
+<section class="tab" id="photo"></section>
 <section class="tab" id="more">
   <div class="card" id="triprow" hidden><label for="tripsel" class="small" style="display:block;margin:0 0 6px">보고 있는 여행</label><select id="tripsel"></select></div>
   <div class="card" id="memlist"></div>
@@ -110,6 +111,7 @@ section.tab.on{display:block}
     <button type="button" data-tab="prep">준비물</button>
     <button type="button" data-tab="money">지출 · 예산 · 정산</button>
     <button type="button" data-tab="book">예약 모음</button>
+    <button type="button" data-tab="photo" hidden>여행 사진</button>
     <button type="button" data-tab="phrase" id="phrasenav">회화</button>
     <button type="button" data-tab="notes">여행 정보 · 메모</button>
     <a href="admin.html" id="adminlink" hidden>관리자 (여행 만들기 · 장소 · 기본 정보)</a>
@@ -280,6 +282,11 @@ header h1{word-break:keep-all;overflow-wrap:anywhere}
 .hr>strong{flex:none;font-size:15.5px}#money .hday,#home .hday{justify-content:space-between}
 .mpay{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;margin-top:8px;border-radius:12px;background:var(--okbg);color:var(--ok);font-weight:700}.mpay span{min-width:0;overflow-wrap:anywhere}.mpay b{white-space:nowrap}
 .hrt{padding:10px 0;border-top:1px solid var(--line)}.hrt b{display:block;margin-bottom:8px;font-size:15.5px;overflow-wrap:anywhere}#home .hrt .hch button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}#home .hdt summary span{margin-left:auto;color:var(--sub);font-weight:600}a.hgo{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.pgrid button{aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--line);cursor:pointer}.pgrid img{display:block;width:100%;height:100%;object-fit:cover}.pgrid img:not([src]){visibility:hidden}
+.mlist button[hidden]{display:none}
+#phv{position:fixed;inset:0;z-index:200;background:#111;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#phv[hidden]{display:none}
+#phv>img{flex:1;min-height:0;width:100%;object-fit:contain}#phv p{margin:0;min-height:24px;text-align:center;font-size:14px}
+.phb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}.phb span{min-width:0;font-size:15px;font-weight:700;overflow-wrap:anywhere}.phb button{min-height:44px;border:1px solid #555;background:#222;color:#fff;border-radius:12px;padding:6px 14px;font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}.phb button:disabled{opacity:.35}
 .mcat{margin-top:10px;font-size:14.5px}.mcat>div:first-child{display:flex;justify-content:space-between}
 .mbook{align-items:flex-start}.mlk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mlk button,.mlk a{display:inline-flex;margin:0;align-items:center;min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 14px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
 #book .pedt{border:0;background:none;color:var(--sub);width:44px;height:44px;opacity:1;font-size:16px;display:grid;place-items:center;flex:none;margin-right:-10px;cursor:pointer}
@@ -394,12 +401,15 @@ nav svg,.hic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-wid
 
 </div>
 <div id="toast" role="status" hidden></div>
+<input type="file" id="phfile" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" multiple hidden>
+<div id="phv" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden></div>
 <button type="button" id="topbtn" class="topbtn" aria-label="맨 위로 이동">↑</button>
 
-<script src="trip-core.js?v=5"></script>
+<script src="trip-core.js?v=6"></script>
 <script src="phrases.js?v=1"></script>
 <script src="money.js?v=1"></script>
-<script src="home.js?v=5"></script>
+<script src="photos.js?v=1"></script>
+<script src="home.js?v=6"></script>
 <script>
 var DAYS=[],PL={},ROUTES=[],FOODK={},COORDS={};
 var api=TC.api;
@@ -484,7 +494,7 @@ function cachePut(){
  var s=TC.getSess();if(!s)return;
  var c=cacheGet()||{email:s.email,data:{}};
  c.me=me;c.trips=trips;c.ts=Date.now();c.data=c.data||{};
- if(trip)c.data[trip.id]={checks:checks,extra:extra,prep:prepItems,memo:memoRow,spends:spends,books:books,money:money};
+ if(trip)c.data[trip.id]={checks:checks,extra:extra,prep:prepItems,memo:memoRow,spends:spends,books:books,money:money,photos:photos};
  lset("fk_cache",c);
 }
 var role={off:[],plan:-1,money:-1},modeFor=null;
@@ -549,11 +559,11 @@ function renderTripSel(){
 function selectTrip(id){
  trip=trips.filter(function(t){return t.id===id})[0]||null;
  checks={};extra=[];prepItems=[];prepReady=false;prepErr="";prepEditId=null;addOpen=null;imapOpen=false;editOn=false;editId=null;infoSig="\u0002";
- MONEY.load(null);
+ MONEY.load(null);PHOTO.load(null);
  if(trip){
   lset("fk_trip",trip.id);
   var c=cacheGet(),d=c&&c.data&&c.data[trip.id];
-  if(d){checks=d.checks||{};extra=d.extra||[];prepItems=d.prep||[];prepReady=true;sortPrep();MONEY.load(d)}
+  if(d){checks=d.checks||{};extra=d.extra||[];prepItems=d.prep||[];prepReady=true;sortPrep();MONEY.load(d);PHOTO.load(d)}
   if(window.memoLoad)memoLoad(d&&d.memo||null);
   loadSched();
   var t=todayIdx();curDay=t>=0?t:lget("fk_day_"+trip.id,0);
@@ -586,7 +596,7 @@ function pull(){
 function pullNow(){
  if(!trip)return Promise.resolve();
  var id=trip.id,q="&"+tq(),s=seq;
- var tasks=[api("fk_checks?select=key,done"+q),api("fk_extra?select=id,label,done&order=id"+q),pullTrips(),MONEY.pull()];
+ var tasks=[api("fk_checks?select=key,done"+q),api("fk_extra?select=id,label,done&order=id"+q),pullTrips(),MONEY.pull(),PHOTO.pull()];
  if(!prepLive||!prepReady||prepStale)tasks.push(pullPrep());
  return Promise.all(tasks).then(function(r){
   if(s!==seq||!trip||trip.id!==id)return;
@@ -652,7 +662,7 @@ function doLogout(msg){
  if(window.memoReset)window.memoReset();
  TC.logout();
  trips=[];trip=null;me=null;DAYS=[];PL={};ROUTES=[];FOODK={};COORDS={};checks={};extra=[];prepItems=[];prepReady=false;tripVer={};infoSig="\u0002";
- HOME.reset();["home","day","days","preplist","notescards","mapscards","mapsauto","money","book"].forEach(function(id){$(id).innerHTML=""});
+ HOME.reset();PHOTO.reset();["home","day","days","preplist","notescards","mapscards","mapsauto","money","book","photo"].forEach(function(id){$(id).innerHTML=""});
  showGate(msg||"","login");
 }
 function enc(x){return encodeURIComponent(x)}
@@ -1053,13 +1063,13 @@ function stopRealtime(){
  if(w){w.onclose=null;try{w.close()}catch(e){}}
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&trip){rtStart();pullPrep()}});
-var TABS=["home","schedule","prep","money","book","maps","phrase","notes","more"];
+var TABS=["home","schedule","prep","money","book","photo","maps","phrase","notes","more"];
 function showTab(name,top){
  var was=editOn&&!$(name).classList.contains("on");
  if(name==="phrase"&&curCountry().code==="kr")name="schedule";
  TABS.forEach(function(n){$(n).classList.toggle("on",n===name)});
  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===(document.querySelector('nav [data-tab="'+name+'"]')?name:"more"))});
- HOME.nav();MONEY.render();
+ HOME.nav();MONEY.render();PHOTO.render();
  if(was){editOn=false;editId=null;renderDay()}
  applyHeader();
  if(top)window.scrollTo(0,0);
