@@ -132,11 +132,29 @@ function afterView(){
  h+=card("날마다 다녀온 곳","누르면 그날로 이동",DAYS.map(function(d,i){
   var l=d.items.filter(function(x){return checks[x.id]}).map(function(x){return esc(x.title)});
   return '<button type="button" class="hr hday" data-h="day:'+i+'"><time>'+(i+1)+'일차</time><div><b>'+(d.title?esc(d.title):esc(dLabel(d)))+'</b><small>'+(l.length?l.join(" · "):"체크한 일정이 없어요")+'</small></div></button>'}).join("")||empty("일정이 없어요."));
+ h+=rateCard(dn);
  if(miss.length)h+=card("체크 안 한 일정",miss.length+"개",'<p class="small" style="margin:0 0 6px">다녀왔으면 눌러 주세요. 남은 곳은 못 간 곳으로 남아요.</p><details class="hdt"'+(openMiss?" open":"")+'><summary data-h="miss">목록 '+(openMiss?"접기":"펼치기")+'</summary>'+miss.map(function(a){return '<div class="hr">'+ck("ck:"+a.x.id,false,a.x.title)+'<div><b>'+esc(a.x.title)+'</b><small>'+(a.i+1)+'일차</small></div></div>'}).join("")+'</details>');
- h+=card("여행 뒤 정리","",'<p class="small" style="margin:0 0 8px">맛집 이름이나 다음에 챙길 것을 메모에 적어 두면 새 여행 때 다시 볼 수 있어요.</p><div class="hbs">'+go("tab:notes","메모 적기")+(me&&me.is_admin?'<a class="ebtn pri" href="admin.html#copy">이 여행으로 새 여행 만들기</a>':'')+'</div>');
+ h+=card("여행 뒤 정리","",'<p class="small" style="margin:0 0 8px">맛집 이름이나 다음에 챙길 것을 메모에 적어 두면 새 여행 때 다시 볼 수 있어요.</p><div class="hbs">'+go("tab:notes","메모 적기")+'</div>')+carryCard(all,miss);
  return h+stay();
 }
-var openMiss=false;
+var openMiss=false,openRate=null;
+function rateCard(dn){
+ if(!dn.length)return "";
+ var ok=function(a){return TC.rateOf(checks,a.x.id)},days=DAYS.map(function(d,i){return dn.filter(function(a){return a.i===i})});
+ if(openRate===null)days.some(function(l,i){if(l.length&&!l.every(ok)){openRate=i;return true}});
+ return card("다녀온 곳 평가",dn.filter(ok).length+" / "+dn.length+" 평가함",days.map(function(l,i){
+  return l.length?'<details class="hdt"'+(openRate===i?" open":"")+'><summary data-h="rday:'+i+'">'+(i+1)+'일차 <span>'+l.filter(ok).length+' / '+l.length+'</span></summary>'+l.map(function(a){
+   return '<div class="hrt"><b>'+esc(a.x.title)+'</b><div class="hch" role="group" aria-label="'+esc(a.x.title)+' 평가">'+TC.RATES.map(function(r){return '<button type="button" data-h="rate:'+esc(a.x.id)+':'+r[0]+'" aria-pressed="'+(ok(a)===r[0])+'">'+r[1]+'</button>'}).join("")+'</div></div>'}).join("")+'</details>':""}).join(""));
+}
+function setRate(v){
+ var i=v.lastIndexOf(":"),id=v.slice(0,i),n=+v.slice(i+1),now=TC.rateOf(checks,id);
+ TC.RATES.forEach(function(r){var k="rate:"+id+":"+r[0],on=r[0]===n&&now!==n;if(!!checks[k]!==on)setCheck(k,on)});
+}
+function carryCard(all,miss){
+ if(!me||!me.is_admin)return "";
+ var g=all.filter(function(a){return TC.rateOf(checks,a.x.id)===3}).length;
+ return card("다음 여행으로 넘기기","",'<p class="small" style="margin:0 0 8px">또 갈 곳 '+g+'곳, 못 간 곳 '+miss.length+'곳과 준비물 목록을 골라서 가져갈 수 있어요.</p><a class="ebtn pri hgo" href="admin.html#copy">새 여행 만들기</a>');
+}
 
 function render(){
  head();nav();
@@ -173,6 +191,8 @@ function click(e){
  else if(a==="day"){switchDay(+v,0);showTab("schedule",true)}
  else if(a==="late")late();
  else if(a==="miss"){e.preventDefault();openMiss=!openMiss;render()}
+ else if(a==="rday"){e.preventDefault();openRate=openRate===+v?-1:+v;render()}
+ else if(a==="rate")setRate(v);
  else if(a==="phase"){forced=+v===auto()?null:+v;applyHeader();window.scrollTo(0,0)}
  else if(a==="say")[].some.call(document.querySelectorAll("#phcards .phrase"),function(x){if(x.querySelector(".ko").textContent===v){x.click();return true}});
 }
@@ -184,5 +204,5 @@ function nav(){
  var on=TABS.filter(function(n){return $(n).classList.contains("on")})[0],hit=document.querySelector('nav [data-tab="'+on+'"]')?on:"more";
  [].forEach.call(document.querySelectorAll("nav button"),function(x){x.setAttribute("aria-selected",x.dataset.tab===hit)});
 }
-return{isDo:isDo,toast:toast,nav:nav,render:render,head:head,click:click,reset:function(){forced=null;last="";openMiss=false}};
+return{isDo:isDo,toast:toast,nav:nav,render:render,head:head,click:click,reset:function(){forced=null;last="";openMiss=false;openRate=null}};
 })();

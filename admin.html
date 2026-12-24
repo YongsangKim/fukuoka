@@ -71,6 +71,7 @@ label.f textarea{resize:vertical;min-height:68px}
 .msg.ok{color:var(--ok)}
 .note{font-size:12.5px;color:var(--sub);background:var(--warnbg);border-radius:10px;padding:8px 10px;margin-bottom:10px}
 .hide{display:none!important}
+.cyl{margin:0 0 8px}.cyl p{margin:10px 0 2px;font-weight:700;font-size:14px}.cyl label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.cyl input{width:22px;height:22px;flex:none;margin:0}.cyl span{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -112,6 +113,11 @@ label.f textarea{resize:vertical;min-height:68px}
         <div class="row2"><label class="f">나라<select id="ntCountry"><option value="jp">일본</option><option value="kr">국내</option><option value="th">태국</option><option value="vn">베트남</option></select></label><label class="f">도시 이름 (검색에 붙어요, 비워도 됨)<input id="ntCity"></label></div>
         <div class="row2"><label class="f">배지 도시 이름 (영문, 예: OSAKA)<input id="ntBadge"></label><label class="f">인원<select id="ntPeople"><option value="">멤버 수와 같게</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div>
         <label class="f">만드는 방식<select id="ntMode"></select></label>
+        <div id="ntCarry" class="hide">
+          <label class="f">일정<select id="ntWhat"><option value="pick">고른 곳만 가져오기</option><option value="all">일정 전체 복사</option></select></label>
+          <div id="ntPlaces" class="cyl"></div>
+          <div class="cyl"><label><input type="checkbox" id="ntPrep" checked><span>준비물 목록도 가져오기 (체크는 지워요)</span></label></div>
+        </div>
         <div style="display:flex;gap:6px"><button type="button" class="btn pri" id="ntCreate">만들기</button><button type="button" class="btn" id="ntCancel">취소</button></div>
         <div class="msg" id="ntMsg"></div>
       </div>
@@ -143,7 +149,7 @@ label.f textarea{resize:vertical;min-height:68px}
   </div>
 </div>
 
-<script src="trip-core.js?v=4"></script>
+<script src="trip-core.js?v=5"></script>
 <script>
 var SUB_KEYS=["호텔","택배","현금","비","로커","귀국","지하철","버스","산책"];
 var SUB_NAMES={"호텔":"호텔 이용 팁","택배":"택배 수령","현금":"현금이 필요한 곳","비":"비 오는 날 대안","로커":"캐리어와 코인로커","귀국":"귀국날","지하철":"지하철","버스":"버스","산책":"산책 지도"};
@@ -181,7 +187,7 @@ function checkAdminAndLoad(){
   if(location.hash==="#copy"&&tripRow){
    var want=null;try{want=JSON.parse(localStorage.getItem("fk_trip")||"null")}catch(e){}
    if(trips.some(function(t){return t.id===want}))openTrip(want);
-   $("newTripBox").classList.remove("hide");fillModes();$("ntMode").value=tripRow.id;$("ntCity").value=cityName();$("ntCountry").value=TC.country(headerData).code;$("ntMem").value=meta.members.filter(Boolean).join(", ");
+   $("newTripBox").classList.remove("hide");fillModes();$("ntMode").value=tripRow.id;loadCarry();$("ntCity").value=cityName();$("ntCountry").value=TC.country(headerData).code;$("ntMem").value=meta.members.filter(Boolean).join(", ");
    history.replaceState(null,"","admin.html");
   }
   $("loginView").classList.add("hide");
@@ -201,7 +207,7 @@ function fillTripSel(){
  $("tripSel").innerHTML=trips.map(function(t){return '<option value="'+esc(t.id)+'"'+(tripRow&&t.id===tripRow.id?' selected':'')+'>'+esc(t.title||t.id)+' ('+esc(t.start_date||"")+')</option>'}).join("");
 }
 function fillModes(){
- $("ntMode").innerHTML='<option value="">빈 일정 (날짜 수만큼 빈 날)</option>'+trips.map(function(t){return '<option value="'+esc(t.id)+'">기존 여행 복사: '+esc(t.title||t.id)+' (일정·여행 정보만 복사)</option>'}).join("");
+ $("ntMode").innerHTML='<option value="">빈 일정 (날짜 수만큼 빈 날)</option>'+trips.map(function(t){return '<option value="'+esc(t.id)+'">지난 여행에서 가져오기: '+esc(t.title||t.id)+'</option>'}).join("");loadCarry();
 }
 function openTrip(id){
  tripRow=trips.filter(function(t){return t.id===id})[0];if(!tripRow)return;
@@ -216,6 +222,42 @@ function openTrip(id){
  setStatus(((TC.getSess()||{}).email||"관리자")+" · 불러옴",false);
  fillTripSel();fillModes();renderAll();
 }
+/* 새 여행으로 넘길 곳: 다녀온 체크와 평가를 읽어 묶어 보여 준다 */
+var carry=null;
+function loadCarry(){
+ var id=$("ntMode").value,src=trips.filter(function(t){return t.id===id})[0],box=$("ntPlaces");
+ carry=null;box.innerHTML="";$("ntCarry").classList.toggle("hide",!src);if(!src)return;
+ box.textContent="불러오는 중…";
+ api("fk_checks?select=key,done&trip_id=eq."+encodeURIComponent(id)).then(function(rows){
+  if($("ntMode").value!==id)return;
+  var c={};(rows||[]).forEach(function(r){if(r.done)c[r.key]=true});
+  var g=[["또 갈 곳",true,[]],["못 간 곳",true,[]],["다녀온 다른 곳",false,[]]];
+  normalizeSchedule(clone(src.schedule||{})).DAYS.forEach(function(d,i){d.items.forEach(function(x){
+   var r=TC.rateOf(c,x.id);g[r===3?0:!c[x.id]&&!r?1:2][2].push([x,i,r]);
+  })});
+  carry={id:id,checks:c};
+  box.innerHTML=g.map(function(q){return q[2].length?'<p>'+q[0]+' '+q[2].length+'곳</p>'+q[2].map(function(a){
+   var r=TC.RATES.filter(function(y){return y[0]===a[2]&&y[0]!==3})[0];
+   return '<label><input type="checkbox" data-cy="'+esc(a[0].id)+'"'+(q[1]?" checked":"")+'><span>'+esc(a[0].title)+' <small>'+(a[1]+1)+'일차'+(r?" · "+r[1]:"")+'</small></span></label>'}).join(""):""}).join("")||"가져올 일정이 없어요.";
+ }).catch(function(e){if($("ntMode").value===id)box.textContent="평가를 불러오지 못했어요: "+e.message});
+}
+/* 준비물: 지난 여행 목록(없으면 기본 목록)을 체크 없이 복사한다. 언제 할지(due)도 옮긴다 */
+function copyPrep(id,src,mem,country,by){
+ var tpl=function(){return api("fk_prep?select=*&trip_id=eq._template&order=sort_order.asc,id.asc")};
+ var old=src?api("fk_prep?select=*&trip_id=eq."+encodeURIComponent(src.id)+"&order=sort_order.asc,id.asc"):Promise.resolve([]);
+ return old.then(function(r){return r&&r.length?r:tpl()}).then(function(rows){
+  rows=(rows||[]).filter(function(r){return country!=="kr"||!TC.skipDomestic(r.title)});if(!rows.length)return;
+  var body=rows.map(function(r){return{trip_id:id,category:r.category,title:r.title,mode:r.mode,owner:mem.indexOf(r.owner)>=0?r.owner:"",done_a:false,done_b:false,memo:r.memo||"",sort_order:r.sort_order,updated_by:by}});
+  return api("fk_prep",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(body)}).then(function(made){
+   var due=[],c=src&&carry&&carry.id===src.id?carry.checks:{};
+   (made||[]).forEach(function(m){
+    var o=rows.filter(function(r){return r.title===m.title&&r.category===m.category&&r.sort_order===m.sort_order})[0];
+    if(o)[14,7,1].forEach(function(d){if(c["due:"+o.id+":"+d])due.push({trip_id:id,key:"due:"+m.id+":"+d,done:true})});
+   });
+   if(due.length)return api("fk_checks",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(due)});
+  });
+ });
+}
 function createTrip(){
  var msg=$("ntMsg");msg.className="msg";msg.textContent="";
  var title=$("ntTitle").value.trim(),start=$("ntStart").value,end=$("ntEnd").value,city=$("ntCity").value.trim();
@@ -225,29 +267,28 @@ function createTrip(){
  if(!(n>=1&&n<=60)){msg.className="msg err";msg.textContent="종료일은 시작일 이후여야 하고 60일 안이어야 해요";return}
  if(!mem.length){msg.className="msg err";msg.textContent="멤버 이름을 한 명 이상 입력해 주세요";return}
  var src=trips.filter(function(t){return t.id===$("ntMode").value})[0];
+ var pick=src&&$("ntWhat").value==="pick",prepSrc=src&&$("ntPrep").checked?src:null;
+ if(src&&!(carry&&carry.id===src.id)&&(pick||prepSrc)){msg.className="msg err";msg.textContent="지난 여행의 평가를 아직 못 불러왔어요. 잠시 뒤 다시 눌러 주세요";loadCarry();return}
  var id="t"+Date.now().toString(36),sched,info;
  if(src){
   var s=normalizeSchedule(clone(src.schedule||{}));
+  if(pick)sched=TC.pickSchedule(s,[].map.call(document.querySelectorAll("[data-cy]:checked"),function(e){return e.dataset.cy}),n,start);
+  else{
   sched={DAYS:[],PL:s.PL,ROUTES:[],FOODK:s.FOODK,COORDS:s.COORDS,v:2};
   for(var i=0;i<n;i++){
    var d=s.DAYS[i]?clone(s.DAYS[i]):TC.emptyDay(i,start);
    d.n=i+1;d.date=TC.mdLabel(TC.addDays(start,i));
    sched.DAYS.push(d);sched.ROUTES.push(s.ROUTES[i]?clone(s.ROUTES[i]):{m:"walking",s:[]});
-  }
+  }}
   info=clone(src.info||{html:"",maps:""});
  }else{sched=TC.emptySchedule(start,n);info={html:"",maps:""}}
  var header={country:$("ntCountry").value||"jp",badge_city:$("ntBadge").value.trim(),people:+$("ntPeople").value||mem.length,title:title,hotel:"",checkin:"",out_flight:"",out_note:"",in_flight:"",in_note:"",city:city,roles:TC.defaultRoles($("ntCountry").value||"jp",mem,src)};
  var by=(TC.getSess()||{}).email||"admin";
  $("ntCreate").disabled=true;msg.textContent="만드는 중…";
  api("fk_trips",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id:id,title:title,start_date:start,end_date:end,members:mem,header:header,schedule:sched,info:info,updated_by:by})})
-  .then(function(){return api("fk_prep?select=*&trip_id=eq._template&order=sort_order.asc,id.asc")})
-  .then(function(rows){
-   rows=(rows||[]).filter(function(r){return header.country!=="kr"||!TC.skipDomestic(r.title)});if(!rows.length)return;
-   var body=rows.map(function(r){return{trip_id:id,category:r.category,title:r.title,mode:r.mode,owner:"",done_a:false,done_b:false,memo:r.memo||"",sort_order:r.sort_order,updated_by:by}});
-   return api("fk_prep",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});
-  })
+  .then(function(){return copyPrep(id,prepSrc,mem,header.country,by)})
   .then(function(){
-   $("newTripBox").classList.add("hide");$("ntTitle").value="";
+   $("newTripBox").classList.add("hide");$("ntTitle").value="";msg.textContent="";
    return reloadTrips(id);
   })
   .catch(function(err){msg.className="msg err";msg.textContent="만들지 못했어요: "+err.message})
@@ -288,6 +329,8 @@ $("tripSel").addEventListener("change",function(){
  openTrip(v);
 });
 $("btnNewTrip").addEventListener("click",function(){$("newTripBox").classList.toggle("hide");fillModes()});
+$("ntMode").addEventListener("change",loadCarry);
+$("ntWhat").addEventListener("change",function(){$("ntPlaces").classList.toggle("hide",this.value!=="pick")});
 $("ntCancel").addEventListener("click",function(){$("newTripBox").classList.add("hide")});
 $("ntCreate").addEventListener("click",createTrip);
 $("btnBackup").addEventListener("click",backupTrip);

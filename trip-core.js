@@ -267,12 +267,34 @@ function pickTrip(trips,today){
  if(cur.length)return cur[0];
  return trips.slice().sort(function(a,b){return String(b.start_date||"").localeCompare(String(a.start_date||""))})[0];
 }
+/* 다녀온 곳 평가는 fk_checks 에 "rate:일정번호:값" 으로 저장한다 */
+var RATES=[[3,"또 갈래요"],[2,"보통"],[1,"한 번이면 충분"]];
+function rateOf(checks,id){for(var i=0;i<RATES.length;i++)if(checks["rate:"+id+":"+RATES[i][0]])return RATES[i][0];return 0}
+/* 지난 일정에서 고른 곳만 담은 새 일정. 날과 시간은 그대로, 새 여행이 더 짧으면 마지막 날로 모은다 */
+function pickSchedule(s,ids,n,start){
+ var o=emptySchedule(start,n);o.PL=s.PL;o.FOODK=s.FOODK;o.COORDS=s.COORDS;
+ s.DAYS.forEach(function(d,i){
+  var k=Math.min(i,n-1);
+  if(s.ROUTES[i]&&i<n)o.ROUTES[i].m=s.ROUTES[i].m;
+  d.items.forEach(function(x){
+   if(ids.indexOf(x.id)<0)return;
+   var c=JSON.parse(JSON.stringify(x));delete c.move;
+   c.tags=(c.tags||[]).filter(function(t){return t.indexOf("예약 완료")!==0});
+   o.DAYS[k].items.push(c);
+  });
+ });
+ o.DAYS.forEach(function(d,i){
+  d.items=d.items.map(function(x,j){var t=toMin(x.t);return{x:x,j:j,t:t===null?9999:t}}).sort(function(a,b){return a.t-b.t||a.j-b.j}).map(function(a){return a.x});
+  d.items.forEach(function(x){if(x.pin&&s.PL[x.pin]&&o.ROUTES[i].s.indexOf(x.pin)<0)o.ROUTES[i].s.push(x.pin)});
+ });
+ return o;
+}
 function emptyDay(i,start){return{n:i+1,wx:"",sub:"",date:mdLabel(addDays(start,i)),title:"",items:[]}}
 function emptySchedule(start,count){
  var d=[],r=[];for(var i=0;i<count;i++){d.push(emptyDay(i,start));r.push({m:"walking",s:[]})}
  return{DAYS:d,PL:{},ROUTES:r,FOODK:{},COORDS:{},v:2};
 }
 return{Q:Q,applySched:applySched,moveFor:moveFor,shiftTime:shiftTime,toMin:toMin,SB_URL:SB_URL,SB_KEY:SB_KEY,COUNTRY:COUNTRY,COUNTRY_ORDER:COUNTRY_ORDER,country:country,normalizeSchedule:normalizeSchedule,getSess:getSess,login:login,logout:logout,token:token,api:api,fn:fn,
- addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,settle:settle,roles:roles,defaultRoles:defaultRoles,skipDomestic:skipDomestic,migrateHeader:migrateHeader,headerView:headerView};
+ addDays:addDays,dayDiff:dayDiff,dow:dow,mdLabel:mdLabel,fmtRange:fmtRange,nowIn:nowIn,tripDays:tripDays,pickTrip:pickTrip,emptyDay:emptyDay,emptySchedule:emptySchedule,nightsDays:nightsDays,dayLabel:dayLabel,RATES:RATES,rateOf:rateOf,pickSchedule:pickSchedule,settle:settle,roles:roles,defaultRoles:defaultRoles,skipDomestic:skipDomestic,migrateHeader:migrateHeader,headerView:headerView};
 })();
 if(typeof module!=="undefined")module.exports=TC;
