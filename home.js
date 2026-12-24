@@ -26,7 +26,6 @@ function allItems(){var r=[];DAYS.forEach(function(d,i){d.items.forEach(function
 
 function head(){
  var home=$("home").classList.contains("on"),box=$("scene"),big=$("h-big"),p=phase();
- $("hgrid").classList.toggle("off",!home||p===1);
  box.hidden=!home;big.hidden=!home||!trip;
  if(!home||!trip)return;
  if(box.dataset.p!==String(p)){box.dataset.p=p;box.innerHTML=scene(p)}
@@ -42,22 +41,32 @@ function gauge(a){return '<div class="card hgs">'+a.map(function(g){return '<div
 function card(t,sub,body){return '<div class="card"><h3 class="hh">'+t+(sub?'<span>'+sub+'</span>':'')+'</h3>'+body+'</div>'}
 function go(k,t){return '<button type="button" class="ebtn hgo" data-h="'+k+'">'+t+'</button>'}
 function empty(t){return '<div class="small" style="margin:0">'+t+'</div>'}
-function mine(){var i=members.indexOf(prepMe);return i<0?0:i}
+function mine(){return mineIdx()}
+function isDo(p){return DO_CATS.indexOf(p.category)>=0}
+function stay(){
+ var h=trip.header||{},r=function(k,a,b){return a?'<div class="hr">'+ic(k)+'<div><b>'+esc(a)+'</b>'+(b?'<small>'+esc(b)+'</small>':'')+'</div></div>':""};
+ var b=r("plane",h.out_flight,["가는 편",h.out_note].filter(Boolean).join(" · "))+r("bed",h.hotel,h.checkin?"체크인 / 아웃 "+h.checkin:"")+r("plane",h.in_flight,["오는 편",h.in_note].filter(Boolean).join(" · "));
+ return b?card("항공 · 숙소","",b):"";
+}
+function todoRow(p){
+ var both=p.mode==="both",on=prepDone(p,both?mine():0);
+ var wait=both?members.filter(function(_,i){return !prepDone(p,i)}).join(", "):(p.owner||"");
+ return '<div class="hr">'+ck("prep:"+p.id,on,p.title)+'<div><b>'+esc(p.title)+'</b>'+(wait?'<small>'+esc(both?wait+" 남음":wait+" 담당")+'</small>':'')+(p.memo?'<small>'+esc(p.memo)+'</small>':'')+'</div></div>';
+}
 
 function prepView(){
- var todo=prepItems.filter(function(p){return DO_CATS.indexOf(p.category)>=0}),done=todo.filter(isPrepDone),left=todo.filter(function(p){return done.indexOf(p)<0});
- var full=DAYS.filter(function(d){return d.items.length}).length;
+ var todo=prepItems.filter(isDo),done=todo.filter(isPrepDone),left=todo.filter(function(p){return done.indexOf(p)<0});
+ var full=DAYS.filter(function(d){return d.items.length}).length,n=trip.start_date?TC.dayDiff(nowLocal().ymd,trip.start_date):null;
  var h=gauge([["출발 전 할 일",done.length,todo.length],["준비물 전체",prepItems.filter(isPrepDone).length,prepItems.length],["일정 짠 날",full,DAYS.length]]);
+ var groups=DUE.map(function(g){
+  var l=left.filter(function(p){return dueOf(p)===g[0]}),now=n!==null&&n<=g[0];if(!l.length)return"";
+  return '<div class="hdue'+(now?" on":"")+'">'+g[1]+(now?" · 지금 할 때":n!==null?" · "+esc(TC.mdLabel(TC.addDays(trip.start_date,-g[0])))+"부터":"")+'</div>'+l.map(todoRow).join("")}).join("");
  h+=card("할 일",left.length?left.length+"개 남음":(todo.length?"모두 끝":""),
-  (left.length?left.slice(0,6).map(function(p){
-   var both=p.mode==="both",on=prepDone(p,both?mine():0);
-   var wait=both?members.filter(function(_,i){return !prepDone(p,i)}).join(", "):(p.owner||"");
-   return '<div class="hr">'+ck("prep:"+p.id,on,p.title)+'<div><b>'+esc(p.title)+'</b>'+(wait?'<small>'+esc(both?wait+" 남음":wait+" 담당")+'</small>':'')+(p.memo?'<small>'+esc(p.memo)+'</small>':'')+'</div></div>'}).join("")
-   :empty(!prepReady?"불러오는 중…":todo.length?"출발 전 할 일을 모두 마쳤어요.":"출발 전 할 일이 아직 없어요. 준비물에서 추가할 수 있어요."))+go("tab:prep","준비물 전체 보기"));
+  (groups||empty(!prepReady?"불러오는 중…":todo.length?"출발 전 할 일을 모두 마쳤어요.":"출발 전 할 일이 아직 없어요. 준비물에서 분류를 '출발 전 확인'으로 추가하면 여기에 나와요."))+go("tab:prep","준비물 전체 보기"));
  h+=card("일정","누르면 그날로 이동",DAYS.length?DAYS.map(function(d,i){
   var n=d.items.length;
   return '<button type="button" class="hr hday" data-h="day:'+i+'"><time>'+(i+1)+'일차</time><div><b>'+(d.title?esc(d.title):n?esc(d.items[0].title):"아직 비어 있어요")+'</b><small>'+esc(dLabel(d))+(n?" · "+n+"곳":"")+'</small></div></button>'}).join(""):empty("날짜를 정하면 여기에 하루씩 나와요."));
- return h;
+ return h+stay();
 }
 
 /* 지금 = 시간이 된 일정 중 마지막 것. 이미 체크했으면 그 뒤의 안 한 일정 */
@@ -74,8 +83,7 @@ function tripView(){
  var i=dayIdx(),d=DAYS[i],live=todayIdx()===i,off=forced!==null&&auto()!==1;
  if(!d)return card("오늘 일정","",empty("일정이 아직 없어요."));
  var s=nowNext(d,live),c=d.items[s.c],n=d.items[s.n],h="";
- if(!d.items.length)h+=card("오늘 일정","",empty("오늘은 정해 둔 일정이 없어요.")+(canEdit?go("edit","일정 추가하기"):""));
- else{
+ if(d.items.length){
   h+='<div class="card hnow"><h3 class="hh">'+(c?(s.wait?"다음 일정":"지금"):"오늘")+(c?'<span>'+esc(c.t)+'부터</span>':'')+'</h3>';
   if(!c)h+='<strong>오늘 일정 끝</strong>'+(DAYS[i+1]?'<p>내일: '+esc(DAYS[i+1].title||(DAYS[i+1].items[0]||{}).title||"정해 둔 일정 없음")+'</p>':'');
   else{
@@ -88,10 +96,12 @@ function tripView(){
    }
   }
   h+='</div>';
-  h+=card("오늘 일정",d.items.filter(function(x){return checks[x.id]}).length+" / "+d.items.length,d.items.map(function(x,j){
-   return '<div class="hr'+(checks[x.id]?" dn":"")+(j===s.c?" cur":"")+'">'+ck("ck:"+x.id,checks[x.id],x.title,off)+'<time>'+esc(x.t)+'</time><div><b>'+esc(x.title)+'</b></div></div>'}).join("")
-   +'<div class="hbs">'+go("day:"+i,"자세히 보기")+(canEdit?go("edit","고치기"):"")+'</div>');
  }
+ var ea=function(a,t){return '<button type="button" class="ebtn" data-ea="'+a+'">'+t+'</button>'};
+ h+=card("오늘 일정",d.items.length?d.items.filter(function(x){return checks[x.id]}).length+" / "+d.items.length:"",(d.items.map(function(x,j){
+  return '<div class="hr'+(checks[x.id]?" dn":"")+(j===s.c?" cur":"")+'">'+ck("ck:"+x.id,checks[x.id],x.title,off)+'<time>'+esc(x.t)+'</time><div><b>'+esc(x.title)+'</b>'+(x.desc?'<small>'+esc(x.desc)+'</small>':'')+'</div></div>'+(editOn&&!checks[x.id]?'<div class="hed">'+itemEditHtml(x,j,d.items.length)+'</div>':'')}).join("")||empty("오늘은 정해 둔 일정이 없어요."))
+  +(editOn&&editId==="_new"?eform({t:"12:00"}):"")
+  +'<div class="hbs">'+(d.items.length?go("day:"+i,"자세히 보기"):"")+(canEdit?(editOn?ea("add","일정 추가"):"")+ea("on",editOn?"고치기 끝":"고치기"):"")+'</div>');
  if(curCountry().code!=="kr"){
   var want=["카드 돼요?","이거 주세요","계산해 주세요","화장실 어디예요?","고맙습니다"],have=[].map.call(document.querySelectorAll("#phcards .ko"),function(e){return e.textContent});
   var ok=want.filter(function(w){return have.indexOf(w)>=0});
@@ -111,20 +121,24 @@ function afterView(){
   return '<button type="button" class="hr hday" data-h="day:'+i+'"><time>'+(i+1)+'일차</time><div><b>'+(d.title?esc(d.title):esc(dLabel(d)))+'</b><small>'+(l.length?l.join(" · "):"체크한 일정이 없어요")+'</small></div></button>'}).join("")||empty("일정이 없어요."));
  if(miss.length)h+=card("체크 안 한 일정",miss.length+"개",'<p class="small" style="margin:0 0 6px">다녀왔으면 눌러 주세요. 남은 곳은 못 간 곳으로 남아요.</p><details class="hdt"'+(openMiss?" open":"")+'><summary data-h="miss">목록 '+(openMiss?"접기":"펼치기")+'</summary>'+miss.map(function(a){return '<div class="hr">'+ck("ck:"+a.x.id,false,a.x.title)+'<div><b>'+esc(a.x.title)+'</b><small>'+(a.i+1)+'일차</small></div></div>'}).join("")+'</details>');
  h+=card("여행 뒤 정리","",'<p class="small" style="margin:0 0 8px">맛집 이름이나 다음에 챙길 것을 메모에 적어 두면 새 여행 때 다시 볼 수 있어요.</p><div class="hbs">'+go("tab:notes","메모 적기")+(me&&me.is_admin?'<a class="ebtn pri" href="admin.html#copy">이 여행으로 새 여행 만들기</a>':'')+'</div>');
- return h;
+ return h+stay();
 }
 var openMiss=false;
 
 function render(){
  head();
- var box=$("home");if(!box.classList.contains("on")||!trip)return;
+ var box=$("home");
+ if(!box.classList.contains("on")||!trip){if(last){box.innerHTML="";last=""}return}
+ if(editId!==null&&editId===shown&&$("ef-n"))return;
  var p=phase(),a=auto(),h=(p===a?"":'<div class="tip" style="margin:0 0 10px">미리 보기예요. 실제로는 날짜에 맞춰 자동으로 바뀌어요.</div>')+[prepView,tripView,afterView][p]();
  h+='<div class="hph" role="group" aria-label="단계 보기">'+["준비","여행 중","마무리"].map(function(n,i){return '<button type="button" data-h="phase:'+i+'" aria-pressed="'+(i===p)+'">'+n+(i===a?" (현재)":"")+'</button>'}).join("")+'</div>';
  if(h===last)return;last=h;
- var f=document.activeElement,k=f&&box.contains(f)&&f.dataset.h;
- box.innerHTML=h;
- if(k)[].some.call(box.querySelectorAll("[data-h]"),function(e){if(e.dataset.h===k){e.focus({preventScroll:true});return true}});
+ var f=document.activeElement,k=f&&box.contains(f)&&key(f);
+ box.innerHTML=h;shown=editId;
+ if(k)[].some.call(box.querySelectorAll("[data-h],[data-ea]"),function(e){if(key(e)===k){e.focus({preventScroll:true});return true}});
 }
+var shown=null;
+function key(e){return e.dataset.h||(e.dataset.ea?e.dataset.ea+"|"+(e.dataset.id||""):"")}
 function toast(t,undo){
  var o=$("toast");o.innerHTML="<span>"+esc(t)+"</span>";
  if(undo){var b=document.createElement("button");b.type="button";b.textContent="되돌리기";b.onclick=function(){o.hidden=true;undo()};o.appendChild(b)}
@@ -137,17 +151,17 @@ function late(){
  toast("뒤 일정 "+old.length+"개를 30분 미뤘어요",function(){old.forEach(function(x){sched({a:"set",id:x.id,f:{t:x.t}})});renderDay()});
 }
 function click(e){
+ var q=e.target.closest("[data-ea]");if(q){if(curDay!==dayIdx())switchDay(dayIdx(),0);onEdit(q);return}
  var b=e.target.closest("[data-h]");if(!b)return;
  var i=b.dataset.h.indexOf(":"),a=i<0?b.dataset.h:b.dataset.h.slice(0,i),v=i<0?"":b.dataset.h.slice(i+1);
  if(a==="ck")setCheck(v,!checks[v]);
  else if(a==="prep"){var p=prepItems.filter(function(x){return String(x.id)===v})[0];if(p){var m=p.mode==="both"?mine():0,on=!prepDone(p,m);setPrepDone(p.id,m,on);if(isPrepDone(p))toast(p.title+" 완료",function(){setPrepDone(p.id,m,!on)})}}
  else if(a==="tab")showTab(v,true);
  else if(a==="day"){switchDay(+v,0);showTab("schedule",true)}
- else if(a==="edit"){switchDay(dayIdx(),0);editOn=true;renderDay();showTab("schedule",true)}
  else if(a==="late")late();
  else if(a==="miss"){e.preventDefault();openMiss=!openMiss;render()}
  else if(a==="phase"){forced=+v===auto()?null:+v;applyHeader();window.scrollTo(0,0)}
  else if(a==="say")[].some.call(document.querySelectorAll("#phcards .phrase"),function(x){if(x.querySelector(".ko").textContent===v){x.click();return true}});
 }
-return{render:render,head:head,click:click,reset:function(){forced=null;last="";openMiss=false}};
+return{isDo:isDo,render:render,head:head,click:click,reset:function(){forced=null;last="";openMiss=false}};
 })();
